@@ -22,3 +22,19 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Supabase
+
+O app usa o projeto `base` (`ftrooxptrpdrqkrbzels`), na região São Paulo.
+O arquivo `.env` contém somente a URL e a chave publicável, que podem ser
+distribuídas no navegador. Nunca adicione senhas ou chaves secretas nesse arquivo.
+Para substituir a configuração localmente, use `.env.local` (ignorado pelo Git).
+
+Use `getSupabase` de `@/lib/supabase` em eventos ou efeitos executados no navegador.
+O cliente é reutilizado e mantém a sessão de autenticação no navegador.
+Autenticação no servidor deverá usar um cliente por requisição; não reutilize
+sessões entre usuários no SSR.
+
+Esta configuração conecta o código ao Supabase externo. A associação administrativa
+na interface do Lovable é separada. Novas tabelas precisam de RLS e políticas de
+acesso antes de serem expostas ao app.
