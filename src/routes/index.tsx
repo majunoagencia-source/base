@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import { ArrowUpRight, BookOpen, Clock3, Menu, Search, UserRound } from "lucide-react";
 import "./base-home.css";
+import { PublishedArticles } from "../components/base-published-articles";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -91,6 +92,7 @@ function Index(): ReactNode {
           <div className="base-hero-copy"><p className="base-kicker">Matéria de capa · Edição 01</p><h1>O sabor começa no conhecimento.</h1><p>Da ciência por trás dos ingredientes às histórias que moldaram nossa cozinha. Um novo olhar sobre a gastronomia.</p><a className="base-button base-button-gold" href="#revista">Explore a revista <ArrowUpRight size={17} /></a></div>
         </section>
         <div className="base-edition"><span>PARA QUEM QUER ENTENDER A COZINHA, NÃO APENAS COZINHAR.</span><span>EDIÇÃO DE APRESENTAÇÃO</span></div>
+        <PublishedArticles />
         <section className="base-section" id="revista">
           <Heading label="Revista digital" title="Na mesa, agora." />
           <div id="busca" className="base-search"><Search size={19} /><input aria-label="Pesquisar matérias da edição" placeholder="Pesquisar nesta edição..." value={search} onChange={(event) => setSearch(event.target.value)} /></div>
@@ -118,7 +120,7 @@ function Index(): ReactNode {
         <section className="base-section" id="selecao"><Heading label="Curadoria profissional" title="Seleção BASE." /><p>Utensílios e equipamentos para cozinhar melhor.</p><div className="base-four">{[["pan","Panelas e cocção"],["knife","Facas e cortes"],["books","Livros e estudos"],["utensils","Utensílios essenciais"]].map(([image, title]) => <article className="base-article" key={image}><Photo name={image} alt={title} /><h3>{title}</h3></article>)}</div><p className="base-note">Vitrine ilustrativa. Produtos e links de afiliados ainda não cadastrados.</p></section>
         <section className="base-club" id="clube"><p className="base-kicker">Seu universo gastronômico</p><h2>Clube BASE</h2><p>Seu caderno de receitas, cursos e biblioteca em um só lugar.</p><p>Área de membros e assinaturas em desenvolvimento. Nenhuma cobrança ou cadastro disponível nesta edição.</p><a className="base-button" href="#receitas">Experimente a receita interativa <ArrowUpRight size={17} /></a></section>
       </main>
-      <footer className="base-footer"><div className="base-brand"><span>BASE</span><small>Portal Gastronômico</small></div><p>Para quem quer entender a cozinha, não apenas cozinhar.</p><nav aria-label="Navegação de rodapé">{navigation.map(([label,id]) => <a key={id} href={"#" + id}>{label}</a>)}</nav><small>BASE · Edição de apresentação · Fotografias ilustrativas geradas por IA.</small></footer>
+      <footer className="base-footer"><div className="base-brand"><span>BASE</span><small>Portal Gastronômico</small></div><p>Para quem quer entender a cozinha, não apenas cozinhar.</p><nav aria-label="Navegação de rodapé">{navigation.map(([label,id]) => <a key={id} href={"#" + id}>{label}</a>)}</nav><p><a href="/admin">Acesso editorial</a></p><small>BASE · Edição de apresentação · Fotografias ilustrativas geradas por IA.</small></footer>
     </div>
   );
 }

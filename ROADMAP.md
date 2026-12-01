@@ -41,3 +41,10 @@ Validar build, lint e preview da primeira homepage; conectar conteúdo publicado
 
 - Homepage em React/TanStack com identidade aprovada, 16 imagens JPEG locais reaproveitadas do protótipo (ilustrativas, geradas por IA), navegação por seções, pesquisa de matérias e dicionário, receita de exemplo com ajuste de porções e checklist. Cursos, membros, perfis e afiliados identificados como indisponíveis, sem simulação de pagamentos ou cadastro.
 - Não foram feitas alterações ao banco. Build, lint, teste no Safari e sincronização Lovable ainda não verificados.
+
+## Implementação editorial inicial
+
+- Rota `/admin`: autenticação Supabase, cadastro comum sem promoção automática, verificação de papéis admin/superadmin/editor, listagem e métricas reais de matérias, editor de blocos, capas locais, tags, SEO, acesso e fluxo editorial. Salva pela RPC existente `save_editorial_article`, com RLS e restrições do banco. Sem exclusão definitiva nesta versão.
+- Homepage consulta explicitamente apenas artigos públicos publicados, com data válida, e renderiza conteúdo como texto React (sem HTML não sanitizado). Conteúdo inicial de demonstração preservado.
+- Banco observado com 21 tabelas públicas RLS habilitadas, incluindo cursos/biblioteca/pagamentos; nenhuma conta Auth ou papel editorial na data da inspeção. Não houve DDL nesta etapa. Após criar e confirmar a conta do fundador, conceder o papel exclusivamente pelo administrador do banco, verificando a identidade da conta. Não criar promoção automática.
+- Pendentes: primeiro acesso, teste real de escrita/publicação, build/lint/preview Lovable, upload de imagens, páginas individuais SSR, notas de revisão e gestão de destaques, receitas e demais módulos. A rota gerada será atualizada pelo plugin TanStack no build; não editar routeTree.gen.ts manualmente.
