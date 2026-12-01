@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, Clock3, Menu, Search, UserRound } from "lucide-react";
+import { ArrowUpRight, BookOpen, Menu, Search, UserRound } from "lucide-react";
 import "./base-home.css";
 import { PublishedArticles } from "../components/base-published-articles";
+import { RecipeLibrary } from "../components/base-recipe-library";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -48,28 +49,6 @@ function Heading({ label, title }: { label: string; title: string }): ReactNode 
   return <div className="base-heading"><p className="base-kicker">{label}</p><h2>{title}</h2></div>;
 }
 
-function Recipe(): ReactNode {
-  const [portions, setPortions] = useState(4);
-  const ingredients = [{ name: "Farinha de trigo", quantity: 400, unit: "g" }, { name: "Ovos sem casca", quantity: 200, unit: "g" }];
-  const steps = ["Misture a farinha e os ovos.", "Sove até obter uma massa homogênea.", "Cubra e deixe descansar por 30 minutos.", "Abra a massa e corte no formato desejado.", "Cozinhe em água fervente até atingir o ponto desejado."];
-  return (
-    <details className="base-recipe-detail">
-      <summary>Abrir receita interativa</summary>
-      <div className="base-portion">
-        <span>Porções</span>
-        <button type="button" aria-label="Diminuir porções" disabled={portions <= 1} onClick={() => setPortions((n) => Math.max(1, n - 1))}>−</button>
-        <strong aria-live="polite">{portions}</strong>
-        <button type="button" aria-label="Aumentar porções" disabled={portions >= 20} onClick={() => setPortions((n) => Math.min(20, n + 1))}>+</button>
-      </div>
-      <h4>Ingredientes</h4>
-      {ingredients.map((item) => <label className="base-check" key={item.name}><input type="checkbox" /><span>{item.name}</span><strong>{item.quantity * portions / 4} {item.unit}</strong></label>)}
-      <h4>Modo de preparo</h4>
-      {steps.map((step) => <label className="base-check" key={step}><input type="checkbox" /><span>{step}</span></label>)}
-      <p className="base-note">Receita demonstrativa. A absorção da farinha pode variar.</p>
-    </details>
-  );
-}
-
 function Index(): ReactNode {
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
@@ -83,7 +62,7 @@ function Index(): ReactNode {
       <header className="base-header">
         <button className="base-icon" type="button" aria-label="Menu de navegação" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}><Menu size={23} /></button>
         <a href="#inicio" className="base-brand" aria-label="BASE Portal Gastronômico, início"><span>BASE</span><small>Portal Gastronômico</small></a>
-        <div className="base-header-actions"><a className="base-icon" href="#busca" aria-label="Pesquisar matérias"><Search size={23} /></a><a className="base-icon" href="#clube" aria-label="Conhecer área de membros"><UserRound size={23} /></a></div>
+        <div className="base-header-actions"><a className="base-icon" href="#busca" aria-label="Pesquisar matérias"><Search size={23} /></a><a className="base-icon" href="/membros" aria-label="Minha área de membros"><UserRound size={23} /></a></div>
       </header>
       <nav className={menuOpen ? "base-nav base-nav-open" : "base-nav"} aria-label="Menu principal">{navigation.map(([label, id]) => <a key={id} href={"#" + id} onClick={() => setMenuOpen(false)}>{label}</a>)}</nav>
       <main className="base-main" id="conteudo">
@@ -104,11 +83,7 @@ function Index(): ReactNode {
         </section>
         <section className="base-section" id="receitas">
           <Heading label="Cozinhe com conhecimento" title="Receitas para guardar." />
-          <div className="base-three">
-            <article className="base-article"><Photo name="pasta" alt="Massa fresca artesanal" /><p className="base-kicker base-time"><Clock3 size={14} /> 60 min · Intermediário</p><h3>Massa fresca artesanal</h3><p>Farinha, ovos e o prazer de fazer a própria massa.</p><Recipe /></article>
-            <article className="base-article"><Photo name="pizza" alt="Pizza com tomate e manjericão" /><p className="base-kicker">Panificação</p><h3>Pizza de fermentação lenta</h3><p>Tempo, temperatura e uma massa cheia de personalidade.</p><p className="base-note">Receita completa em preparação.</p></article>
-            <article className="base-article"><Photo name="bread" alt="Pão artesanal cortado" /><p className="base-kicker">Panificação</p><h3>Pão artesanal de casca crocante</h3><p>A ciência por trás do miolo e da crosta.</p><p className="base-note">Receita completa em preparação.</p></article>
-          </div>
+          <RecipeLibrary />
         </section>
         <section className="base-feature">
           <Photo name="feijoada" alt="Feijoada brasileira com acompanhamentos" />
@@ -118,7 +93,7 @@ function Index(): ReactNode {
         <section className="base-section" id="chefs"><Heading label="Pessoas que transformam a cozinha" title="Conversas à mesa." /><div className="base-two"><article className="base-article"><Photo name="chef" alt="Retrato ilustrativo de chef" /><h3>Histórias de quem cozinha</h3><p>Entrevistas com profissionais e suas trajetórias.</p></article><article className="base-article"><Photo name="columnist" alt="Retrato ilustrativo de cozinheiro" /><h3>Vozes da gastronomia</h3><p>Um espaço para chefs, pesquisadores e cozinheiros compartilharem conhecimento.</p></article></div><p className="base-note">Imagens ilustrativas. Perfis profissionais e entrevistas serão publicados após cadastro e revisão.</p></section>
         <section className="base-academy" id="academia"><Heading label="Aprendizado sem atalhos" title="Academia BASE." /><p>Cursos, biblioteca digital e conteúdos para ir além das receitas.</p><div className="base-three">{[["course","Fundamentos da cozinha"],["cake","Quitandas & Quitutes"],["science","Ciência do sabor"]].map(([image, title]) => <article className="base-article" key={image}><Photo name={image} alt={title} /><h3>{title}</h3><p className="base-note">Curso planejado · Ainda indisponível</p></article>)}</div><a className="base-button base-button-gold" href="#clube">Conheça o Clube BASE <ArrowUpRight size={16} /></a></section>
         <section className="base-section" id="selecao"><Heading label="Curadoria profissional" title="Seleção BASE." /><p>Utensílios e equipamentos para cozinhar melhor.</p><div className="base-four">{[["pan","Panelas e cocção"],["knife","Facas e cortes"],["books","Livros e estudos"],["utensils","Utensílios essenciais"]].map(([image, title]) => <article className="base-article" key={image}><Photo name={image} alt={title} /><h3>{title}</h3></article>)}</div><p className="base-note">Vitrine ilustrativa. Produtos e links de afiliados ainda não cadastrados.</p></section>
-        <section className="base-club" id="clube"><p className="base-kicker">Seu universo gastronômico</p><h2>Clube BASE</h2><p>Seu caderno de receitas, cursos e biblioteca em um só lugar.</p><p>Área de membros e assinaturas em desenvolvimento. Nenhuma cobrança ou cadastro disponível nesta edição.</p><a className="base-button" href="#receitas">Experimente a receita interativa <ArrowUpRight size={17} /></a></section>
+        <section className="base-club" id="clube"><p className="base-kicker">Seu universo gastronômico</p><h2>Clube BASE</h2><p>Seu caderno de receitas, cursos e biblioteca em um só lugar.</p><p>O caderno gratuito está disponível no código desta edição. Cursos e assinaturas ainda estão em desenvolvimento.</p><a className="base-button" href="/membros">Acessar meu caderno <ArrowUpRight size={17} /></a></section>
       </main>
       <footer className="base-footer"><div className="base-brand"><span>BASE</span><small>Portal Gastronômico</small></div><p>Para quem quer entender a cozinha, não apenas cozinhar.</p><nav aria-label="Navegação de rodapé">{navigation.map(([label,id]) => <a key={id} href={"#" + id}>{label}</a>)}</nav><p><a href="/admin">Acesso editorial</a></p><small>BASE · Edição de apresentação · Fotografias ilustrativas geradas por IA.</small></footer>
     </div>

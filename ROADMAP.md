@@ -48,3 +48,9 @@ Validar build, lint e preview da primeira homepage; conectar conteúdo publicado
 - Homepage consulta explicitamente apenas artigos públicos publicados, com data válida, e renderiza conteúdo como texto React (sem HTML não sanitizado). Conteúdo inicial de demonstração preservado.
 - Banco observado com 21 tabelas públicas RLS habilitadas, incluindo cursos/biblioteca/pagamentos; nenhuma conta Auth ou papel editorial na data da inspeção. Não houve DDL nesta etapa. Após criar e confirmar a conta do fundador, conceder o papel exclusivamente pelo administrador do banco, verificando a identidade da conta. Não criar promoção automática.
 - Pendentes: primeiro acesso, teste real de escrita/publicação, build/lint/preview Lovable, upload de imagens, páginas individuais SSR, notas de revisão e gestão de destaques, receitas e demais módulos. A rota gerada será atualizada pelo plugin TanStack no build; não editar routeTree.gen.ts manualmente.
+
+## Receitas inteligentes e caderno gratuito
+
+- Catálogo demonstrativo de três receitas, ajuste de rendimento, checklist, modo cozinha com etapas e progresso, cronômetros por etapa com prazo absoluto, informação de alergênicos e notas de técnica. Imagens locais. Testes unitários de cálculo e tempo adicionados, ainda não executados.
+- Rota `/membros` de cadastro/login e caderno de favoritos, usando Supabase Auth e a tabela `favorites` já existente (kind = receita, RLS por proprietário). A homepage permite salvar/remover e a rota de membros lista os favoritos. Não testado com uma conta real.
+- Não foi criada tabela de receitas: instruções do projeto reservam alterações de schema à Lovable e o projeto retornou 404 à integração. O catálogo permanece demonstrativo no código. Próximo passo: configurar schema e CMS reais de receitas (ver `docs/recipes-database-plan.md`), conectar catálogo e validar acesso, além de verificar build/lint/preview. Nenhum pagamento ativado.
