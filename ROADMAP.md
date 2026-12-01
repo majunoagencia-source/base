@@ -9,7 +9,7 @@
 - Supabase externo: projeto `base` (`ftrooxptrpdrqkrbzels`), região São Paulo. A configuração do cliente está no repositório; o vínculo administrativo do Lovable é independente.
 - Editor indicado no README: https://lovable.dev/projects/947b6d3f-8b9b-4fc7-b288-6d273a8efd3f. O acesso direto via integração não foi confirmado (404).
 - Inventário observado: 11 tabelas públicas com RLS habilitada; cinco migrations registradas. Não recriar nem apagar tabelas existentes. RLS habilitada não equivale a auditoria de políticas concluída.
-- Homepage ainda contém o placeholder inicial no momento deste inventário.
+- Homepage editorial implementada com conteúdo demonstrativo e imagens locais. Validação de build e preview ainda pendente.
 
 ## Identidade visual aprovada
 
@@ -35,4 +35,9 @@ Revista gastronômica premium, brasileira, editorial e mobile-first. BASE em tip
 
 ## Próxima tarefa
 
-Implementar a fase 1 no frontend. Preservar o cliente Supabase e as migrations já existentes. Conferir as alterações recentes de outras sessões antes de modificar arquivos. As tabelas de receitas, cursos e outros módulos serão avaliadas e adicionadas por fase, somente quando seu modelo e políticas estiverem definidos.
+Validar build, lint e preview da primeira homepage; conectar conteúdo publicado ao CMS na fase 2. Preservar o cliente Supabase e as migrations já existentes. Conferir as alterações recentes de outras sessões antes de modificar arquivos. As tabelas de receitas, cursos e outros módulos serão avaliadas e adicionadas por fase, somente quando seu modelo e políticas estiverem definidos.
+
+## Entrega da fundação visual
+
+- Homepage em React/TanStack com identidade aprovada, 16 imagens JPEG locais reaproveitadas do protótipo (ilustrativas, geradas por IA), navegação por seções, pesquisa de matérias e dicionário, receita de exemplo com ajuste de porções e checklist. Cursos, membros, perfis e afiliados identificados como indisponíveis, sem simulação de pagamentos ou cadastro.
+- Não foram feitas alterações ao banco. Build, lint, teste no Safari e sincronização Lovable ainda não verificados.
