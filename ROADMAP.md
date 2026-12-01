@@ -1,0 +1,38 @@
+# BASE — Portal Gastronômico
+
+**Assinatura:** Para quem quer entender a cozinha, não apenas cozinhar.
+
+## Ambiente e continuidade
+
+- Projeto iniciado do zero, com scaffold TanStack Start/React/TypeScript e Tailwind 4.
+- Repositório: `majunoagencia-source/base`, branch `main`.
+- Supabase externo: projeto `base` (`ftrooxptrpdrqkrbzels`), região São Paulo. A configuração do cliente está no repositório; o vínculo administrativo do Lovable é independente.
+- Editor indicado no README: https://lovable.dev/projects/947b6d3f-8b9b-4fc7-b288-6d273a8efd3f. O acesso direto via integração não foi confirmado (404).
+- Inventário observado: 11 tabelas públicas com RLS habilitada; cinco migrations registradas. Não recriar nem apagar tabelas existentes. RLS habilitada não equivale a auditoria de políticas concluída.
+- Homepage ainda contém o placeholder inicial no momento deste inventário.
+
+## Identidade visual aprovada
+
+Revista gastronômica premium, brasileira, editorial e mobile-first. BASE em tipografia serifada grande e espaçada; PORTAL GASTRONÔMICO abaixo. Verde #20392E, creme #F6F2E8, terracota #AE593D, carvão #222222, dourado fosco #B69A61. Títulos serifados, texto sem serifa, fotografias grandes, composição assimétrica, divisórias finas; evitar excesso de cards arredondados e gradientes. Armazenar imagens autorizadas no projeto ou storage, com dimensões e alt text; não depender de URLs temporárias. Usar protótipo HTML aprovado como referência quando disponível.
+
+## Fases
+
+- [ ] **1 — Fundação visual:** substituir placeholder por homepage editorial responsiva, cabeçalho, navegação, matéria de capa, últimas matérias, receitas, colunistas, academia, biblioteca, seleção, rodapé. SEO inicial, imagens locais, estados vazios honestos. Testar Safari mobile e desktop.
+- [ ] **2 — Editorial:** revisar tabelas existentes, conectar CMS de artigos, história, técnicas, ciência, entrevistas, dicionário, busca e destaques administráveis. CRUD, revisão e publicação; sanitização de conteúdo e referências.
+- [ ] **3 — Receitas e membros:** receitas, ingredientes, etapas, porções escaláveis, checklist, modo cozinha, cronômetros, favoritos, coleções, listas de compras, autenticação, perfis, papéis de usuário e painel administrativo. Chefs e colunistas com revisão editorial.
+- [ ] **4 — Educação e monetização:** Academia BASE, cursos/módulos/aulas/progresso, biblioteca com storage privado e licenças, assinaturas e webhooks verificados, Seleção BASE com links de afiliados identificados. Pagamentos inicialmente em teste; não ativar cobranças reais sem autorização.
+- [ ] **5 — Expansão:** Laboratório BASE, enciclopédia de ingredientes, Atlas da Gastronomia Brasileira, ferramentas de ficha técnica, CMV, rendimento, hidratação, medidas e preço de venda, newsletter e revista digital.
+- [ ] **6 — Comunidade e IA:** desafios, quizzes, vagas, eventos, fornecedores e assistente com fontes editoriais, limites e controle de custos. Desativado até configuração real.
+- [ ] **7 — Validação:** SEO SSR, sitemap, dados estruturados, acessibilidade, segurança, LGPD, performance, backups, testes de permissões e documentação operacional.
+
+## Critérios de entrega por fase
+
+1. Inspecionar o código e o banco atual antes de mudanças; seguir AGENTS.md e regras de arquivos gerenciados pela Lovable. Não duplicar migrations nem alterar arquivos gerados.
+2. Implementar funcionalidades reais, com dados demonstrativos explicitamente identificados; evitar botões inertes e estatísticas inventadas.
+3. Testar build, lint, tipagem e testes; validar mobile. Nas mudanças de banco, testar RLS com papéis distintos e conferir advisors. Não expor secrets nem permitir autoatribuição de acesso premium/admin.
+4. Fazer commits pequenos e descritivos na branch vinculada, sem force push; verificar sincronização e preview no Lovable quando acessível. Não afirmar que testes ou sincronização passaram sem evidência.
+5. Atualizar este roadmap com o que foi verificado, pendências e próxima tarefa. Solicitar participação apenas para credenciais, permissões indisponíveis, custos, operações irreversíveis ou decisões comerciais.
+
+## Próxima tarefa
+
+Implementar a fase 1 no frontend. Preservar o cliente Supabase e as migrations já existentes. Conferir as alterações recentes de outras sessões antes de modificar arquivos. As tabelas de receitas, cursos e outros módulos serão avaliadas e adicionadas por fase, somente quando seu modelo e políticas estiverem definidos.
