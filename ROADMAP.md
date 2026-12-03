@@ -46,7 +46,7 @@ Atualizado em 03/12/2026, etapa 0.10.
 
 ## Próximos passos operacionais
 
-1. Confirmar HTTP 200 e formulário de /conta no domínio após o deploy Hostinger.
+1. CONCLUÍDO: HTTP 200 e formulário de /conta confirmados no domínio após o deploy.
 2. Solicitar novo e-mail de recuperação e concluir definição de senha pelo titular.
    Convites antigos com otp_expired não devem ser reutilizados. Site URL do Auth
    precisa corresponder ao domínio verificado; o titular informou que a alterou.
@@ -64,3 +64,12 @@ Atualizado em 03/12/2026, etapa 0.10.
 Ler AGENTS/ARCHITECTURE/DATABASE/SECURITY/LAUNCH/BILLING/ASSETS. git pull --ff-only.
 Rodar bun run typecheck, bun run lint, bun run test, bun run build. Não reescrever
 histórico nem voltar a enviar mudanças ao repositório de origem sem nova instrução.
+
+
+## Resultado público da consolidação
+
+Commit de código 69f724a, publicado em basegastronomia.com.br. /conta retornou HTTP
+200 e o navegador confirmou os controles. Solicitação real de recuperação aceita;
+aguardar o titular abrir o novo e-mail e definir a senha antes de verificar e
+atribuir permissão administrativa. Não houve confirmação manual de e-mail, acesso
+ao Gmail, atribuição de papel, cobrança ou uso da IA Lovable nesta entrega.

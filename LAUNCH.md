@@ -7,8 +7,9 @@
 # Preparação do lançamento
 
 Atualizado em 03/12/2026. Domínio pretendido pelo titular:
-https://www.basegastronomia.com.br (compra informada como em andamento).
-Registro, DNS, HTTPS e publicação neste endereço ainda não foram verificados.
+https://basegastronomia.com.br. O titular confirmou o registro. HTTPS e /conta
+foram verificados no domínio após a consolidação; não usar www como principal sem
+verificar seu redirecionamento.
 
 ## Sequência operacional
 
@@ -46,3 +47,14 @@ Registro, DNS, HTTPS e publicação neste endereço ainda não foram verificados
 
 Referências de autenticação: https://supabase.com/docs/reference/javascript/auth-onauthstatechange
 e https://supabase.com/docs/reference/javascript/auth-resetpasswordforemail.
+
+
+## Publicação confirmada — consolidação 0.10
+
+Código 69f724a enviado a majunoagencia-source/base, main, e implantação pública
+confirmada em 03/12/2026: /conta mudou de HTTP 404 para 200, título Conta — BASE.
+Navegador no domínio confirmou formulário funcional e opção Recuperar acesso.
+Uma solicitação real de recuperação para o titular foi aceita pelo serviço e a UI
+exibiu o aviso de instruções por e-mail. Não comprova recebimento na caixa postal
+nem conclusão da senha. Não repetir envios sem necessidade; usar só o link novo.
+A atribuição administrativa continua pendente da verificação da conta.
