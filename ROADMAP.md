@@ -129,3 +129,8 @@ alergênicos específicos de cada receita; referências longas quebram linha no 
 capa manual, faixa com scroll, imagens, links, página de escargots, porções (4→5,
 24→30 escargots), alergênicos e ausência de overflow em largura móvel. Safari físico
 não testado. Nenhuma alteração de esquema, permissões, planos ou gateway.
+
+Deploy 0.12 confirmado: homepage com magazine-opening e página
+/receitas/escargots-a-bourguignonne retornaram HTTP 200 no domínio após o commit
+e448f3f. Receita identificada como apresentação, com foto ilustrativa. Código
+versionado e publicado sem usar a IA Lovable ou alterar dados no Supabase.
