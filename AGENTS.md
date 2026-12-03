@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,28 +28,30 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
-## Linting
+## Verificações — padrão autorizado em 03/12/2026
 
-The `lint` script runs ESLint, then Oxlint with the strict rule set in
-`tools/oxlint/strict.ts`, which `oxlint.config.ts` loads. Run it after
-changing code and fix each finding in the code: do not disable a rule, add an
-ignore, or add a cast to make it pass. The set is stricter than a usual React
-setup: no `as` casts, `any` or `console`; named imports, not `import * as`;
-return types on exports; braces on every `if`; explicit conditions
-(`value !== null`, not `value`). Some rules read types, so fix type errors
-first. `oxlint.config.ts` turns off the rules the starter files and
-`src/components/ui/` break as shipped: add nothing to those lists. Oxlint
-skips the files Lovable Cloud and Lovable Auth generate under
-`src/integrations/`. Both tools skip the Lovable Emails files
-(`src/routes/lovable/email/`, `src/routes/email/unsubscribe.ts`,
-`src/lib/email-templates/`), companion apps (`expo/`, `mobile/`, `desktop/`),
-`.lovable/` and agent tooling folders. The script reports ESLint errors only;
-formatting is a warning, which `bunx eslint .` shows and `bunx eslint --fix .`
-applies. Oxlint runs only after ESLint passes. When Lovable reports a `lint`
-build error, that is this script failing after your last edit. The rules
-belong to this project, so change one only when the user asks for a different
-standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
-`@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
-them unused.
+O usuário autorizou explicitamente unificar o padrão deste repositório com o código
+consolidado: ESLint, TypeScript, testes e build. lint roda eslint . --quiet;
+typecheck roda tsc --noEmit; lint:strict mantém Oxlint como auditoria opcional.
+Não considerar a auditoria adicional limpa nem esconder seus apontamentos.
+Configuração, ferramentas e dependências de Oxlint foram preservadas.
+
+## BASE — continuidade
+
+Repositório principal: majunoagencia-source/base, main, conforme escolha do titular.
+Domínio real: https://basegastronomia.com.br, implantação via GitHub/Hostinger.
+Origem dos módulos: blank-canvas-project-32, a626e2e. Não voltar a commitar lá.
+Homepage original e public/base preservados. /membros e suas receitas locais
+continuam disponíveis como edição inicial; /conta é a conta consolidada.
+Um único cliente Supabase no navegador para os dois fluxos. Supabase externo
+ftrooxptrpdrqkrbzels permanece o mesmo; migrations importadas são histórico já
+aplicado, não executar novamente. Nunca usar supabase/migrations gerenciado.
+Leia ROADMAP/ARCHITECTURE/DATABASE/SECURITY/LAUNCH/BILLING antes de alterar.
+Não usar send_message/IA Lovable nem gastar seus créditos. Não reescrever histórico.
+Não autoatribuir administrador nem confirmar e-mail por SQL; verificar a conta real.
+Credenciais de pagamento só no servidor, gateway exclusivamente em testes até E2E.
+Cada entrega deve passar lint/tipos/testes/build, commit/push e verificação pública
+quando a hospedagem estiver acessível. Não confundir SHA GitHub com deploy concluído.

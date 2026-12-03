@@ -1,0 +1,334 @@
+import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
+import { MercadoPago, checkoutUrl } from "./mercado-pago.ts";
+import type { Terms } from "./mercado-pago.ts";
+import { limitedBody, verifyMercadoPagoSignature } from "./signature.ts";
+const resource = z.string().regex(/^[a-z0-9-]{1,120}$/i);
+const intentSchema = z.object({
+  id: z.uuid(),
+  user_id: z.uuid(),
+  plan_id: z.uuid(),
+  price_cents: z.number().int().positive(),
+  interval: z.enum(["month", "year"]),
+  name: z.string(),
+  state: z.string(),
+  provider_subscription_id: z.string().nullable(),
+  checkout_url: z.string().nullable(),
+});
+const subSchema = z
+  .object({
+    id: resource,
+    external_reference: z.uuid(),
+    payer_id: z.union([z.string(), z.number()]).optional(),
+    version: z.number().int().nonnegative(),
+    status: z.enum(["pending", "authorized", "paused", "cancelled"]),
+  })
+  .passthrough();
+const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers },
+  });
+export async function handleBilling(
+  request: Request,
+  env: { get(name: string): string | undefined },
+): Promise<Response> {
+  const url = new URL(request.url);
+  const route = url.pathname.split("/").at(-1);
+  const site = env.get("BASE_SITE_URL") ?? "";
+  const origin = request.headers.get("origin");
+  const cors: Record<string, string> =
+    origin === site
+      ? {
+          "Access-Control-Allow-Origin": site,
+          "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+          "Access-Control-Allow-Methods": "POST, OPTIONS",
+          Vary: "Origin",
+        }
+      : {};
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: cors });
+  }
+  if (request.method !== "POST") {
+    return json({ error: "Method not allowed" }, 405, cors);
+  }
+  const token = env.get("MP_ACCESS_TOKEN") ?? "";
+  const signing = env.get("MP_WEBHOOK_SECRET") ?? "";
+  const seller = env.get("MP_TEST_SELLER_ID") ?? "";
+  const buyer = env.get("MP_TEST_BUYER_EMAIL") ?? "";
+  // This build has NO production mode. Restrict test checkout to one designated BASE tester.
+  const tester = env.get("BASE_BILLING_TEST_USER_ID") ?? "";
+  let configured = false;
+  try {
+    configured =
+      env.get("BASE_BILLING_MODE") === "test" &&
+      !!token &&
+      !!signing &&
+      /^\d+$/.test(seller) &&
+      /^[^@]+@testuser\.com$/.test(buyer) &&
+      z.uuid().safeParse(tester).success &&
+      new URL(site).origin === site &&
+      site.startsWith("https://");
+  } catch {
+    /* invalid site */
+  }
+  if (route === "status") {
+    return json({ provider: "mercado_pago", test_mode: true, configured }, 200, cors);
+  }
+  if (!configured) {
+    return json(
+      {
+        error: "MERCADO_PAGO_NOT_CONFIGURED",
+        message: "Pagamentos de teste ainda não configurados.",
+      },
+      503,
+      cors,
+    );
+  }
+  const admin = createClient(env.get("SUPABASE_URL")!, env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const mp = new MercadoPago(token, seller);
+  async function reconcile(subscriptionId: string, invoice?: Record<string, unknown>) {
+    const sub = subSchema.parse(await mp.request("/preapproval/" + resource.parse(subscriptionId)));
+    const row = await admin
+      .from("billing_intents")
+      .select("*")
+      .eq("id", sub.external_reference)
+      .single();
+    if (row.error) {
+      throw new Error("Intent unavailable");
+    }
+    const intent = intentSchema.parse(row.data);
+    if (
+      intent.user_id !== tester ||
+      (intent.provider_subscription_id && intent.provider_subscription_id !== sub.id)
+    ) {
+      throw new Error("Intent mismatch");
+    }
+    mp.validateSubscription(sub, intent);
+    let payment = null;
+    if (invoice) {
+      const details = z
+        .object({ payment: z.object({ id: z.union([z.string(), z.number()]) }) })
+        .parse(invoice);
+      const canonical = await mp.request(
+        "/v1/payments/" + resource.parse(String(details.payment.id)),
+      );
+      payment = mp.validatePayment(canonical, invoice, intent, sub.id);
+    }
+    const result = await admin.rpc("apply_mp_event", {
+      p_intent: intent.id,
+      p_subscription: sub.id,
+      p_customer: String(sub.payer_id ?? "pending"),
+      p_version: sub.version,
+      p_status: sub.status,
+      p_payment: payment,
+    });
+    if (result.error) {
+      throw new Error("Persistence unavailable");
+    }
+    return { intent, sub };
+  }
+  try {
+    if (route === "webhook") {
+      const ids = url.searchParams.getAll("data.id");
+      if (
+        ids.length !== 1 ||
+        !(await verifyMercadoPagoSignature(
+          ids[0] ?? "",
+          request.headers.get("x-request-id") ?? "",
+          request.headers.get("x-signature") ?? "",
+          signing,
+        ))
+      ) {
+        return json({ error: "Invalid signature" }, 401);
+      }
+      const event = z
+        .object({
+          type: z.string(),
+          data: z.object({ id: z.union([z.string(), z.number()]) }),
+          live_mode: z.literal(false),
+        })
+        .parse(JSON.parse(await limitedBody(request, 32_768)));
+      const id = resource.parse(ids[0]);
+      if (String(event.data.id).toLowerCase() !== id.toLowerCase()) {
+        return json({ error: "Resource mismatch" }, 400);
+      }
+      await mp.verifyTestSeller();
+      if (event.type === "subscription_preapproval") {
+        await reconcile(id);
+      } else if (event.type === "subscription_authorized_payment") {
+        const invoice = await mp.request("/authorized_payments/" + id);
+        await reconcile(resource.parse(invoice["preapproval_id"]), invoice);
+      } else if (event.type === "payment") {
+        const matches = await mp.request(
+          "/authorized_payments/search?payment_id=" + encodeURIComponent(id),
+        );
+        const invoices = z.array(z.record(z.string(), z.unknown())).parse(matches["results"]);
+        if (invoices.length !== 1) {
+          return json({ error: "Invoice not uniquely resolved" }, 409);
+        }
+        const invoice = invoices[0];
+        if (invoice === undefined) { return json({ error: "Invoice not resolved" }, 409); }
+        await reconcile(resource.parse(invoice["preapproval_id"]), invoice);
+      } else {
+        return json({ received: true, ignored: true });
+      }
+      return json({ received: true });
+    }
+    if (!["checkout", "cancel", "history"].includes(route ?? "")) {
+      return json({ error: "Not found" }, 404, cors);
+    }
+    if (origin !== site) {
+      return json({ error: "Origin not allowed" }, 403, cors);
+    }
+    const bearer = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+    if (!bearer) {
+      return json({ error: "Authentication required" }, 401, cors);
+    }
+    const auth = await admin.auth.getUser(bearer);
+    if (auth.error || !auth.data.user) {
+      return json({ error: "Authentication required" }, 401, cors);
+    }
+    const user = auth.data.user;
+    if (user.id !== tester) {
+      return json({ error: "Disponível somente para a conta de teste autorizada." }, 403, cors);
+    }
+    if (route === "history") {
+      const rows = await admin
+        .from("billing_intents")
+        .select("id,name,price_cents,interval,state,created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(25);
+      if (rows.error) {
+        throw new Error("History unavailable");
+      }
+      return json({ intents: rows.data, test_mode: true }, 200, cors);
+    }
+    const reserved = await admin.rpc("reserve_checkout", { p_user: user.id });
+    if (reserved.error || !reserved.data) {
+      return json({ error: "Aguarde 30 segundos antes de tentar novamente." }, 429, cors);
+    }
+    await mp.verifyTestSeller();
+    const body = JSON.parse(await limitedBody(request, 8192));
+    if (route === "cancel") {
+      const payload = z.object({ intent_id: z.uuid(), confirm: z.literal(true) }).parse(body);
+      const row = await admin
+        .from("billing_intents")
+        .select("*")
+        .eq("id", payload.intent_id)
+        .eq("user_id", user.id)
+        .single();
+      if (row.error) {
+        return json({ error: "Assinatura não encontrada." }, 404, cors);
+      }
+      const intent = intentSchema.parse(row.data);
+      if (!intent.provider_subscription_id) {
+        return json(
+          { error: "Criação inconclusiva; requer reconciliação pelo operador." },
+          409,
+          cors,
+        );
+      }
+      const canonical = subSchema.parse(
+        await mp.request("/preapproval/" + resource.parse(intent.provider_subscription_id)),
+      );
+      mp.validateSubscription(canonical, intent);
+      if (canonical.status !== "cancelled") {
+        await mp.request("/preapproval/" + canonical.id, "PUT", { status: "cancelled" });
+      }
+      const result = await reconcile(canonical.id);
+      if (result.sub.status !== "cancelled") {
+        throw new Error("Cancellation not confirmed");
+      }
+      return json({ cancelled: true, test_mode: true }, 200, cors);
+    }
+    const payload = z.object({ plan_id: z.uuid() }).parse(body);
+    const existing = await admin
+      .from("billing_intents")
+      .select("*")
+      .eq("user_id", user.id)
+      .neq("state", "cancelled")
+      .maybeSingle();
+    if (existing.error) {
+      throw new Error("Intent unavailable");
+    }
+    if (existing.data) {
+      const intent = intentSchema.parse(existing.data);
+      if (
+        intent.plan_id === payload.plan_id &&
+        intent.state === "pending" &&
+        intent.provider_subscription_id &&
+        intent.checkout_url
+      ) {
+        const { sub } = await reconcile(intent.provider_subscription_id);
+        if (sub.status === "pending") {
+          return json(
+            { url: checkoutUrl(intent.checkout_url, sub.id), test_mode: true },
+            200,
+            cors,
+          );
+        }
+      }
+      return json(
+        {
+          error:
+            "Já existe uma tentativa em andamento. Consulte Minha assinatura; uma criação inconclusiva requer reconciliação pelo operador.",
+        },
+        409,
+        cors,
+      );
+    }
+    const plan = await admin
+      .from("plans")
+      .select("id,name,price_cents,interval,currency")
+      .eq("id", payload.plan_id)
+      .eq("active", true)
+      .single();
+    if (plan.error || plan.data.currency !== "brl") {
+      return json({ error: "Plano indisponível." }, 400, cors);
+    }
+    const terms = z
+      .object({
+        price_cents: z.number().int().positive(),
+        interval: z.enum(["month", "year"]),
+        name: z.string(),
+      })
+      .parse(plan.data);
+    const created = await admin
+      .from("billing_intents")
+      .insert({ user_id: user.id, plan_id: plan.data.id, ...terms })
+      .select("*")
+      .single();
+    if (created.error) {
+      return json({ error: "Tentativa já reservada; consulte Minha assinatura." }, 409, cors);
+    }
+    const intent = intentSchema.parse(created.data);
+    // A timed-out POST remains 'creating'. Never blindly repeat a possibly successful charge setup.
+    const sub = subSchema.parse(await mp.create(intent, terms.name, buyer, site));
+    mp.validateSubscription(sub, intent);
+    const target = checkoutUrl(z.string().parse(sub["init_point"]), sub.id);
+    const saved = await admin
+      .from("billing_intents")
+      .update({
+        provider_subscription_id: sub.id,
+        checkout_url: target,
+        state: sub.status,
+        provider_version: sub.version,
+      })
+      .eq("id", intent.id)
+      .eq("state", "creating");
+    if (saved.error) {
+      throw new Error("Persistence unavailable");
+    }
+    return json({ url: target, test_mode: true }, 200, cors);
+  } catch {
+    return json(
+      { error: "Não foi possível confirmar a operação. Consulte sua assinatura antes de repetir." },
+      502,
+      cors,
+    );
+  }
+}

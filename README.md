@@ -1,40 +1,65 @@
-# base
+# BASE — Portal Gastronômico
 
-crie um projeto em branco e te darei mais instruções, com o nome base
+Para quem quer entender a cozinha, não apenas cozinhar.
 
-This project was built with [Lovable](https://lovable.dev).
+## Repositório e implantação
 
-## Build with Lovable
+- Principal: https://github.com/majunoagencia-source/base, branch main.
+- Domínio: https://basegastronomia.com.br, deploy via GitHub/Hostinger.
+- Supabase externo: ftrooxptrpdrqkrbzels, São Paulo.
+- React 19, TypeScript, TanStack Start/SSR, Tailwind 4 e Nitro.
+- Bun/bun.lock do repositório preservado; não adicionar lockfiles concorrentes.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/947b6d3f-8b9b-4fc7-b288-6d273a8efd3f).
+Os módulos foram consolidados a partir de blank-canvas-project-32@a626e2e em
+03/12/2026 por decisão do titular. As próximas alterações pertencem a este repo.
+A homepage e fotografias da edição original foram preservadas.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Executar e validar
 
-## Development
+    bun install --frozen-lockfile
+    bun run dev
+    bun run typecheck
+    bun run lint
+    bun run test
+    bun run build
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+O usuário autorizou ESLint, TypeScript, testes e build como verificações obrigatórias.
+Oxlint, sua configuração e dependências continuam disponíveis em bun run lint:strict
+como auditoria adicional opcional. Essa auditoria possui apontamentos pendentes.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Módulos disponíveis
 
-## Supabase
+- /conta: cadastro, login, recuperação, atualização de senha, perfil e coleções.
+- /admin: artigos e destaques; /editor-culinario: receitas e dicionário com revisão.
+- /artigos/$slug; /receitas/$slug; /dicionario/$slug: leitura individual por SSR.
+- /busca; /dicionario; /secao/$slug: pesquisa e catálogos editoriais.
+- /cozinha/$slug: etapas, timers e checklist; /compras: listas privadas/agregadas.
+- /ferramentas: oito calculadoras com persistência privada para membros.
+- /academia; /cursos/$slug; /aulas/$id: cursos, aulas e progresso.
+- /biblioteca: PDFs autorizados, armazenamento privado e URLs temporárias.
+- /gestao: cursos, materiais e planos conforme papel; /clube: Mercado Pago em testes.
+- /membros: caderno original, preservado junto das receitas da primeira edição.
 
-O app usa o projeto `base` (`ftrooxptrpdrqkrbzels`), na região São Paulo.
-O arquivo `.env` contém somente a URL e a chave publicável, que podem ser
-distribuídas no navegador. Nunca adicione senhas ou chaves secretas nesse arquivo.
-Para substituir a configuração localmente, use `.env.local` (ignorado pelo Git).
+## Limites e próximos passos reais
 
-Use `getSupabase` de `@/lib/supabase` em eventos ou efeitos executados no navegador.
-O cliente é reutilizado e mantém a sessão de autenticação no navegador.
-Autenticação no servidor deverá usar um cliente por requisição; não reutilize
-sessões entre usuários no SSR.
+Conteúdo demonstrativo é identificado. Não foram inventados cursos, planos, perfis,
+pagamentos ou métricas. Conta administrativa precisa ser atribuída por operador
+após verificar a conta do titular; não há autopromoção do primeiro cadastro.
 
-Esta configuração conecta o código ao Supabase externo. A associação administrativa
-na interface do Lovable é separada. Novas tabelas precisam de RLS e políticas de
-acesso antes de serem expostas ao app.
+Supabase mantém as 24 tabelas com RLS e migrations já aplicadas em database/migrations.
+A consolidação não reaplica esse histórico nem altera dados. Cliente público não
+recebe texto premium para apenas escondê-lo; leitura privada depende da sessão/RLS.
+As chaves publicáveis são públicas; secrets/service_role nunca entram no frontend.
+
+Mercado Pago está preparado para tester designado, sem produção financeira ativa.
+Credenciais e validação fim a fim continuam necessárias. Ver BILLING.md. Entrega real
+de e-mail e definição de senha devem ser validadas no domínio após o deploy. Os
+convites antigos expirados não voltam a funcionar com a troca do endereço do site.
+
+Uploads editoriais gerais, comentários, player especializado, quizzes/certificados,
+SEO/canonical/sitemap e módulos de expansão continuam no ROADMAP. PDFs são lidos
+pelo navegador com marcador manual, sem DRM. Fotos novas foram adiadas pelo titular.
+
+Leia AGENTS.md, ROADMAP.md, ARCHITECTURE.md, DATABASE.md, SECURITY.md e LAUNCH.md.
+Commits/push são feitos no GitHub sem acionar IA da Lovable. Confirmar o deploy no
+domínio é uma verificação separada do envio do código.

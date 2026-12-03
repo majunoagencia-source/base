@@ -1,0 +1,146 @@
+> Atualização 03/12/2026: por decisão explícita do titular, o repositório principal
+> passou a ser **majunoagencia-source/base**, branch **main**, publicado em
+> https://basegastronomia.com.br. As referências abaixo a blank-canvas-project-32
+> documentam a origem/histórico dos módulos importados, não o destino dos próximos commits.
+> Não criar outro projeto nem reaplicar migrations já presentes no Supabase.
+
+# Arquitetura
+
+React 19, TypeScript, TanStack Start/Router, Tailwind 4 e Nitro/Cloudflare.
+SSR público preservado: src/routes usa loaders por slug e notFound para ausentes.
+Preservar HeadContent, Scripts, QueryClientProvider e Outlet; não criar src/pages.
+
+src/components/site: layout compartilhado, marca, busca e homepage.
+src/content: catálogo demonstrativo tipado de artigos, receitas, termos e imagens.
+Não é CMS nem cache de banco. src/lib/search.ts normaliza acentos; scale.ts trata
+porções limitadas e ingredientes sem escala. Assets de fotos são locais e compilados.
+Fontes usam display=swap com fallbacks; fotos não aguardam scripts para aparecer.
+
+Supabase externo será a fonte de verdade. Adicionar repositórios por domínio e
+loaders que filtrem conteúdo publicado/autorizado. Dados premium nunca serão
+enviados ao cliente público para apenas escondê-los com CSS. Auth SSR deve usar
+cliente por requisição/cookies; o singleton de navegador rejeita execução SSR.
+
+CMS futuro: documento estruturado sanitizado; draft → review → approved → published.
+Homepage usa slots do banco para capa/ordem editorial; demais blocos ainda têm layout fixo.
+Papéis profissionais independentes dos planos, autorização no servidor e RLS.
+Pagamentos futuros: adaptador, teste, webhook autenticado, ID único e transações.
+Vídeos futuros: provider/asset_id e reprodução autorizada. IA futura no servidor,
+conteúdo publicado como fonte, cotas e orçamento. Nenhum desses recursos está ativo.
+
+## Implementação 0.2
+
+AuthProvider verifica usuário por getUser, escuta sessões e carrega papéis; o
+contexto é separado de suas funções. Dados privados não entram em loaders SSR.
+Account/MemberSpace persistem perfil, favoritos e coleções; banco valida JWT/RLS
+a cada chamada. /admin restringe a UI por papel e o banco protege a escrita.
+
+CMS usa blocos de texto/título/citação e fotos locais autorizadas; editor rico
+completo e uploads ainda pendentes. RPC transacional salva artigo e nota de revisão
+privada. Autor envia para revisão; editor aprova/publica/agendada por published_at.
+Homepage, seções, artigo e busca usam publicações reais via cliente público no SSR,
+sem sessão persistente. Premium é excluído. Falha do serviço é indicada explicitamente,
+e a edição de apresentação local permanece acessível. SEO individual do CMS é usado.
+
+KitchenMode persiste progresso e timers no navegador; prazo absoluto evita contagem
+incorreta após suspensão. kitchen.ts agrupa compras sem converter massa em volume.
+Calculadoras puras em calculators.ts, testadas com valores e limites físicos.
+
+## Etapa 0.4
+
+Catálogos públicos de cursos/acervo por SSR; aulas privadas consultadas após sessão
+e autorizadas por RLS. /gestao gerencia curso/módulo/aula, upload com licença e plano.
+Vídeo é link HTTPS autorizado; player especializado e certificados ainda pendentes.
+Biblioteca usa bucket privado, signed URL 120s e registro manual de página/marcador.
+Edge billing isolada em edge/base-billing, com imports npm fixos e secrets somente
+no runtime. Handler testável separado do entrypoint Deno. Ver BILLING.md.
+Ausência de configuração bloqueia operações com 503; webhooks usam HMAC e operações de usuário verificam JWT.
+
+## Integração Mercado Pago — atualização 0.5
+
+Checkout pendente, validação de webhook, histórico de tentativas e cancelamento
+implementados para teste restrito. Sem credenciais: checkout/webhook continuam 503;
+/status informa configured=false. Não declarar integração fim a fim validada.
+Tabelas privadas billing_intents e billing_payments (23 tabelas públicas com RLS),
+migration 20261201132337; RPC apply_mp_event apenas service_role. Assinatura autorizada
+sem pagamento aprovado não concede premium. Ver BILLING.md para configuração e limites.
+Desenvolvimento por commits/push no GitHub; NÃO acionar send_message/IA da Lovable.
+
+
+## Correções editoriais 0.6 — 01/12/2026
+
+Migration 20261201192839: policy de leitura premium para assinatura vigente;
+prévia article_preview retorna apenas metadados publicados e dentro da data.
+Helper SECURITY DEFINER isolado em base_private, search_path vazio, execute explícito;
+wrapper público SECURITY INVOKER. Anon não ganhou execute nos demais helpers privados.
+Texto premium não entra no loader/HTML público. Reader usa sessão e RLS, descarta
+respostas antigas após logout/troca de conta. Sem cookie SSR para dados premium.
+Homepage/sections/busca não misturam artigos de apresentação com artigos reais.
+Capa sem destaque usa a publicação mais recente; autora/autor do CMS é preservado.
+Demonstrações mantidas como apresentação quando ainda não há publicações reais.
+SQL testou preview sem corpo/notas, draft/agendamento, gratuito negado, premium ativo
+autorizado e expirado negado, com rollback. Advisor de segurança sem avisos.
+
+
+## Homepage editorial 0.7 — referência visual do usuário
+
+Direção de arte baseada no vídeo Gravar_2026_12_01_22_14_30_775.mp4: fundo creme,
+marca maior, capa fotográfica/verde-escuro e tipografia editorial. Imagem nova local
+de alta resolução. Carrossel manual sem autoplay, filtros de matérias, pesquisa
+e expansão de verbetes, âncoras reais e recursos com status explícito.
+Dados reais/destaques do CMS preservados; sem preencher artigos reais com demonstrações.
+Redução de movimento respeitada; fotos aparecem sem depender de scripts.
+Procedência das imagens em ASSETS.md. Nenhuma alteração no banco ou pagamentos.
+
+
+## CMS culinário 0.8 — 01/12/2026
+
+/editor-culinario, acessível pelo painel editorial: cadastro, edição, revisão e
+publicação/agendamento de receitas e verbetes. RLS: membros não escrevem; autores
+editam rascunhos próprios; editores publicam e retiram do ar. Sem exclusão definitiva
+pela interface. URL, tipo e proprietário ficam fixos; revision evita sobrescrita de
+uma versão antiga na interface. Triggers registram autoria/operação em audit_logs.
+
+Receitas: contexto, autor, origem, dificuldade, tempos (incluindo descanso), rendimento,
+ingredientes com unidades/grupos, quantidade a gosto ou fixa, etapas ordenáveis,
+equipamentos, alergênicos informados, notas, fontes, tags e SEO. Verbete: definição
+resumida/aprofundada, categoria, etimologia, relações com publicados, fontes e SEO.
+Não inferir ausência de alergênicos quando o autor não os informou.
+
+Páginas SSR, Modo Cozinha, lista de compras, homepage, dicionário A–Z e busca usam
+o catálogo publicado do Supabase. Exemplos continuam apenas quando um domínio não
+tem publicações ou na indisponibilidade explicitamente indicada. Publicar um domínio
+substitui seus exemplos no catálogo; não houve migração silenciosa de demos para reais.
+Catálogo paginado em lotes de 200, limite de segurança 10 mil registros por consulta.
+
+culinary_entries mantém cabeçalhos relacionais (autor/status/data/revisão) e documento
+JSONB validado no banco para ingredientes/etapas e definições. Normalização adicional
+para enciclopédia de ingredientes e relações avançadas é uma etapa futura. Migrations
+20261202020519 e 20261202021154 aplicadas. 24 tabelas públicas com RLS.
+
+Limites desta entrega: imagens escolhidas entre seis capas locais autorizadas, sem
+upload editorial novo; receitas/termos públicos, sem assinatura premium nesses módulos;
+sem galerias, vídeos por etapa, nutrição calculada, comentários/avaliações ou histórico
+completo restaurável. SQL executado com fixtures e rollback, sem contas falsas mantidas.
+A jornada operacional de cadastro/e-mail e a primeira conta administrativa continuam
+pendentes. Testes de formulário usam contexto controlado; isso não valida uma sessão real.
+
+## Sessão e recuperação 0.9
+
+AuthProvider captura PASSWORD_RECOVERY globalmente, associa o aviso ao usuário
+verificado e fornece conclusão explícita após updateUser. O estado fica somente na
+memória do provider; não persiste tokens ou marcadores adicionais. A geração das
+consultas é invalidada no evento antes do refresh adiado; timers obsoletos não
+revalidam uma sessão antiga. Não altera RLS nem autoriza papéis no cliente.
+
+## Consolidação 0.10
+
+O shell da homepage original permanece em src/routes/index.tsx e base-home.css.
+As demais rotas usam Header/Footer editoriais compartilhados; /membros preserva
+seu próprio shell. AuthProvider cobre todos. O módulo src/lib/supabase.ts é agora
+fachada do cliente único src/lib/supabase/client.ts, evitando sessões concorrentes.
+Módulos vieram de blank-canvas-project-32@a626e2e; destino é base, main. Dependências
+foram preservadas no bun.lock do destino, incluindo supabase-js 2.119.0. Edge/Deno
+mantém sua própria versão fixa. Publicações na capa são consultadas no loader SSR;
+corpos premium continuam protegidos. A homepage alternativa importada não substitui
+Index: permanece disponível no código como referência e para seus testes.

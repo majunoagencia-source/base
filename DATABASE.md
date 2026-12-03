@@ -1,0 +1,148 @@
+> Atualização 03/12/2026: por decisão explícita do titular, o repositório principal
+> passou a ser **majunoagencia-source/base**, branch **main**, publicado em
+> https://basegastronomia.com.br. As referências abaixo a blank-canvas-project-32
+> documentam a origem/histórico dos módulos importados, não o destino dos próximos commits.
+> Não criar outro projeto nem reaplicar migrations já presentes no Supabase.
+
+# Dados — estrutura atual e planejamento
+
+Projeto externo ftrooxptrpdrqkrbzels, São Paulo, PostgreSQL 17.
+Estado atual: 24 tabelas públicas com RLS e dez migrations aplicadas.
+Os domínios da tabela abaixo incluem entidades futuras; não são todos implementados.
+
+| Domínio       | Entidades planejadas e relações                                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identidade    | profiles.id → auth.users.id; roles; user_roles(user_id,role_id)                                                                                                             |
+| Editorial     | categories(parent_id); tags; articles(author_id,status,published_at,access_level,seo); article_authors; article_tags                                                        |
+| Receitas      | recipes(base_yield); ingredients; recipe_ingredients(recipe_id,quantity,unit,scaling_rule,group_name); recipe_steps(recipe_id,position)                                     |
+| Conhecimento  | dictionary_terms; term_relations; ingredient_profiles; regions; states; regional_contents; experiments                                                                      |
+| Profissionais | professional_profiles(user_id,verified_at); interviews; author_permissions                                                                                                  |
+| Membros       | favorites; collections(owner_id); collection_items; shopping_lists; shopping_items                                                                                          |
+| Ensino        | courses; modules(course_id); lessons(module_id,video_provider,video_asset_id); lesson_progress(user_id,lesson_id); quizzes; certificates(verification_code)                 |
+| Acervo        | library_items(storage_path,author,license,distribution_rights,access_level); reading_progress; bookmarks                                                                    |
+| Comércio      | products(affiliate_url,disclosure); affiliate_clicks; plans; plan_features; subscriptions; payment_events(provider_event_id UNIQUE)                                         |
+| Operação      | comments(status); newsletter_subscriptions(consent_at,confirmed_at); notifications; media_assets(license,author); homepage_slots(position,content_id); settings; audit_logs |
+
+UUIDs, timestamptz, slugs únicos, FKs com exclusão explícita, dinheiro em centavos,
+quantidades numeric, unidades normalizadas. Índices de FKs/status/publicação,
+slugs e relações usuário/conteúdo únicas. Documento editorial estruturado e validado.
+
+## Regras obrigatórias antes de habilitar dados
+
+RLS em todo schema exposto e GRANT separado. Anon lê apenas conteúdo publicado,
+público e na data. Membros editam só dados próprios permitidos. user_roles,
+subscriptions, payment_events e audit_logs sem escrita pública. Premium/roles
+nunca em user_metadata autoeditável. UPDATE exige SELECT, USING e WITH CHECK.
+Editor/professor somente em recursos autorizados; grants administrativos pelo servidor.
+Buckets públicos só para mídia revisada; acervo premium privado e URLs assinadas
+emitidas após autorização. Não salvar URLs temporárias como identificador permanente.
+
+## Migrations e próxima implementação
+
+Preservar regra do AGENTS para banco gerenciado via Lovable. O agente atingiu limite
+de créditos antes de gerar schema. Este arquivo é um desenho, não SQL executado.
+Gerar migrations pelo fluxo autorizado, versionar/revisar e aplicar no Supabase
+externo. Testar anon, usuário A, usuário B, editor e admin. Rodar advisors e conferir
+schema aplicado contra arquivos antes de declarar fundação de banco concluída.
+
+## Estado real da etapa 0.2 — 01/12/2026
+
+As seções de proposta acima representam o planejamento inicial. Agora estão aplicadas
+quatro migrations no Supabase externo, versionadas em database/migrations, com
+versões alinhadas ao histórico real: fundação, notas privadas, RPC atômica e contrato
+de blocos. Não há Lovable Cloud nem alteração em supabase/migrations gerenciado.
+
+Tabelas reais: profiles, user_roles, articles, article_reviews, homepage_slots,
+favorites, collections, collection_items e audit_logs. Todas com RLS/grants mínimos.
+Notas de revisão estão separadas das linhas públicas. editorial_note legado é vazio
+por constraint. save_editorial_article usa SECURITY INVOKER e salva artigo/nota em
+uma transação. Helpers de papéis/auditoria em base_private, search_path fixo.
+
+Testes em database/tests/rls-isolation.sql executados com rollback: anon, usuário A/B,
+autoria, autopromoção bloqueada, publicação por editor e notas privadas. Sem fixtures
+residuais. Advisors de segurança não apontaram avisos na consulta desta etapa.
+
+Nenhum primeiro administrador foi autoatribuído. Após existir uma conta real, um
+operador autorizado usa o UUID correto em public.user_roles para atribuir superadmin.
+Não usar e-mail para autorização nem conceder papel ao primeiro cadastro público.
+Antes de novo deploy conferir migrations remotas; não reexecutar nem resetar banco.
+
+Etapa 0.3: shopping_lists e tool_results criadas com RLS de proprietário, índices
+e limites de payload. Teste database/tests/member-utilities.sql passou com rollback.
+Total atual: onze tabelas. Histórico remoto contém cinco migrations.
+
+## Etapa 0.4 — Ensino, acervo e billing
+
+Migration base_learning_billing aplicada: plans, subscriptions, billing_events,
+checkout_attempts, courses, course_modules, lessons, lesson_progress, library_items
+e reading_progress. Total confirmado: 21 tabelas públicas, 21 com RLS; seis migrations.
+Buckets: base-library privado (PDF até 20 MB) e base-media público (imagens até 10 MB).
+Premium validado pela assinatura no banco, não por metadata editável.
+
+RPCs reserve_checkout e apply_subscription_event são exclusivas de service_role;
+não podem ser chamadas por membro/anon. Testes learning-billing.sql passaram com
+rollback: acesso premium, storage, isolamento, throttle e evento duplicado.
+
+## Integração Mercado Pago — atualização 0.5
+
+Checkout pendente, validação de webhook, histórico de tentativas e cancelamento
+implementados para teste restrito. Sem credenciais: checkout/webhook continuam 503;
+/status informa configured=false. Não declarar integração fim a fim validada.
+Tabelas privadas billing_intents e billing_payments (23 tabelas públicas com RLS),
+migration 20261201132337; RPC apply_mp_event apenas service_role. Assinatura autorizada
+sem pagamento aprovado não concede premium. Ver BILLING.md para configuração e limites.
+Desenvolvimento por commits/push no GitHub; NÃO acionar send_message/IA da Lovable.
+
+
+## Correções editoriais 0.6 — 01/12/2026
+
+Migration 20261201192839: policy de leitura premium para assinatura vigente;
+prévia article_preview retorna apenas metadados publicados e dentro da data.
+Helper SECURITY DEFINER isolado em base_private, search_path vazio, execute explícito;
+wrapper público SECURITY INVOKER. Anon não ganhou execute nos demais helpers privados.
+Texto premium não entra no loader/HTML público. Reader usa sessão e RLS, descarta
+respostas antigas após logout/troca de conta. Sem cookie SSR para dados premium.
+Homepage/sections/busca não misturam artigos de apresentação com artigos reais.
+Capa sem destaque usa a publicação mais recente; autora/autor do CMS é preservado.
+Demonstrações mantidas como apresentação quando ainda não há publicações reais.
+SQL testou preview sem corpo/notas, draft/agendamento, gratuito negado, premium ativo
+autorizado e expirado negado, com rollback. Advisor de segurança sem avisos.
+
+
+## CMS culinário 0.8 — 01/12/2026
+
+/editor-culinario, acessível pelo painel editorial: cadastro, edição, revisão e
+publicação/agendamento de receitas e verbetes. RLS: membros não escrevem; autores
+editam rascunhos próprios; editores publicam e retiram do ar. Sem exclusão definitiva
+pela interface. URL, tipo e proprietário ficam fixos; revision evita sobrescrita de
+uma versão antiga na interface. Triggers registram autoria/operação em audit_logs.
+
+Receitas: contexto, autor, origem, dificuldade, tempos (incluindo descanso), rendimento,
+ingredientes com unidades/grupos, quantidade a gosto ou fixa, etapas ordenáveis,
+equipamentos, alergênicos informados, notas, fontes, tags e SEO. Verbete: definição
+resumida/aprofundada, categoria, etimologia, relações com publicados, fontes e SEO.
+Não inferir ausência de alergênicos quando o autor não os informou.
+
+Páginas SSR, Modo Cozinha, lista de compras, homepage, dicionário A–Z e busca usam
+o catálogo publicado do Supabase. Exemplos continuam apenas quando um domínio não
+tem publicações ou na indisponibilidade explicitamente indicada. Publicar um domínio
+substitui seus exemplos no catálogo; não houve migração silenciosa de demos para reais.
+Catálogo paginado em lotes de 200, limite de segurança 10 mil registros por consulta.
+
+culinary_entries mantém cabeçalhos relacionais (autor/status/data/revisão) e documento
+JSONB validado no banco para ingredientes/etapas e definições. Normalização adicional
+para enciclopédia de ingredientes e relações avançadas é uma etapa futura. Migrations
+20261202020519 e 20261202021154 aplicadas. 24 tabelas públicas com RLS.
+
+Limites desta entrega: imagens escolhidas entre seis capas locais autorizadas, sem
+upload editorial novo; receitas/termos públicos, sem assinatura premium nesses módulos;
+sem galerias, vídeos por etapa, nutrição calculada, comentários/avaliações ou histórico
+completo restaurável. SQL executado com fixtures e rollback, sem contas falsas mantidas.
+A jornada operacional de cadastro/e-mail e a primeira conta administrativa continuam
+pendentes. Testes de formulário usam contexto controlado; isso não valida uma sessão real.
+
+## Consolidação 0.10
+
+Repositório principal agora majunoagencia-source/base, domínio basegastronomia.com.br.
+Migrations copiadas são histórico do mesmo Supabase já existente. Nenhuma migration,
+política ou permissão foi aplicada novamente nesta consolidação. Ver ROADMAP.md.

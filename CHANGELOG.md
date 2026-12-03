@@ -1,0 +1,136 @@
+# Alterações
+
+## 2026-12-01 — Fundação editorial 0.1
+
+- TanStack Start/SSR e vínculo GitHub/Lovable preservados.
+- Identidade BASE, homepage editorial, fotografias geradas locais, layout responsivo.
+- Seis artigos, treze termos e uma receita demonstrativos, busca, A–Z e porções.
+- Navegação compartilhada, breadcrumbs, foco/skip link, checklist e reduced motion.
+- Cliente Supabase externo, sem escrita de dados nem sessão global no servidor.
+- Arquitetura, proposta relacional, segurança e roadmap documentados.
+- Lovable interrompido por créditos; conclusão feita localmente pelo Codex.
+- Pendentes: migrations, CMS, Auth, premium/pagamentos, Safari físico e SEO final.
+
+Validação da entrega: lint sem erros, TypeScript sem erros, 14 testes passaram,
+build Cloudflare concluído. Navegador Chromium: desktop 1440 px e mobile 390 px,
+busca/resultado, menu, porções e checklist; sem imagens quebradas/overflow.
+HTML inicial entregue por SSR confirmado por requisição HTTP.
+Safari físico, auditoria AA completa e desempenho de produção ainda não executados.
+
+Integração: commit de implementação 34619bc confirmado em latest_commit_sha do
+Lovable após push na main. O projeto reportou out_of_credits; a URL de preview
+mostrou "Preview temporarily unavailable". Código sincronizado, preview hospedado
+não validado e aplicação não publicada. A revisão visual foi feita no servidor local.
+
+## 2026-12-01 — Banco, membros e CMS 0.2
+
+- Quatro migrations no Supabase externo, nove tabelas com RLS e índices.
+- Testes SQL de isolamento, anti-autopromoção, publicação e notas privadas passaram.
+- Supabase Auth, perfil, favoritos e coleções persistidos.
+- CMS de blocos seguros, rascunho/revisão/aprovação/publicação/agendamento, SEO.
+- Homepage gerenciável por slots; conteúdo público consultado por SSR e busca.
+- UI de cadastro/login e bloqueio de /admin revisados no Chromium, inclusive 390 px.
+- 19 testes unitários passaram, TypeScript/lint sem erros e build compilado.
+- Pendentes: administrador inicial, e-mail/redirects operacionais, editor rico/upload,
+  receitas no CMS, SSR autenticado caso necessário, cursos/biblioteca/pagamentos.
+
+## Etapa 0.3 — Cozinha e ferramentas
+
+Modo Cozinha com uma etapa por tela, progresso local, checklist, cronômetros
+simultâneos persistidos por prazo absoluto e Wake Lock quando suportado. Não há
+voz nem imagens específicas de etapas ainda. Compras agrupam receitas e unidades
+compatíveis; listas locais e cópias privadas na conta. Oito calculadoras com fórmula
+visível e referências: hidratação, padeiro, CMV, preço pela meta, rendimento, fatores
+de correção/cocção e volume-massa por densidade informada. Resultados salvos são
+privados. Impressão usa o navegador; gerador próprio de ficha técnica PDF pendente.
+
+Migration base_member_utilities aplicada e versionada, com RLS testada por usuário.
+25 testes passaram; tipagem/lint sem erros e build compilado. Navegador confirmou
+70% em 700g/1000g, restauração de etapa após recarregar e lista de compras preenchida.
+Pagamentos, cursos e acervo continuam em desenvolvimento.
+
+## 2026-12-01 — Ensino, acervo e billing 0.4
+
+- Cursos/módulos/aulas, progresso e gestão por professor/editor.
+- Biblioteca com upload licenciado, storage privado, URL temporária e marcador manual.
+- Planos administráveis, assinaturas protegidas, Clube e portal do provedor preparados.
+- Edge base-billing v3 implantada; sem secrets retorna 503; produção bloqueada.
+- HMAC/replay/payload testados, 28 testes unitários passaram. SQL de premium, storage,
+  isolamento, throttle e idempotência passou com rollback. 21 tabelas com RLS.
+- Catálogos e telas de acesso restrito verificados no Chromium. Sem materiais ou
+  preços de produção inventados. Player/quizzes/certificados seguem pendentes.
+- Gateway aguarda confirmação/configuração do usuário; nunca pedir chave no chat.
+
+
+## 0.4.1 — Mercado Pago escolhido
+
+- Retirada do checkout/portal Stripe e do campo Price na gestão de planos.
+- Handler de pagamentos bloqueado durante substituição por Mercado Pago.
+- Clube informa assinaturas futuras; documentação registra integração ainda pendente.
+- Sem mudanças destrutivas no banco ou cobrança real.
+
+
+## 0.5 — Integração Mercado Pago restrita a testes
+
+- Checkout hospedado pendente, histórico de tentativas e cancelamento confirmado.
+- Assinatura HMAC do manifesto Mercado Pago, consulta canônica e validação de vendedor/valor.
+- Snapshot privado do plano e reserva única; não repetir criação inconclusiva.
+- Reconciliação transacional: autorização sem pagamento não concede premium; estorno e cancelamento revogam.
+- Migration aditiva, RLS/service_role e testes de API/SQL. Sem credenciais ou cobranças reais.
+- Fluxo de desenvolvimento exclusivamente por commits GitHub, sem IA Lovable.
+
+
+## 0.6 — Corrigir funcionamento editorial e leitura premium
+
+- Prévia pública sem conteúdo premium e reader autenticado autorizado pelo banco.
+- Remoção de resposta privada após logout/troca de conta e proteção contra resposta atrasada.
+- Homepage usa artigos reais por categoria; capa automática sem destaque manual.
+- Autoria real do CMS nos cards; sem completar seções/busca com matérias demonstrativas.
+- SQL de acesso transacional e testes de SSR/reader/homepage. Documentação antiga corrigida.
+
+
+## 0.7 — Homepage orientada pela referência em vídeo
+
+- Capa verde/creme com fotografia editorial nova e marca ampliada.
+- Destaques manuais, filtros de assunto e dicionário pesquisável/expansível.
+- Blocos fotográficos de receita, cultura, ciência e recursos; layout mobile revisado.
+- Menus/busca preservados; catálogos em preparação identificados, sem cursos/produtos fictícios.
+- Verificação visual desktop, 390 e 320 px; testes de interação e regressão.
+
+
+## 0.8 — CMS real de receitas e dicionário
+
+- Editor culinário com formulários estruturados, rascunho, revisão e publicação/agendamento.
+- Conteúdo publicado integrado ao SSR, homepage, busca, A–Z, cozinha e compras.
+- Quantidades fixas/a gosto e informações de autor, equipamentos, alergênicos e fontes.
+- Tabela com RLS, validação JSONB e duas migrations; identidade imutável e revisão otimista.
+- Testes de formulário, contratos, integração de cálculos/compras e SQL com rollback.
+- Capas locais; upload e módulos avançados continuam pendentes, sem simulações silenciosas.
+
+## 2026-12-03 — Prioridade de lançamento
+
+- Registrada decisão de adiar novas fotografias e priorizar operação, administração,
+  Mercado Pago em testes, domínio e validação para lançamento.
+- Sem alterações no código, banco, credenciais ou hospedagem nesta atualização.
+
+## 2026-12-03 — Recuperação de conta 0.9
+
+- Recuperação reconhecida pelo provider global mesmo quando o link abre outra rota.
+- Formulário exige confirmação da nova senha e sessão autenticada para a atualização.
+- Logout/troca de conta descartam consultas antigas e limpam permissões anteriores.
+- Guia LAUNCH.md registra domínio pretendido e validações operacionais pendentes.
+- Sem alterações em banco, DNS, secrets ou pagamentos.
+
+## 2026-12-03 — Consolidação no repositório base 0.10
+
+- Repositório principal alterado por escolha explícita do titular para
+  majunoagencia-source/base; módulos de blank-canvas-project-32@a626e2e importados.
+- Preservadas homepage/fotografias/receitas/caderno da edição inicial; /conta e
+  módulos editoriais, culinários, educacionais e de assinatura agora no mesmo app.
+- Cliente Supabase compartilhado; favoritos antigos mantêm destino funcional.
+- Novas publicações na home por SSR e links para páginas individuais.
+- Histórico de migrations/edge functions preservado sem reaplicação no banco.
+- Lint unificado com autorização do usuário; auditoria Oxlint opcional preservada.
+- 90 testes passaram, TypeScript/ESLint e compilação verificados. Navegador local
+  confirmou formulário de recuperação e capa original. Deploy público verificado
+  separadamente após envio; não confundir commit com disponibilidade no domínio.

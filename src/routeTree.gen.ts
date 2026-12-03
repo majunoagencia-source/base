@@ -10,33 +10,284 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcademiaRouteImport } from './routes/academia'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BibliotecaRouteImport } from './routes/biblioteca'
+import { Route as BuscaRouteImport } from './routes/busca'
+import { Route as ClubeRouteImport } from './routes/clube'
+import { Route as ComprasRouteImport } from './routes/compras'
+import { Route as ContaRouteImport } from './routes/conta'
+import { Route as EditorCulinarioRouteImport } from './routes/editor-culinario'
+import { Route as FerramentasRouteImport } from './routes/ferramentas'
+import { Route as GestaoRouteImport } from './routes/gestao'
+import { Route as MembrosRouteImport } from './routes/membros'
+import { Route as ArtigosSlugRouteImport } from './routes/artigos.$slug'
+import { Route as AulasIdRouteImport } from './routes/aulas.$id'
+import { Route as CozinhaSlugRouteImport } from './routes/cozinha.$slug'
+import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
+import { Route as DicionarioIndexRouteImport } from './routes/dicionario.index'
+import { Route as DicionarioSlugRouteImport } from './routes/dicionario.$slug'
+import { Route as ReceitasSlugRouteImport } from './routes/receitas.$slug'
+import { Route as SecaoSlugRouteImport } from './routes/secao.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcademiaRoute = AcademiaRouteImport.update({
+  id: '/academia',
+  path: '/academia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibliotecaRoute = BibliotecaRouteImport.update({
+  id: '/biblioteca',
+  path: '/biblioteca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuscaRoute = BuscaRouteImport.update({
+  id: '/busca',
+  path: '/busca',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClubeRoute = ClubeRouteImport.update({
+  id: '/clube',
+  path: '/clube',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComprasRoute = ComprasRouteImport.update({
+  id: '/compras',
+  path: '/compras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContaRoute = ContaRouteImport.update({
+  id: '/conta',
+  path: '/conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorCulinarioRoute = EditorCulinarioRouteImport.update({
+  id: '/editor-culinario',
+  path: '/editor-culinario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FerramentasRoute = FerramentasRouteImport.update({
+  id: '/ferramentas',
+  path: '/ferramentas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GestaoRoute = GestaoRouteImport.update({
+  id: '/gestao',
+  path: '/gestao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MembrosRoute = MembrosRouteImport.update({
+  id: '/membros',
+  path: '/membros',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtigosSlugRoute = ArtigosSlugRouteImport.update({
+  id: '/artigos/$slug',
+  path: '/artigos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AulasIdRoute = AulasIdRouteImport.update({
+  id: '/aulas/$id',
+  path: '/aulas/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CozinhaSlugRoute = CozinhaSlugRouteImport.update({
+  id: '/cozinha/$slug',
+  path: '/cozinha/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CursosSlugRoute = CursosSlugRouteImport.update({
+  id: '/cursos/$slug',
+  path: '/cursos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DicionarioIndexRoute = DicionarioIndexRouteImport.update({
+  id: '/dicionario/',
+  path: '/dicionario/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DicionarioSlugRoute = DicionarioSlugRouteImport.update({
+  id: '/dicionario/$slug',
+  path: '/dicionario/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReceitasSlugRoute = ReceitasSlugRouteImport.update({
+  id: '/receitas/$slug',
+  path: '/receitas/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SecaoSlugRoute = SecaoSlugRouteImport.update({
+  id: '/secao/$slug',
+  path: '/secao/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/academia': typeof AcademiaRoute
+  '/admin': typeof AdminRoute
+  '/biblioteca': typeof BibliotecaRoute
+  '/busca': typeof BuscaRoute
+  '/clube': typeof ClubeRoute
+  '/compras': typeof ComprasRoute
+  '/conta': typeof ContaRoute
+  '/editor-culinario': typeof EditorCulinarioRoute
+  '/ferramentas': typeof FerramentasRoute
+  '/gestao': typeof GestaoRoute
+  '/membros': typeof MembrosRoute
+  '/artigos/$slug': typeof ArtigosSlugRoute
+  '/aulas/$id': typeof AulasIdRoute
+  '/cozinha/$slug': typeof CozinhaSlugRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/dicionario/$slug': typeof DicionarioSlugRoute
+  '/receitas/$slug': typeof ReceitasSlugRoute
+  '/secao/$slug': typeof SecaoSlugRoute
+  '/dicionario/': typeof DicionarioIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/academia': typeof AcademiaRoute
+  '/admin': typeof AdminRoute
+  '/biblioteca': typeof BibliotecaRoute
+  '/busca': typeof BuscaRoute
+  '/clube': typeof ClubeRoute
+  '/compras': typeof ComprasRoute
+  '/conta': typeof ContaRoute
+  '/editor-culinario': typeof EditorCulinarioRoute
+  '/ferramentas': typeof FerramentasRoute
+  '/gestao': typeof GestaoRoute
+  '/membros': typeof MembrosRoute
+  '/artigos/$slug': typeof ArtigosSlugRoute
+  '/aulas/$id': typeof AulasIdRoute
+  '/cozinha/$slug': typeof CozinhaSlugRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/dicionario/$slug': typeof DicionarioSlugRoute
+  '/receitas/$slug': typeof ReceitasSlugRoute
+  '/secao/$slug': typeof SecaoSlugRoute
+  '/dicionario': typeof DicionarioIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/academia': typeof AcademiaRoute
+  '/admin': typeof AdminRoute
+  '/biblioteca': typeof BibliotecaRoute
+  '/busca': typeof BuscaRoute
+  '/clube': typeof ClubeRoute
+  '/compras': typeof ComprasRoute
+  '/conta': typeof ContaRoute
+  '/editor-culinario': typeof EditorCulinarioRoute
+  '/ferramentas': typeof FerramentasRoute
+  '/gestao': typeof GestaoRoute
+  '/membros': typeof MembrosRoute
+  '/artigos/$slug': typeof ArtigosSlugRoute
+  '/aulas/$id': typeof AulasIdRoute
+  '/cozinha/$slug': typeof CozinhaSlugRoute
+  '/cursos/$slug': typeof CursosSlugRoute
+  '/dicionario/$slug': typeof DicionarioSlugRoute
+  '/receitas/$slug': typeof ReceitasSlugRoute
+  '/secao/$slug': typeof SecaoSlugRoute
+  '/dicionario/': typeof DicionarioIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/academia'
+    | '/admin'
+    | '/biblioteca'
+    | '/busca'
+    | '/clube'
+    | '/compras'
+    | '/conta'
+    | '/editor-culinario'
+    | '/ferramentas'
+    | '/gestao'
+    | '/membros'
+    | '/artigos/$slug'
+    | '/aulas/$id'
+    | '/cozinha/$slug'
+    | '/cursos/$slug'
+    | '/dicionario/$slug'
+    | '/receitas/$slug'
+    | '/secao/$slug'
+    | '/dicionario/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/academia'
+    | '/admin'
+    | '/biblioteca'
+    | '/busca'
+    | '/clube'
+    | '/compras'
+    | '/conta'
+    | '/editor-culinario'
+    | '/ferramentas'
+    | '/gestao'
+    | '/membros'
+    | '/artigos/$slug'
+    | '/aulas/$id'
+    | '/cozinha/$slug'
+    | '/cursos/$slug'
+    | '/dicionario/$slug'
+    | '/receitas/$slug'
+    | '/secao/$slug'
+    | '/dicionario'
+  id:
+    | '__root__'
+    | '/'
+    | '/academia'
+    | '/admin'
+    | '/biblioteca'
+    | '/busca'
+    | '/clube'
+    | '/compras'
+    | '/conta'
+    | '/editor-culinario'
+    | '/ferramentas'
+    | '/gestao'
+    | '/membros'
+    | '/artigos/$slug'
+    | '/aulas/$id'
+    | '/cozinha/$slug'
+    | '/cursos/$slug'
+    | '/dicionario/$slug'
+    | '/receitas/$slug'
+    | '/secao/$slug'
+    | '/dicionario/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AcademiaRoute: typeof AcademiaRoute
+  AdminRoute: typeof AdminRoute
+  BibliotecaRoute: typeof BibliotecaRoute
+  BuscaRoute: typeof BuscaRoute
+  ClubeRoute: typeof ClubeRoute
+  ComprasRoute: typeof ComprasRoute
+  ContaRoute: typeof ContaRoute
+  EditorCulinarioRoute: typeof EditorCulinarioRoute
+  FerramentasRoute: typeof FerramentasRoute
+  GestaoRoute: typeof GestaoRoute
+  MembrosRoute: typeof MembrosRoute
+  ArtigosSlugRoute: typeof ArtigosSlugRoute
+  AulasIdRoute: typeof AulasIdRoute
+  CozinhaSlugRoute: typeof CozinhaSlugRoute
+  CursosSlugRoute: typeof CursosSlugRoute
+  DicionarioSlugRoute: typeof DicionarioSlugRoute
+  ReceitasSlugRoute: typeof ReceitasSlugRoute
+  SecaoSlugRoute: typeof SecaoSlugRoute
+  DicionarioIndexRoute: typeof DicionarioIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +299,163 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/academia': {
+      id: '/academia'
+      path: '/academia'
+      fullPath: '/academia'
+      preLoaderRoute: typeof AcademiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/biblioteca': {
+      id: '/biblioteca'
+      path: '/biblioteca'
+      fullPath: '/biblioteca'
+      preLoaderRoute: typeof BibliotecaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/busca': {
+      id: '/busca'
+      path: '/busca'
+      fullPath: '/busca'
+      preLoaderRoute: typeof BuscaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clube': {
+      id: '/clube'
+      path: '/clube'
+      fullPath: '/clube'
+      preLoaderRoute: typeof ClubeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compras': {
+      id: '/compras'
+      path: '/compras'
+      fullPath: '/compras'
+      preLoaderRoute: typeof ComprasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conta': {
+      id: '/conta'
+      path: '/conta'
+      fullPath: '/conta'
+      preLoaderRoute: typeof ContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor-culinario': {
+      id: '/editor-culinario'
+      path: '/editor-culinario'
+      fullPath: '/editor-culinario'
+      preLoaderRoute: typeof EditorCulinarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ferramentas': {
+      id: '/ferramentas'
+      path: '/ferramentas'
+      fullPath: '/ferramentas'
+      preLoaderRoute: typeof FerramentasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gestao': {
+      id: '/gestao'
+      path: '/gestao'
+      fullPath: '/gestao'
+      preLoaderRoute: typeof GestaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/membros': {
+      id: '/membros'
+      path: '/membros'
+      fullPath: '/membros'
+      preLoaderRoute: typeof MembrosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artigos/$slug': {
+      id: '/artigos/$slug'
+      path: '/artigos/$slug'
+      fullPath: '/artigos/$slug'
+      preLoaderRoute: typeof ArtigosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aulas/$id': {
+      id: '/aulas/$id'
+      path: '/aulas/$id'
+      fullPath: '/aulas/$id'
+      preLoaderRoute: typeof AulasIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cozinha/$slug': {
+      id: '/cozinha/$slug'
+      path: '/cozinha/$slug'
+      fullPath: '/cozinha/$slug'
+      preLoaderRoute: typeof CozinhaSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cursos/$slug': {
+      id: '/cursos/$slug'
+      path: '/cursos/$slug'
+      fullPath: '/cursos/$slug'
+      preLoaderRoute: typeof CursosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dicionario/': {
+      id: '/dicionario/'
+      path: '/dicionario'
+      fullPath: '/dicionario/'
+      preLoaderRoute: typeof DicionarioIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dicionario/$slug': {
+      id: '/dicionario/$slug'
+      path: '/dicionario/$slug'
+      fullPath: '/dicionario/$slug'
+      preLoaderRoute: typeof DicionarioSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/receitas/$slug': {
+      id: '/receitas/$slug'
+      path: '/receitas/$slug'
+      fullPath: '/receitas/$slug'
+      preLoaderRoute: typeof ReceitasSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/secao/$slug': {
+      id: '/secao/$slug'
+      path: '/secao/$slug'
+      fullPath: '/secao/$slug'
+      preLoaderRoute: typeof SecaoSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AcademiaRoute: AcademiaRoute,
+  AdminRoute: AdminRoute,
+  BibliotecaRoute: BibliotecaRoute,
+  BuscaRoute: BuscaRoute,
+  ClubeRoute: ClubeRoute,
+  ComprasRoute: ComprasRoute,
+  ContaRoute: ContaRoute,
+  EditorCulinarioRoute: EditorCulinarioRoute,
+  FerramentasRoute: FerramentasRoute,
+  GestaoRoute: GestaoRoute,
+  MembrosRoute: MembrosRoute,
+  ArtigosSlugRoute: ArtigosSlugRoute,
+  AulasIdRoute: AulasIdRoute,
+  CozinhaSlugRoute: CozinhaSlugRoute,
+  CursosSlugRoute: CursosSlugRoute,
+  DicionarioSlugRoute: DicionarioSlugRoute,
+  ReceitasSlugRoute: ReceitasSlugRoute,
+  SecaoSlugRoute: SecaoSlugRoute,
+  DicionarioIndexRoute: DicionarioIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

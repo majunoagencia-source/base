@@ -15,3 +15,23 @@ describe("App routing", () => {
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
 });
+
+// Regression: the production repository previously had no /conta route.
+describe("Consolidated BASE routes", () => {
+  it.each([
+    "/conta",
+    "/admin",
+    "/membros",
+    "/gestao",
+    "/editor-culinario",
+    "/compras",
+    "/academia",
+    "/biblioteca",
+    "/ferramentas",
+    "/clube",
+  ])("registers %s in the production route tree", (url) => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    expect(router.matchRoutes(url).at(-1)?.pathname).toBe(url);
+    expect(router.matchRoutes(url).at(-1)?.routeId).not.toBe(rootRouteId);
+  });
+});
