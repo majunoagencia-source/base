@@ -67,3 +67,7 @@ domínio é uma verificação separada do envio do código.
 O painel usa a interface BASE Studio: navegação lateral, formulários organizados,
 resumo editorial e busca/filtros reais. A identidade pública permanece independente.
 Não há métricas de faturamento ou tráfego simuladas no painel.
+
+A homepage inclui capa navegável de receitas, destaques laterais e faixa com fotos e
+links individuais. Escargots integra a edição demonstrativa, com referência técnica
+e imagem ilustrativa gerada; aguarda teste culinário antes de publicação definitiva.

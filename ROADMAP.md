@@ -104,3 +104,28 @@ Isso não substitui o teste operacional na conta real do titular após o deploy.
 Publicação 0.11 confirmada em https://basegastronomia.com.br/admin: HTTP 200 e novo
 shell BASE Studio presentes no HTML servido após o commit d06c64a. A revisão visual
 com formulários utilizou harness local controlado; a sessão real permanece do titular.
+
+## Abertura de revista 0.12 — receitas desde o topo
+
+Homepage agora abre com receitas, imagem principal e dois destaques laterais com
+destinos reais. RecipeOpening em src/components/home recebe catálogo culinário e
+publicações pelo loader SSR. Publicações laterais respeitam a ordem dos destaques.
+Receitas reais substituem exemplos na abertura; não são preenchidas com demos.
+Sem receitas publicadas, a apresentação inclui escargots, pão de queijo e três
+receitas iniciais, sempre sinalizadas. Destinos do caderno inicial preservados.
+
+Capa manual com anterior/próxima e foco de teclado preservado; faixa horizontal
+com setas ligadas ao scroll real e deslize nativo; seletor de receitas no topo.
+Sem autoplay. Animações discretas respeitam redução de movimento. Masthead mais
+compacto e tipografia refinada. Restante da homepage e painéis preservados.
+
+Escargots: receita demonstrativa completa, ingredientes escalonáveis, modo cozinha,
+compras e imagem própria gerada por IA em public/base/escargots.jpg. Não testada
+pela BASE; referência técnica em receitas/ASSETS, sem avaliações inventadas. Não
+foi cadastrada como publicação real no banco. Atualizada a renderização para usar
+alergênicos específicos de cada receita; referências longas quebram linha no móvel.
+
+96 testes passaram na suíte. Tipos, ESLint e build verificados; navegador confirmou
+capa manual, faixa com scroll, imagens, links, página de escargots, porções (4→5,
+24→30 escargots), alergênicos e ausência de overflow em largura móvel. Safari físico
+não testado. Nenhuma alteração de esquema, permissões, planos ou gateway.

@@ -519,3 +519,469 @@
     scroll-behavior: auto;
   }
 }
+
+/* Magazine opening: real destinations, manual covers and native horizontal recipe browsing. */
+.base-portal {
+  font-family: "DM Sans", Arial, sans-serif;
+}
+.base-header {
+  padding-block: 18px 22px;
+}
+.base-header .base-brand > span {
+  font-size: clamp(78px, 10.5vw, 142px);
+  position: relative;
+}
+.base-header .base-brand > span::after {
+  content: "";
+  position: absolute;
+  height: 2px;
+  background: var(--base-rust);
+  bottom: -4px;
+  left: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.base-header .base-brand:hover > span::after {
+  transform: scaleX(1);
+}
+.base-header .base-brand:hover {
+  text-decoration: none;
+}
+.base-header .base-brand small {
+  font-size: 9px;
+  letter-spacing: 0.3em;
+}
+.base-portal .magazine-quick-nav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 0 19px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--base-line);
+}
+.magazine-quick-nav > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  color: var(--base-rust);
+  white-space: nowrap;
+}
+.magazine-quick-nav > div {
+  display: flex;
+  gap: 22px;
+  overflow-x: auto;
+  min-width: 0;
+  scrollbar-width: thin;
+}
+.magazine-quick-nav > div a {
+  white-space: nowrap;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.magazine-quick-nav details {
+  position: relative;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.magazine-quick-nav summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  font-size: 10px;
+  border: 1px solid var(--base-line);
+  padding: 8px 11px;
+}
+.magazine-quick-nav details > div {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  padding: 10px;
+  background: #fffcf5;
+  border: 1px solid var(--base-line);
+  box-shadow: 0 8px 24px #20392e12;
+}
+.magazine-quick-nav details a {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--base-line);
+}
+.magazine-quick-nav details a:last-child {
+  border: 0;
+}
+.magazine-opening {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 25px;
+}
+.magazine-cover {
+  min-width: 0;
+  background: var(--base-green);
+  color: #f6f2e8;
+  animation: magazine-reveal 0.35s ease both;
+}
+.magazine-cover-image {
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+.magazine-cover-image img {
+  width: 100%;
+  height: 315px;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s ease;
+}
+.magazine-cover-image:hover img {
+  transform: scale(1.025);
+}
+.magazine-cover-image > span {
+  position: absolute;
+  top: 17px;
+  left: 18px;
+  padding: 5px 9px;
+  color: #20392e;
+  background: #fffaf1;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+.magazine-cover-copy {
+  padding: 23px 30px 22px;
+}
+.magazine-cover-eyebrow {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: #d0bc88;
+}
+.magazine-cover-eyebrow > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.base-portal .magazine-cover h1 {
+  font-size: clamp(31px, 3.2vw, 47px);
+  color: #fffaf1;
+  line-height: 1.06;
+  margin-top: 13px;
+  font-weight: 400;
+}
+.magazine-cover-copy > p {
+  font-size: 12px;
+  color: #dce2d5;
+  line-height: 1.7;
+  max-width: 65ch;
+}
+.magazine-cover-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 10px;
+}
+.magazine-cover-bottom > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  color: #e3cd9a;
+}
+.magazine-cover-controls {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.magazine-cover-controls > span {
+  font-size: 9px;
+  color: #bdc9b6;
+  font-variant-numeric: tabular-nums;
+}
+.magazine-cover-controls button,
+.magazine-strip-controls button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #6c7b69;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.magazine-cover-controls button:hover {
+  background: #37503d;
+}
+.magazine-cover-controls button:disabled,
+.magazine-strip-controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.magazine-side-stories {
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-width: 0;
+}
+.magazine-side-story {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-bottom: 1px solid var(--base-line);
+  padding-bottom: 15px;
+  align-content: start;
+  overflow: hidden;
+}
+.magazine-side-story img {
+  width: 100%;
+  height: 166px;
+  object-fit: cover;
+  transition: filter 0.3s ease;
+}
+.magazine-side-story:hover img {
+  filter: brightness(1.06);
+}
+.magazine-side-story > div {
+  padding-top: 12px;
+}
+.magazine-side-story > div > span {
+  display: block;
+  color: var(--base-rust);
+  font-size: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+}
+.base-portal .magazine-side-story h2 {
+  font-size: clamp(20px, 2vw, 27px);
+  margin-top: 7px;
+  line-height: 1.15;
+}
+.magazine-side-story small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 10px;
+  color: #657060;
+}
+.magazine-recipe-section {
+  padding-top: 34px;
+  margin-top: 30px;
+  border-top: 1px solid var(--base-line);
+}
+.magazine-recipe-section > header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 15px;
+  padding-bottom: 21px;
+}
+.magazine-recipe-section > header p {
+  color: var(--base-rust);
+  font-size: 8px;
+  letter-spacing: 0.19em;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.base-portal .magazine-recipe-section > header h2 {
+  font-size: clamp(25px, 3vw, 35px);
+  font-weight: 400;
+}
+.magazine-strip-controls {
+  display: flex;
+  gap: 8px;
+}
+.magazine-strip-controls button {
+  border-color: var(--base-line);
+}
+.magazine-strip-controls button:hover:not(:disabled) {
+  background: #e8e6da;
+}
+.magazine-recipe-strip {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #b4bba8 transparent;
+  padding-bottom: 15px;
+  overscroll-behavior-x: contain;
+}
+.magazine-recipe-tile {
+  flex: 0 0 235px;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.magazine-recipe-tile > div {
+  position: relative;
+  overflow: hidden;
+}
+.magazine-recipe-tile img {
+  width: 100%;
+  height: 156px;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.magazine-recipe-tile:hover img {
+  transform: scale(1.04);
+}
+.magazine-recipe-tile > div > span {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  border-radius: 50%;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  background: #fffcf5;
+  color: #20392e;
+}
+.magazine-recipe-tile > small {
+  display: block;
+  font-size: 8px;
+  letter-spacing: 0.07em;
+  color: #766e59;
+  margin-top: 12px;
+  text-transform: uppercase;
+}
+.base-portal .magazine-recipe-tile h3 {
+  font-size: 21px;
+  margin-top: 6px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+@keyframes magazine-reveal {
+  from {
+    opacity: 0.7;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 850px) {
+  .magazine-opening {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .magazine-cover-copy {
+    padding: 21px;
+  }
+  .magazine-cover-image img {
+    height: 295px;
+  }
+  .magazine-side-story img {
+    height: 150px;
+  }
+  .magazine-quick-nav > div {
+    display: none;
+  }
+  .magazine-quick-nav {
+    gap: 10px;
+  }
+  .magazine-recipe-tile {
+    flex-basis: 215px;
+  }
+}
+@media (max-width: 600px) {
+  .base-header {
+    padding-block: 16px 20px;
+  }
+  .base-header .base-brand > span {
+    font-size: 78px;
+  }
+  .base-header .base-brand small {
+    font-size: 7px;
+    letter-spacing: 0.15em;
+  }
+  .base-portal .magazine-quick-nav {
+    margin-bottom: 18px;
+    padding-bottom: 15px;
+  }
+  .magazine-quick-nav > span {
+    font-size: 8px;
+    gap: 5px;
+  }
+  .magazine-quick-nav summary {
+    font-size: 9px;
+    padding: 7px;
+  }
+  .magazine-opening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .magazine-cover-image img {
+    height: 240px;
+  }
+  .magazine-cover-copy {
+    padding: 22px;
+  }
+  .base-portal .magazine-cover h1 {
+    font-size: 35px;
+  }
+  .magazine-side-stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 15px;
+  }
+  .magazine-side-story img {
+    height: 120px;
+  }
+  .base-portal .magazine-side-story h2 {
+    font-size: 20px;
+  }
+  .magazine-side-story small {
+    font-size: 9px;
+  }
+  .magazine-side-story > div > span {
+    font-size: 7px;
+  }
+  .magazine-recipe-section {
+    margin-top: 22px;
+    padding-top: 23px;
+  }
+  .magazine-recipe-tile {
+    flex-basis: 200px;
+  }
+  .magazine-recipe-tile img {
+    height: 135px;
+  }
+  .magazine-strip-controls {
+    gap: 5px;
+  }
+  .magazine-strip-controls button {
+    width: 27px;
+    height: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .magazine-cover,
+  .base-header .base-brand > span::after,
+  .magazine-cover-image img,
+  .magazine-recipe-tile img,
+  .magazine-side-story img {
+    animation: none;
+    transition: none;
+  }
+}
+.magazine-opening[data-single="true"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.magazine-opening[data-single="true"] .magazine-side-stories {
+  display: none;
+}

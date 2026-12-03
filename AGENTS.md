@@ -63,3 +63,10 @@ formulários, handlers, RLS e identidade da homepage. Métricas só de registros
 acessíveis; em erro/loading, travessão. Sem analytics ou faturamento fictício. Testes
 novos em admin-workspace.test.tsx. Prévia visual com sessão simulada apenas fora do
 repo; nunca publicar harness ou substituir autenticação real por contexto de teste.
+
+## Homepage 0.12
+
+RecipeOpening controla a abertura por catálogo SSR e capa manual. Preservar destinos
+reais e identificação dos exemplos; não misturar demonstrações com receitas publicadas.
+Foto de escargots gerada localmente, fonte em ASSETS. Sem autoplay. Testes de regressão
+em recipe-opening.test.tsx. Alergênicos pertencem ao registro, nunca ao tipo demo.

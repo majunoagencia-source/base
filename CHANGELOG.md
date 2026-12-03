@@ -151,3 +151,13 @@ Pagamentos, cursos e acervo continuam em desenvolvimento.
 - Indicadores sem dados ficam indisponíveis; falha de consulta não é exibida como zero.
 - Menu móvel com fechamento por Escape; foco visível e redução de movimento respeitados.
 - Funcionalidades editoriais e permissões preservadas; sem alteração de banco ou gateway.
+
+## 2026-12-03 — Capa gastronômica 0.12
+
+- Receitas desde a abertura, fotografias individuais e destaques laterais clicáveis.
+- Capa manual, faixa horizontal com setas/deslize e seletor rápido de receitas.
+- Masthead compacto, tipografia e microinterações editoriais; sem autoplay.
+- Escargots à bourguignonne de apresentação, com receita completa e foto ilustrativa
+  própria, porções, modo cozinha e compras. Fonte técnica registrada; não testada.
+- Alergênicos por receita e referências sem excesso de largura no celular.
+- Catálogos reais e exemplos distintos, sem escrita de conteúdo fictício no banco.

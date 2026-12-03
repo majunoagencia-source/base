@@ -3,7 +3,67 @@ import type { Recipe } from "./types";
 
 export const recipes: Array<Recipe> = [
   {
+    slug: "escargots-a-bourguignonne",
+    title: "Escargots à bourguignonne",
+    dek: "Manteiga, alho e salsa: um clássico de bistrô em versão de apresentação, ainda não testada pela BASE.",
+    image: {
+      src: "/base/escargots.jpg",
+      alt: "Escargots com manteiga de alho e salsa em prato de cerâmica; imagem ilustrativa gerada por IA",
+      width: 1536,
+      height: 1024,
+    },
+    demonstration: true,
+    author: "Redação BASE · apresentação",
+    origin: "França",
+    baseServings: 4,
+    prepMinutes: 15,
+    cookMinutes: 10,
+    difficulty: "Média",
+    tags: ["escargots", "frança", "manteiga", "bistrô"],
+    allergens: ["Moluscos", "Leite e derivados"],
+    equipment: ["Prato refratário para escargots", "Forno", "Faca"],
+    ingredients: [
+      {
+        id: "escargots",
+        name: "escargots comestíveis já cozidos, próprios para consumo, escorridos",
+        quantity: 24,
+        unit: "un",
+      },
+      { id: "manteiga", name: "manteiga sem sal amolecida", quantity: 120, unit: "g" },
+      { id: "salsa", name: "salsa fresca picada", quantity: 20, unit: "g" },
+      { id: "alho", name: "dentes de alho bem picados", quantity: 2, unit: "un" },
+      { id: "sal", name: "sal e pimenta", quantity: null, unit: "", note: "a gosto" },
+    ],
+    steps: [
+      {
+        id: "preparar",
+        text: "Preaqueça o forno a 160 °C. Separe os escargots já cozidos e siga as instruções de conservação do fabricante.",
+      },
+      {
+        id: "manteiga",
+        text: "Misture a manteiga com alho, salsa, sal e pimenta até distribuir os temperos.",
+      },
+      {
+        id: "montar",
+        text: "Acomode os escargots em conchas culinárias limpas e próprias para forno, apoiadas em prato específico. Distribua a manteiga nas aberturas.",
+      },
+      {
+        id: "aquecer",
+        text: "Leve ao forno por cerca de 8 a 10 minutos, até aquecer e a manteiga borbulhar. Sirva imediatamente, com cuidado com o prato quente.",
+      },
+    ],
+    notes: [
+      "Preparação demonstrativa: requer validação prática antes de publicação editorial definitiva.",
+      "Utilize escargots comercializados para alimentação e já cozidos; esta preparação não ensina a processar caracóis coletados.",
+      "O tempo pode variar conforme o forno e as orientações do produto.",
+    ],
+    references: [
+      "Referência técnica: L’atelier des Chefs — https://www.atelierdeschefs.fr/recettes/32800/escargots-de-bourgogne-au-beurre-persille/",
+    ],
+  },
+  {
     slug: "pao-de-queijo-de-polvilho-escaldado",
+    allergens: ["Leite e derivados", "Ovos"],
     title: "Pão de queijo de polvilho escaldado",
     dek: "Receita demonstrativa que explica cada etapa: da escaldadura ao vapor do forno.",
     image: images.paoDeQueijo,

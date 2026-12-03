@@ -5,10 +5,15 @@ import { ArrowUpRight, BookOpen, Menu, Search, UserRound } from "lucide-react";
 import "./base-home.css";
 import { PublishedArticles } from "../components/base-published-articles";
 import { publishedArticles } from "@/lib/editorial";
+import { RecipeOpening } from "@/components/home/RecipeOpening";
+import { culinaryCatalog } from "@/lib/culinary";
 import { RecipeLibrary } from "../components/base-recipe-library";
 
 export const Route = createFileRoute("/")({
-  loader: publishedArticles,
+  loader: async () => {
+    const [publications, culinary] = await Promise.all([publishedArticles(), culinaryCatalog()]);
+    return { ...publications, culinary };
+  },
   head: () => ({
     meta: [
       { title: "BASE — Portal Gastronômico" },
@@ -172,20 +177,12 @@ function Index(): ReactNode {
         ))}
       </nav>
       <main className="base-main" id="conteudo">
-        <section className="base-hero">
-          <Photo name="cover" alt="Chef finalizando um prato com ervas frescas" eager />
-          <div className="base-hero-copy">
-            <p className="base-kicker">Matéria de capa · Edição 01</p>
-            <h1>O sabor começa no conhecimento.</h1>
-            <p>
-              Da ciência por trás dos ingredientes às histórias que moldaram nossa cozinha. Um novo
-              olhar sobre a gastronomia.
-            </p>
-            <a className="base-button base-button-gold" href="#revista">
-              Explore a revista <ArrowUpRight size={17} />
-            </a>
-          </div>
-        </section>
+        <RecipeOpening
+          recipes={publications.culinary.recipes}
+          publications={
+            publications.featured.length ? publications.featured : publications.articles
+          }
+        />
         <div className="base-edition">
           <span>PARA QUEM QUER ENTENDER A COZINHA, NÃO APENAS COZINHAR.</span>
           <span>EDIÇÃO DE APRESENTAÇÃO</span>

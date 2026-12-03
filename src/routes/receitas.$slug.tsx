@@ -156,11 +156,9 @@ function RecipePage() {
             ))}
           </ul>
           <p className="mt-4 text-sm text-muted-foreground">
-            {r.demonstration
-              ? "Contém leite e ovos."
-              : r.allergens?.length
-                ? "Alergênicos informados: " + r.allergens.join(", ") + "."
-                : "Alergênicos não informados pelo autor. Confira os ingredientes e riscos de contaminação cruzada."}{" "}
+            {r.allergens?.length
+              ? "Alergênicos informados: " + r.allergens.join(", ") + "."
+              : "Alergênicos não informados pelo autor. Confira os ingredientes e riscos de contaminação cruzada."}{" "}
             Tempos não escalam com as porções. Quantidades fixas permanecem iguais; confira as
             observações.
           </p>
@@ -200,7 +198,9 @@ function RecipePage() {
           <h2 className="text-3xl">Equipamentos</h2>
           <ul>
             {r.equipment.map((e) => (
-              <li key={e}>{e}</li>
+              <li key={e} className="break-words">
+                {e}
+              </li>
             ))}
           </ul>
         </section>
@@ -210,7 +210,9 @@ function RecipePage() {
           <h2 className="text-3xl">Referências</h2>
           <ul>
             {r.references.map((e) => (
-              <li key={e}>{e}</li>
+              <li key={e} style={{ overflowWrap: "anywhere" }}>
+                {e}
+              </li>
             ))}
           </ul>
         </section>

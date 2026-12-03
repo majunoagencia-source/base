@@ -154,3 +154,10 @@ Navegação por TanStack Link, sidebar móvel como disclosure sem modal ou foco 
 fechamento por Escape com retorno ao botão. A busca/filtros operam sobre os registros
 já carregados e autorizados; métricas não fazem consultas privilegiadas adicionais.
 Harness visual temporário em work/admin-ui fica fora do repositório/deploy.
+
+## Abertura editorial 0.12
+
+Index carrega artigos e culinaryCatalog em paralelo. RecipeOpening deriva links e
+fotos dos modelos reais; na ausência de receitas publicadas usa exemplos identificados
+e links de âncora para o caderno legado. Capa por estado React, sem timer; scroll da
+faixa é nativo com bordas calculadas no DOM e resize. Não introduzir demos no banco.
