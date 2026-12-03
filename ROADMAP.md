@@ -73,3 +73,12 @@ Commit de código 69f724a, publicado em basegastronomia.com.br. /conta retornou 
 aguardar o titular abrir o novo e-mail e definir a senha antes de verificar e
 atribuir permissão administrativa. Não houve confirmação manual de e-mail, acesso
 ao Gmail, atribuição de papel, cobrança ou uso da IA Lovable nesta entrega.
+
+## Administração inicial — 03/12/2026
+
+Titular concluiu confirmação de e-mail e definiu senha. Conta conferida no Auth;
+papel admin atribuído por operador autorizado somente ao UUID verificado, com
+registro administrativo. Autorização editorial confirmada sob role authenticated.
+Nenhuma autopromoção pública, mudança de RLS ou concessão de assinatura premium.
+O titular deve recarregar a sessão e acessar /admin; navegação autenticada na conta
+real ainda depende dele. Não versionar e-mail, UUID ou senha pessoal neste registro.

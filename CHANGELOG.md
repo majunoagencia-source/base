@@ -134,3 +134,10 @@ Pagamentos, cursos e acervo continuam em desenvolvimento.
 - 90 testes passaram, TypeScript/ESLint e compilação verificados. Navegador local
   confirmou formulário de recuperação e capa original. Deploy público verificado
   separadamente após envio; não confundir commit com disponibilidade no domínio.
+
+## 2026-12-03 — Primeiro administrador
+
+- Conta do titular conferida com e-mail confirmado e acesso realizado no Supabase.
+- Papel admin atribuído por operação autorizada e registrado em audit_logs.
+- Autorização editorial verificada no banco com o contexto autenticado correspondente.
+- Sem alteração de código/RLS nem assinatura premium; recarregar a conta para ler papéis.
