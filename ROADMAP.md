@@ -100,3 +100,7 @@ indicadores em sucesso/falha e menu móvel. Tipos/lint e build verificados. Revi
 visual desktop/móvel usou harness local fora do repo, sessão simulada e dados de teste
 explicitamente identificados, sem consultar ou gravar dados privados. Sem overflow.
 Isso não substitui o teste operacional na conta real do titular após o deploy.
+
+Publicação 0.11 confirmada em https://basegastronomia.com.br/admin: HTTP 200 e novo
+shell BASE Studio presentes no HTML servido após o commit d06c64a. A revisão visual
+com formulários utilizou harness local controlado; a sessão real permanece do titular.
