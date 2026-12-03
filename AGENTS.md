@@ -55,3 +55,11 @@ Não autoatribuir administrador nem confirmar e-mail por SQL; verificar a conta 
 Credenciais de pagamento só no servidor, gateway exclusivamente em testes até E2E.
 Cada entrega deve passar lint/tipos/testes/build, commit/push e verificação pública
 quando a hospedagem estiver acessível. Não confundir SHA GitHub com deploy concluído.
+
+## Interface administrativa 0.11
+
+Painéis usam AdminShell compartilhado, com CSS restrito a base-admin. Preservar
+formulários, handlers, RLS e identidade da homepage. Métricas só de registros reais
+acessíveis; em erro/loading, travessão. Sem analytics ou faturamento fictício. Testes
+novos em admin-workspace.test.tsx. Prévia visual com sessão simulada apenas fora do
+repo; nunca publicar harness ou substituir autenticação real por contexto de teste.

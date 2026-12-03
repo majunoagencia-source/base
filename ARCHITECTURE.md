@@ -144,3 +144,13 @@ foram preservadas no bun.lock do destino, incluindo supabase-js 2.119.0. Edge/De
 mantém sua própria versão fixa. Publicações na capa são consultadas no loader SSR;
 corpos premium continuam protegidos. A homepage alternativa importada não substitui
 Index: permanece disponível no código como referência e para seus testes.
+
+## Layout administrativo 0.11
+
+AdminShell, em src/components/admin, envolve somente /admin, /editor-culinario e
+/gestao no root. O AuthProvider permanece externo ao shell; a autorização continua
+nos módulos e na RLS. Classes base-admin/admin-* isolam a interface da homepage.
+Navegação por TanStack Link, sidebar móvel como disclosure sem modal ou foco preso,
+fechamento por Escape com retorno ao botão. A busca/filtros operam sobre os registros
+já carregados e autorizados; métricas não fazem consultas privilegiadas adicionais.
+Harness visual temporário em work/admin-ui fica fora do repositório/deploy.

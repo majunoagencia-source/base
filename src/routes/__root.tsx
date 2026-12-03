@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
+import { AdminShell } from "@/components/admin/AdminShell";
 import { AuthProvider } from "@/lib/auth";
 
 function NotFoundComponent() {
@@ -132,6 +133,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const isAdmin = ["/admin", "/editor-culinario", "/gestao"].includes(pathname);
   const isHome = useRouterState({
     select: (state) => ["/", "/membros"].includes(state.location.pathname),
   });
@@ -143,11 +146,19 @@ function RootComponent() {
         <a href="#conteudo-principal" className="skip-link">
           Pular para o conteúdo
         </a>
-        {!isHome && <Header />}
-        <div id="conteudo-principal" tabIndex={-1}>
-          <Outlet />
-        </div>
-        {!isHome && <Footer />}
+        {isAdmin ? (
+          <AdminShell pathname={pathname}>
+            <Outlet />
+          </AdminShell>
+        ) : (
+          <>
+            {!isHome && <Header />}
+            <div id="conteudo-principal" tabIndex={-1}>
+              <Outlet />
+            </div>
+            {!isHome && <Footer />}
+          </>
+        )}
       </AuthProvider>
     </QueryClientProvider>
   );

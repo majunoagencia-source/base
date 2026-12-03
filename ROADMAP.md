@@ -82,3 +82,21 @@ registro administrativo. Autorização editorial confirmada sob role authenticat
 Nenhuma autopromoção pública, mudança de RLS ou concessão de assinatura premium.
 O titular deve recarregar a sessão e acessar /admin; navegação autenticada na conta
 real ainda depende dele. Não versionar e-mail, UUID ou senha pessoal neste registro.
+
+## Painel BASE Studio — 03/12/2026, etapa 0.11
+
+/admin, /editor-culinario e /gestao compartilham um shell administrativo dedicado:
+sidebar verde, marca editorial, navegação funcional, barra de conta e layout móvel.
+Header/footer públicos não se repetem nesses painéis. Publicação e banco preservados.
+
+/admin ganhou resumo das publicações acessíveis, revisão, status publicados/agendados
+e destaques (rascunhos para autores), busca sem acentos, filtros e lista selecionável.
+Em carregamento/erro, indicadores exibem travessão, nunca zero inventado. Sem métricas
+financeiras, usuários ativos ou dados simulados. Campos, capas, blocos, revisão, SEO,
+prévia e destaques mantêm suas funções. Sidebar móvel fecha por Escape e devolve foco.
+
+Validação: 93 testes na suíte; três novos testes de painel cobrem busca/filtro/edição,
+indicadores em sucesso/falha e menu móvel. Tipos/lint e build verificados. Revisão
+visual desktop/móvel usou harness local fora do repo, sessão simulada e dados de teste
+explicitamente identificados, sem consultar ou gravar dados privados. Sem overflow.
+Isso não substitui o teste operacional na conta real do titular após o deploy.

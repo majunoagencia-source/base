@@ -141,3 +141,13 @@ Pagamentos, cursos e acervo continuam em desenvolvimento.
 - Papel admin atribuído por operação autorizada e registrado em audit_logs.
 - Autorização editorial verificada no banco com o contexto autenticado correspondente.
 - Sem alteração de código/RLS nem assinatura premium; recarregar a conta para ler papéis.
+
+## 2026-12-03 — BASE Studio 0.11
+
+- Layout administrativo próprio para artigos, receitas/dicionário e ensino/acervo.
+- Sidebar, navegação ativa, identidade verde/creme, formulários e estados refinados.
+- Resumo editorial a partir de registros acessíveis, busca por título sem acentos,
+  filtros de status e lista de publicações com seleção visível.
+- Indicadores sem dados ficam indisponíveis; falha de consulta não é exibida como zero.
+- Menu móvel com fechamento por Escape; foco visível e redução de movimento respeitados.
+- Funcionalidades editoriais e permissões preservadas; sem alteração de banco ou gateway.

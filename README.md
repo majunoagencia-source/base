@@ -63,3 +63,7 @@ pelo navegador com marcador manual, sem DRM. Fotos novas foram adiadas pelo titu
 Leia AGENTS.md, ROADMAP.md, ARCHITECTURE.md, DATABASE.md, SECURITY.md e LAUNCH.md.
 Commits/push são feitos no GitHub sem acionar IA da Lovable. Confirmar o deploy no
 domínio é uma verificação separada do envio do código.
+
+O painel usa a interface BASE Studio: navegação lateral, formulários organizados,
+resumo editorial e busca/filtros reais. A identidade pública permanece independente.
+Não há métricas de faturamento ou tráfego simuladas no painel.

@@ -6,6 +6,8 @@ import { useAuth, canEdit, canWrite } from "@/lib/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { articleInputSchema, articleRowSchema } from "@/lib/editorial";
 import type { ArticleInput, ArticleRow } from "@/lib/editorial";
+import { FileText, Search, Send, Layers3, Sparkles, Plus, PenLine } from "lucide-react";
+import { normalize as normalizeSearch } from "@/lib/search";
 import { images } from "@/content/images";
 
 const initial: ArticleInput = {
@@ -73,12 +75,15 @@ export function EditorialAdmin() {
 }
 
 function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean }) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("all");
   const [rows, setRows] = useState<Array<ArticleRow>>([]);
   const [form, setForm] = useState<ArticleInput>(initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [slotArticle, setSlotArticle] = useState("");
   const [position, setPosition] = useState(1);
   const [slots, setSlots] = useState<Array<{ id: string; article_id: string; position: number }>>(
@@ -124,6 +129,7 @@ function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean })
   useEffect(() => {
     void load()
       .catch((error) => {
+        setLoadFailed(true);
         setMessage(error instanceof Error ? error.message : "Erro ao carregar.");
       })
       .finally(() => {
@@ -197,29 +203,87 @@ function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean })
       setBusy(false);
     }
   }
+  const visibleRows = rows.filter(
+    (row) =>
+      (filter === "all" || row.status === filter) &&
+      normalizeSearch(row.title).includes(normalizeSearch(query)),
+  );
   return (
     <main className="editorial-wrap section-space">
-      <p className="eyebrow text-terracotta-strong">BASE · Gestão de conteúdo</p>
-      <h1 className="mt-3 text-5xl text-forest">Painel editorial</h1>
-      <Link to="/editor-culinario" className="editorial-button mt-5">
-        Gerenciar receitas e dicionário
-      </Link>
-      <Link to="/gestao" className="text-link mt-5 inline-block">
-        Gerenciar ensino, acervo e planos
-      </Link>
-      <p className="mt-4 text-muted-foreground">
-        {editor
-          ? "Revisão, publicação e destaques da revista."
-          : "Escreva seus artigos e envie para revisão editorial."}{" "}
-        Permissões validadas também no banco.
-      </p>
-      <p role="status" className="my-6 leading-relaxed">
+      <header className="admin-welcome">
+        <div>
+          <p className="admin-eyebrow">
+            <span /> SUA REDAÇÃO DIGITAL
+          </p>
+          <h1>Boas histórias começam aqui.</h1>
+          <p>Organize ideias, acompanhe a revisão e publique o conhecimento da BASE.</p>
+        </div>
+        <div className="admin-welcome-seal" aria-hidden="true">
+          <PenLine size={34} strokeWidth={1} />
+          <span>
+            FEITO PARA
+            <br />
+            QUEM ENSINA.
+          </span>
+        </div>
+      </header>
+      <div className="admin-metrics" aria-label="Resumo das publicações acessíveis">
+        {[
+          {
+            label: "Publicações",
+            value: rows.length,
+            icon: FileText,
+            note: "No seu acervo editorial",
+          },
+          {
+            label: "Em revisão",
+            value: rows.filter((row) => row.status === "review").length,
+            icon: Send,
+            note: "Aguardando uma nova leitura",
+          },
+          {
+            label: "Publicados / agendados",
+            value: rows.filter((row) => row.status === "published").length,
+            icon: Layers3,
+            note: "Conforme o status editorial",
+          },
+          {
+            label: editor ? "Destaques" : "Rascunhos",
+            value: editor ? slots.length : rows.filter((row) => row.status === "draft").length,
+            icon: Sparkles,
+            note: editor ? "Seleções para a homepage" : "Ideias em desenvolvimento",
+          },
+        ].map(({ label, value, icon: Icon, note }) => (
+          <div className="admin-metric" key={label}>
+            <div>
+              <span>{label}</span>
+              <Icon size={19} strokeWidth={1.6} />
+            </div>
+            <strong>{loaded && !loadFailed ? value : "—"}</strong>
+            <small>{note}</small>
+          </div>
+        ))}
+      </div>
+      <div className="admin-section-heading">
+        <div>
+          <h2>Acervo editorial</h2>
+          <p>
+            {editor
+              ? "Da primeira ideia à publicação."
+              : "Escreva e envie seus textos para revisão."}
+          </p>
+        </div>
+        <Link to="/editor-culinario" className="admin-secondary-link">
+          Receitas e dicionário <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+      <p role="status" className="admin-feedback">
         {message}
       </p>
-      <div className="grid gap-10 lg:grid-cols-[.7fr_1.7fr]">
-        <aside>
+      <div className="admin-editor-grid">
+        <aside className="admin-document-list">
           <button
-            className="editorial-button"
+            className="editorial-button admin-new-document"
             type="button"
             onClick={() => {
               setSelected(null);
@@ -227,20 +291,53 @@ function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean })
               setMessage("");
             }}
           >
-            Novo artigo
+            <Plus size={17} /> Novo artigo
           </button>
-          <h2 className="mt-8 text-2xl">Publicações</h2>
-          {loaded ? (
+          <h2 className="admin-list-heading">Suas publicações</h2>
+          <label className="admin-search">
+            <Search size={17} />
+            <input
+              aria-label="Buscar publicações"
+              placeholder="Buscar no acervo…"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </label>
+          <div className="admin-list-filters" aria-label="Filtrar publicações">
+            {[
+              ["all", "Todas"],
+              ["draft", "Rascunhos"],
+              ["review", "Revisão"],
+              ["published", "Publicadas"],
+            ].map(([value = "", label]) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {loadFailed ? (
+            <p role="alert" className="mt-4 text-sm">
+              Acervo indisponível. Recarregue para tentar novamente.
+            </p>
+          ) : loaded ? (
             !rows.length ? (
               <p className="mt-4 text-sm">Nenhuma publicação disponível.</p>
             ) : (
               <ul className="mt-4 divide-y divide-border">
-                {rows.map((row) => (
+                {visibleRows.length === 0 && (
+                  <li className="admin-search-empty">Nenhum resultado para esta busca e filtro.</li>
+                )}
+                {visibleRows.map((row) => (
                   <li key={row.id}>
                     <button
                       type="button"
                       aria-pressed={selected === row.id}
-                      className="w-full py-4 text-left aria-pressed:text-terracotta-strong"
+                      className="admin-document-button"
                       onClick={() => {
                         setSelected(row.id);
                         setForm(row);
@@ -248,7 +345,9 @@ function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean })
                       }}
                     >
                       <span className="block font-serif text-xl">{row.title}</span>
-                      <span className="text-xs">{statusLabels[row.status]}</span>
+                      <span className="admin-status-badge" data-status={row.status}>
+                        {statusLabels[row.status]}
+                      </span>
                     </button>
                   </li>
                 ))}
@@ -258,7 +357,7 @@ function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean })
             <p aria-busy="true">Carregando…</p>
           )}
         </aside>
-        <section>
+        <section className="admin-editing-panel">
           <h2 className="text-3xl text-forest">{selected ? "Editar publicação" : "Novo artigo"}</h2>
           <form className="mt-6 space-y-5" onSubmit={save}>
             <label className="block">
@@ -589,7 +688,7 @@ function AdminWorkspace({ userId, editor }: { userId: string; editor: boolean })
         </section>
       </div>
       {editor && (
-        <section className="mt-16 border-t border-border pt-8">
+        <section className="admin-homepage-settings">
           <h2 className="text-3xl">Destaques da homepage</h2>
           <p className="mt-3 text-sm">
             A posição 1 ocupa a capa. Só artigos públicos, publicados e dentro da data ficam
