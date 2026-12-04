@@ -285,3 +285,19 @@ e identificadores não foram copiados para o GitHub. Preparados campos vazios de
 MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET; ainda não transferidos. Comprador de teste
 ainda requer identificação de e-mail verificada. Sem plano/checkout/cobrança.
 HTTP /status confirmado 200, configured=false; CORS agora permite o domínio principal.
+
+
+## Transferência de credenciais autorizada, pendente de colagem manual
+
+Em 04/12/2026 o titular autorizou explicitamente transferir o Access Token de
+teste e a assinatura secreta MP para os Secrets privados do projeto BASE. Não
+pedir essa autorização novamente. A área de transferência acessível à automação
+retornou texto antigo de configuração após os botões Copiar (inclusive tentativa
+nativa); nenhuma credencial foi recuperada ou salva. Um teste de colagem confirmou
+o conteúdo antigo e o campo foi imediatamente limpo, sem salvar. Ambos os campos
+MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET ficaram vazios/preparados.
+
+Próximo: titular cola os dois valores diretamente no dashboard privado e salva;
+conferir nomes persistidos e /status. E-mail do comprador de teste ainda precisa
+de confirmação; não interpretar apenas presença de Secrets como E2E aprovado.
+Nenhuma chave foi publicada no chat/repositório nem enviada a endpoint de teste.
