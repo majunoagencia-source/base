@@ -75,7 +75,13 @@ export function CardPayment({
         const client = new Constructor(publicKey, { locale: "pt-BR" });
         const mounted = await client.bricks().create("cardPayment", id, {
           initialization: { amount: amount / 100, payer: { email } },
-          customization: { paymentMethods: { minInstallments: 1, maxInstallments: 1 } },
+          customization: {
+            paymentMethods: {
+              minInstallments: 1,
+              maxInstallments: 1,
+              types: { excluded: ["debit_card", "prepaid_card"] },
+            },
+          },
           callbacks: {
             onReady: () => {
               if (live)

@@ -587,3 +587,12 @@ Validação: 172 testes/30 arquivos aprovados; regressões específicas de cadas
 recuperação passaram novamente após o ajuste de nome/retorno. TypeScript, ESLint,
 build e Deno check aprovados. base-billing v19 publicada com compra direta/cartão
 fechados, sem credenciais novas ou cobranças. Banco sem fixtures de testes.
+
+Revisão final: 173 testes/30 arquivos aprovados. Card Payment exclui débito/pré-pago
+e o servidor confere payment_type_id/status ativo no catálogo oficial antes de
+reservar ou cobrar. Cotação fica em carregamento até identificar sessão/histórico,
+para não exibir R$ 97 transitoriamente a uma conta com compra de R$ 1,94.
+base-billing v20 publicada; novas flags ainda fechadas. Layout ae49a94 conferido
+no domínio com a conta original, snapshot de R$ 1,94 e identidade visível.
+Override mobile não foi aplicado pelo navegador (largura permaneceu 1265px);
+portanto não registrar validação real a 390px nem Safari nesta entrega.

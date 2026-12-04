@@ -82,7 +82,7 @@ export class MercadoPago {
     idempotencyKey?: string,
   ): Promise<Record<string, unknown>> {
     if (
-      !/^\/(users\/me|preapproval(?:\/[a-z0-9-]+)?|authorized_payments(?:\/[a-z0-9-]+)?|v1\/payments(?:\/[a-z0-9-]+)?)(?:\?.*)?$/i.test(
+      !/^\/(users\/me|preapproval(?:\/[a-z0-9-]+)?|authorized_payments(?:\/[a-z0-9-]+)?|v1\/payment_methods|v1\/payments(?:\/[a-z0-9-]+)?)(?:\?.*)?$/i.test(
         path,
       )
     ) {

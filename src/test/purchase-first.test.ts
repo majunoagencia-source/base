@@ -188,3 +188,49 @@ describe("Compra primeiro e entrega posterior", () => {
     expect(urls.some((u) => u.includes("api.mercadopago") || u.includes("/auth/"))).toBe(false);
   });
 });
+
+it("recusa débito antes de reservar cupom ou criar cobrança", async () => {
+  const calls: Array<{ url: string; method: string }> = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.endsWith("/rpc/checkout_rate_limit")) return res(true);
+      if (url.endsWith("/users/me")) return res({ id: 42, site_id: "MLB", tags: [] });
+      if (url.endsWith("/v1/payment_methods"))
+        return res([{ id: "debvisa", payment_type_id: "debit_card", status: "active" }]);
+      throw new Error("Unexpected request");
+    }),
+  );
+  const result = await handlePurchase(
+    new Request("https://db.example/purchase-create", {
+      method: "POST",
+      headers: { "cf-connecting-ip": "192.0.2.1" },
+      body: JSON.stringify({
+        email: order.buyer_email,
+        name: order.buyer_name,
+        plan_id: order.plan_id,
+        order_id: id,
+        receipt_token: "f".repeat(64),
+        payment_method: "card",
+        expected_price_cents: 194,
+        cpf: "52998224725",
+        card: { token: "fixture_card_token", payment_method_id: "debvisa", installments: 1 },
+      }),
+    }),
+    "purchase-create",
+    admin(),
+    new MercadoPago("secret", "42", fetch, "production"),
+    { ...options, cardEnabled: true },
+  );
+  expect(result.status).toBe(400);
+  expect(
+    calls.some(
+      (call) =>
+        call.url.includes("reserve_checkout_order") ||
+        call.url.endsWith("/v1/payments") ||
+        call.url.includes("/auth/"),
+    ),
+  ).toBe(false);
+});

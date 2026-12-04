@@ -52,7 +52,7 @@ export const Route = createFileRoute("/clube")({
 function ClubPage() {
   const plans = Route.useLoaderData();
   const { retorno } = Route.useSearch();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [subscriptions, setSubscriptions] = useState<
     Array<{ status: string; current_period_end: string }>
   >([]);
@@ -300,7 +300,7 @@ function ClubPage() {
           </p>
         </div>
       )}
-      {!user && (
+      {!user && !authLoading && (
         <p className="mt-5">
           Para assinar, entre ou crie sua conta. Depois do pagamento confirmado, seu acesso ficará
           disponível em Meu espaço.
@@ -397,7 +397,7 @@ function ClubPage() {
                 <span>{plan.interval === "year" ? "12 MESES DE ACESSO" : "ACESSO MENSAL"}</span>
               </div>
               <h2 className="text-3xl">{plan.name}</h2>
-              {!user && !purchaseEnabled && (
+              {!user && !authLoading && !purchaseEnabled && (
                 <p className="checkout-catalog-price">
                   {plan.price_cents === null
                     ? "Preço em configuração"
@@ -421,10 +421,14 @@ function ClubPage() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-              {user &&
-              intents.some(
-                (intent) => intent.plan_id === plan.id && intent.state !== "cancelled",
-              ) ? (
+              {authLoading || (user && !ready) ? (
+                <p className="checkout-notice" role="status">
+                  Conferindo sua conta e o valor da compra…
+                </p>
+              ) : user &&
+                intents.some(
+                  (intent) => intent.plan_id === plan.id && intent.state !== "cancelled",
+                ) ? (
                 <p className="mt-5">
                   Você já possui uma tentativa para este plano. Use a continuação acima ou consulte
                   Minha assinatura abaixo.

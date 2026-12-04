@@ -278,6 +278,36 @@ export async function handlePurchase(
     if (payment.payment_method === "card" && (!options.cardEnabled || !payment.card))
       return reply({ error: "Cartão ainda em configuração. Nenhuma cobrança foi criada." }, 503);
     await mp.verifySeller();
+    if (payment.payment_method === "card") {
+      try {
+        const methods = z
+          .array(z.object({ id: z.string(), payment_type_id: z.string(), status: z.string() }))
+          .parse(await mp.request("/v1/payment_methods"));
+        if (
+          !methods.some(
+            (method) =>
+              method.id === payment.card!.payment_method_id &&
+              method.payment_type_id === "credit_card" &&
+              method.status === "active",
+          )
+        )
+          return reply(
+            {
+              error:
+                "Este meio de pagamento não é um cartão de crédito disponível. Nenhuma cobrança foi criada.",
+            },
+            400,
+          );
+      } catch {
+        return reply(
+          {
+            error:
+              "Não foi possível conferir os cartões disponíveis. Nenhuma cobrança foi criada. Tente novamente mais tarde.",
+          },
+          503,
+        );
+      }
+    }
     const reserved = await admin.rpc("reserve_checkout_order", {
       p_id: payment.order_id,
       p_email: input.email,
