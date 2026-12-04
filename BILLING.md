@@ -4,7 +4,8 @@
 
 Código implementado para checkout hospedado pendente, notificações assinadas,
 histórico de tentativas e cancelamento com confirmação. Não está validado de ponta
-a ponta com o Mercado Pago: faltam credenciais, conta de teste e site HTTPS.
+a ponta com o Mercado Pago: falta cadastrar as credenciais privadas no Supabase e
+validar checkout/webhooks com os usuários de teste. O site HTTPS já está publicado.
 Produção permanece bloqueada. Nenhuma cobrança real foi iniciada.
 
 O código permite SOMENTE BASE_BILLING_MODE=test. Antes de criar/cancelar/reconciliar,
@@ -93,3 +94,24 @@ Função implantada v5. Consultas reais: POST /status HTTP 200 configured=false;
 POST /checkout e /webhook HTTP 503 MERCADO_PAGO_NOT_CONFIGURED.
 SQL de pagamentos executado com rollback; advisor de segurança sem avisos.
 Nenhuma conta ou cobrança de teste foi mantida no banco.
+
+
+## Configuração no painel Mercado Pago — 04/12/2026
+
+Aplicação BASE Gastronomia criada com produto Assinaturas após aceite explícito
+do titular aos termos. Painel apresentou contas brasileiras de vendedor/comprador
+de teste e credenciais sandbox associadas ao vendedor de teste; nenhuma conta
+real adicional foi aberta e nenhuma cobrança foi iniciada.
+
+Webhook salvo no Modo de teste para o endpoint base-billing/webhook do projeto
+Supabase existente. Eventos selecionados: Planos e assinaturas e Pagamentos (legacy).
+Painel confirmou assinatura secreta gerada e configuração salva. Modo de produção
+não foi configurado. Isso NÃO confirma entrega/validação de eventos no backend.
+
+Pendente: login do titular no dashboard Supabase, Secrets privados (sem valores em
+chat/GitHub), identificação verificada de comprador/tester, plano de teste e E2E.
+Verificar o e-mail real do comprador de teste; não inferir a partir do nome de usuário.
+Endpoint /status permanece a referência para configuração; última checagem antes
+da configuração externa: HTTP 200, configured=false, sem CORS da origem principal.
+Nenhuma chave, senha, código de verificação ou token de reautenticação foi gravado
+no repositório. Não marcar integração ou pagamentos como funcionando ainda.

@@ -284,3 +284,24 @@ Deploy 0.16 confirmado no domínio após 47cadca: home com menu real e CTA Acade
 Navegador publicado confirmou menu Academia → /academia e busca por escargots
 com um resultado. Evidência: docs/audits/navigation-2026-12-04-after.json.
 Os catálogos vazios permanecem identificados; não foram preenchidos com simulações.
+
+
+## Configuração no painel Mercado Pago — 04/12/2026
+
+Aplicação BASE Gastronomia criada com produto Assinaturas após aceite explícito
+do titular aos termos. Painel apresentou contas brasileiras de vendedor/comprador
+de teste e credenciais sandbox associadas ao vendedor de teste; nenhuma conta
+real adicional foi aberta e nenhuma cobrança foi iniciada.
+
+Webhook salvo no Modo de teste para o endpoint base-billing/webhook do projeto
+Supabase existente. Eventos selecionados: Planos e assinaturas e Pagamentos (legacy).
+Painel confirmou assinatura secreta gerada e configuração salva. Modo de produção
+não foi configurado. Isso NÃO confirma entrega/validação de eventos no backend.
+
+Pendente: login do titular no dashboard Supabase, Secrets privados (sem valores em
+chat/GitHub), identificação verificada de comprador/tester, plano de teste e E2E.
+Verificar o e-mail real do comprador de teste; não inferir a partir do nome de usuário.
+Endpoint /status permanece a referência para configuração; última checagem antes
+da configuração externa: HTTP 200, configured=false, sem CORS da origem principal.
+Nenhuma chave, senha, código de verificação ou token de reautenticação foi gravado
+no repositório. Não marcar integração ou pagamentos como funcionando ainda.
