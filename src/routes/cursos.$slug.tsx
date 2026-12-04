@@ -4,6 +4,8 @@ import { z } from "zod";
 import { courseSchema, moduleSchema, lessonSchema } from "@/lib/learning";
 import { publicEditorialClient } from "@/lib/editorial";
 import { getSupabase } from "@/lib/supabase/client";
+import { CourseCertificatePanel } from "@/components/academy/LessonCommunity";
+import { whatsappShare } from "@/lib/academy";
 import { useAuth } from "@/lib/auth-context";
 export const Route = createFileRoute("/cursos/$slug")({
   loader: async ({ params }) => {
@@ -106,10 +108,15 @@ function CoursePage() {
         </section>
       ))}
       {modules.length === 0 && !message && <p className="mt-6">Módulos ainda não publicados.</p>}
-      <p className="mt-10 text-sm text-muted-foreground">
-        Questionários e certificados verificáveis estão em desenvolvimento. Marcar uma aula como
-        concluída não emite certificado.
-      </p>
+      <CourseCertificatePanel key={course.id + (user?.id ?? "visitor")} courseId={course.id} />
+      <a
+        href={whatsappShare(course.title, "https://basegastronomia.com.br/cursos/" + course.slug)}
+        target="_blank"
+        rel="noreferrer"
+        className="text-link mt-8 inline-block"
+      >
+        Compartilhar curso no WhatsApp
+      </a>
     </main>
   );
 }

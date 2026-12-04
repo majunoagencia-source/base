@@ -5,6 +5,7 @@ export const courseSchema = z.object({
   slug: z.string(),
   title: z.string(),
   description: z.string(),
+  teacher_id: z.uuid().nullable().optional(),
   access_level: z.enum(["public", "premium"]),
   published: z.boolean(),
 });
@@ -21,6 +22,7 @@ export const lessonSchema = z.object({
   body: z.string(),
   video_url: z.string().nullable(),
   free_preview: z.boolean(),
+  published: z.boolean().default(true),
   position: z.number(),
 });
 export const librarySchema = z.object({

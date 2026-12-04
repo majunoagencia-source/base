@@ -4,6 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { useAuth, canWrite, credentialsSchema, authError } from "@/lib/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
+import { MemberAcademy } from "@/components/academy/MemberAcademy";
 import { ResultLink } from "./ResultLink";
 
 const favoriteSchema = z.object({
@@ -157,6 +158,7 @@ export function Account() {
             )}
           </div>
           <MemberSpace key={auth.user.id} userId={auth.user.id} />
+          <MemberAcademy key={"academy" + auth.user.id} userId={auth.user.id} />
         </>
       ) : (
         <div className="mt-8 max-w-lg">

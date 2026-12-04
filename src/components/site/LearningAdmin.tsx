@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { useAuth, canEdit } from "@/lib/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
+import { CourseStudio, TeacherManager } from "@/components/academy/CourseStudio";
+import { videoSource } from "@/lib/academy";
 import { courseSchema, moduleSchema, lessonSchema } from "@/lib/learning";
 
 export function LearningAdmin() {
@@ -43,6 +45,18 @@ function Workspace({
   const [courses, setCourses] = useState<Array<z.infer<typeof courseSchema>>>([]);
   const [modules, setModules] = useState<Array<z.infer<typeof moduleSchema>>>([]);
   const [lessons, setLessons] = useState<Array<z.infer<typeof lessonSchema>>>([]);
+  const [teacherId, setTeacherId] = useState(userId);
+  const [teachers, setTeachers] = useState<Array<{ id: string; email: string }>>([]);
+  const [lessonPublished, setLessonPublished] = useState(true);
+  const loadTeachers = useCallback(async () => {
+    if (!plansAdmin) return;
+    const result = await getSupabase().rpc("list_teachers");
+    if (result.error) throw result.error;
+    setTeachers(z.array(z.object({ id: z.uuid(), email: z.email() })).parse(result.data));
+  }, [plansAdmin]);
+  useEffect(() => {
+    void loadTeachers().catch(() => setMessage("Não foi possível consultar professores."));
+  }, [loadTeachers]);
   const [courseId, setCourseId] = useState("");
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -123,7 +137,7 @@ function Workspace({
       <h1 className="mt-6 text-5xl">Ensino e acervo</h1>
       <p className="mt-5 text-muted-foreground">
         Conteúdo real, sob suas permissões. Publicar um curso não cria aulas ou certificados
-        automaticamente.
+        automaticamente. Configure o modelo e envie os arquivos no estúdio do curso abaixo.
       </p>
       <p role="status" className="my-6">
         {message}
@@ -139,6 +153,7 @@ function Workspace({
               onChange={(e) => {
                 const id = e.target.value;
                 setCourseId(id);
+                setTeacherId(courses.find((item) => item.id === id)?.teacher_id ?? userId);
                 setModuleId("");
                 setLessonId("");
                 const c = courses.find((i) => i.id === id);
@@ -168,12 +183,17 @@ function Workspace({
                     description: z.string().max(10_000),
                   })
                   .parse({ title, slug, description });
-                const data = { ...value, access_level: premium ? "premium" : "public", published };
+                const data = {
+                  ...value,
+                  access_level: premium ? "premium" : "public",
+                  published,
+                  ...(plansAdmin ? { teacher_id: teacherId } : {}),
+                };
                 const result = courseId
                   ? await getSupabase().from("courses").update(data).eq("id", courseId)
                   : await getSupabase()
                       .from("courses")
-                      .insert({ ...data, teacher_id: userId });
+                      .insert({ ...data, teacher_id: plansAdmin ? teacherId : userId });
                 if (result.error) {
                   throw result.error;
                 }
@@ -236,6 +256,25 @@ function Workspace({
               />
               Publicar curso
             </label>
+            {plansAdmin && (
+              <label className="block">
+                Professor responsável
+                <select
+                  className="form-input"
+                  value={teacherId}
+                  onChange={(event) => setTeacherId(event.target.value)}
+                >
+                  <option value={userId}>Minha conta</option>
+                  {teachers
+                    .filter((teacher) => teacher.id !== userId)
+                    .map((teacher) => (
+                      <option key={teacher.id} value={teacher.id}>
+                        {teacher.email}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
             <button className="editorial-button" disabled={busy}>
               Salvar curso
             </button>
@@ -331,6 +370,7 @@ function Workspace({
                 setBody(l?.body ?? "");
                 setVideo(l?.video_url ?? "");
                 setPreview(l?.free_preview ?? false);
+                setLessonPublished(l?.published ?? true);
                 setLessonPosition(l?.position ?? 1);
               }}
             >
@@ -354,6 +394,8 @@ function Workspace({
                 if (video && !z.url().safeParse(video).success) {
                   throw new Error("Informe uma URL válida.");
                 }
+                if (video && !videoSource(video))
+                  throw new Error("Use link HTTPS de MP4/WebM, Vimeo ou YouTube compatível.");
                 if (video && !video.startsWith("https://")) {
                   throw new Error("Informe uma URL HTTPS autorizada.");
                 }
@@ -363,6 +405,7 @@ function Workspace({
                   body,
                   video_url: video || null,
                   free_preview: preview,
+                  published: lessonPublished,
                   position: lessonPosition,
                 };
                 const result = lessonId
@@ -409,8 +452,8 @@ function Workspace({
               />
             </label>
             <p className="text-xs text-muted-foreground">
-              Vídeo abre no provedor. Player e tokens protegidos dependem de integração
-              especializada.
+              Player integrado: MP4/WebM, Vimeo ou YouTube. Links externos seguem a privacidade do
+              provedor; uploads privados ficam no estúdio abaixo.
             </p>
             <label className="block">
               Ordem
@@ -435,6 +478,15 @@ function Workspace({
               />
               Aula demonstrativa gratuita
             </label>
+            <label className="flex gap-3">
+              <input
+                type="checkbox"
+                checked={lessonPublished}
+                onChange={(event) => setLessonPublished(event.target.checked)}
+              />
+              Disponibilizar esta aula aos alunos
+            </label>
+
             <button className="editorial-button" disabled={busy || !moduleId}>
               Salvar aula
             </button>
@@ -443,6 +495,16 @@ function Workspace({
       </div>
       {editor && <LibraryUpload />}
       {plansAdmin && <PlansAdmin />}
+      {courseId && (
+        <CourseStudio
+          key={courseId}
+          courseId={courseId}
+          lessonId={lessonId}
+          published={courses.find((course) => course.id === courseId)?.published ?? false}
+          courseSlug={courses.find((course) => course.id === courseId)?.slug ?? slug}
+        />
+      )}
+      {plansAdmin && <TeacherManager onChanged={loadTeachers} />}
     </main>
   );
 }

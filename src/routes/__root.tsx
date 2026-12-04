@@ -135,6 +135,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const isAdmin = ["/admin", "/editor-culinario", "/gestao"].includes(pathname);
+  const isClassroom = pathname.startsWith("/aulas/");
   const isHome = useRouterState({
     select: (state) => ["/", "/membros"].includes(state.location.pathname),
   });
@@ -152,11 +153,11 @@ function RootComponent() {
           </AdminShell>
         ) : (
           <>
-            {!isHome && <Header />}
+            {!isHome && !isClassroom && <Header />}
             <div id="conteudo-principal" tabIndex={-1}>
               <Outlet />
             </div>
-            {!isHome && <Footer />}
+            {!isHome && !isClassroom && <Footer />}
           </>
         )}
       </AuthProvider>

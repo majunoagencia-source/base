@@ -23,12 +23,14 @@ import { Route as GestaoRouteImport } from './routes/gestao'
 import { Route as MembrosRouteImport } from './routes/membros'
 import { Route as ArtigosSlugRouteImport } from './routes/artigos.$slug'
 import { Route as AulasIdRouteImport } from './routes/aulas.$id'
+import { Route as CertificadosIdRouteImport } from './routes/certificados.$id'
 import { Route as CozinhaSlugRouteImport } from './routes/cozinha.$slug'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 import { Route as DicionarioIndexRouteImport } from './routes/dicionario.index'
 import { Route as DicionarioSlugRouteImport } from './routes/dicionario.$slug'
 import { Route as ReceitasSlugRouteImport } from './routes/receitas.$slug'
 import { Route as SecaoSlugRouteImport } from './routes/secao.$slug'
+import { Route as VerificarIdRouteImport } from './routes/verificar.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +102,11 @@ const AulasIdRoute = AulasIdRouteImport.update({
   path: '/aulas/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CertificadosIdRoute = CertificadosIdRouteImport.update({
+  id: '/certificados/$id',
+  path: '/certificados/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CozinhaSlugRoute = CozinhaSlugRouteImport.update({
   id: '/cozinha/$slug',
   path: '/cozinha/$slug',
@@ -130,6 +137,11 @@ const SecaoSlugRoute = SecaoSlugRouteImport.update({
   path: '/secao/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerificarIdRoute = VerificarIdRouteImport.update({
+  id: '/verificar/$id',
+  path: '/verificar/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -146,11 +158,13 @@ export interface FileRoutesByFullPath {
   '/membros': typeof MembrosRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
+  '/certificados/$id': typeof CertificadosIdRoute
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
   '/receitas/$slug': typeof ReceitasSlugRoute
   '/secao/$slug': typeof SecaoSlugRoute
+  '/verificar/$id': typeof VerificarIdRoute
   '/dicionario/': typeof DicionarioIndexRoute
 }
 export interface FileRoutesByTo {
@@ -168,11 +182,13 @@ export interface FileRoutesByTo {
   '/membros': typeof MembrosRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
+  '/certificados/$id': typeof CertificadosIdRoute
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
   '/receitas/$slug': typeof ReceitasSlugRoute
   '/secao/$slug': typeof SecaoSlugRoute
+  '/verificar/$id': typeof VerificarIdRoute
   '/dicionario': typeof DicionarioIndexRoute
 }
 export interface FileRoutesById {
@@ -191,11 +207,13 @@ export interface FileRoutesById {
   '/membros': typeof MembrosRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
+  '/certificados/$id': typeof CertificadosIdRoute
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
   '/receitas/$slug': typeof ReceitasSlugRoute
   '/secao/$slug': typeof SecaoSlugRoute
+  '/verificar/$id': typeof VerificarIdRoute
   '/dicionario/': typeof DicionarioIndexRoute
 }
 export interface FileRouteTypes {
@@ -215,11 +233,13 @@ export interface FileRouteTypes {
     | '/membros'
     | '/artigos/$slug'
     | '/aulas/$id'
+    | '/certificados/$id'
     | '/cozinha/$slug'
     | '/cursos/$slug'
     | '/dicionario/$slug'
     | '/receitas/$slug'
     | '/secao/$slug'
+    | '/verificar/$id'
     | '/dicionario/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -237,11 +257,13 @@ export interface FileRouteTypes {
     | '/membros'
     | '/artigos/$slug'
     | '/aulas/$id'
+    | '/certificados/$id'
     | '/cozinha/$slug'
     | '/cursos/$slug'
     | '/dicionario/$slug'
     | '/receitas/$slug'
     | '/secao/$slug'
+    | '/verificar/$id'
     | '/dicionario'
   id:
     | '__root__'
@@ -259,11 +281,13 @@ export interface FileRouteTypes {
     | '/membros'
     | '/artigos/$slug'
     | '/aulas/$id'
+    | '/certificados/$id'
     | '/cozinha/$slug'
     | '/cursos/$slug'
     | '/dicionario/$slug'
     | '/receitas/$slug'
     | '/secao/$slug'
+    | '/verificar/$id'
     | '/dicionario/'
   fileRoutesById: FileRoutesById
 }
@@ -282,11 +306,13 @@ export interface RootRouteChildren {
   MembrosRoute: typeof MembrosRoute
   ArtigosSlugRoute: typeof ArtigosSlugRoute
   AulasIdRoute: typeof AulasIdRoute
+  CertificadosIdRoute: typeof CertificadosIdRoute
   CozinhaSlugRoute: typeof CozinhaSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
   DicionarioSlugRoute: typeof DicionarioSlugRoute
   ReceitasSlugRoute: typeof ReceitasSlugRoute
   SecaoSlugRoute: typeof SecaoSlugRoute
+  VerificarIdRoute: typeof VerificarIdRoute
   DicionarioIndexRoute: typeof DicionarioIndexRoute
 }
 
@@ -390,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AulasIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/certificados/$id': {
+      id: '/certificados/$id'
+      path: '/certificados/$id'
+      fullPath: '/certificados/$id'
+      preLoaderRoute: typeof CertificadosIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cozinha/$slug': {
       id: '/cozinha/$slug'
       path: '/cozinha/$slug'
@@ -432,6 +465,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SecaoSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verificar/$id': {
+      id: '/verificar/$id'
+      path: '/verificar/$id'
+      fullPath: '/verificar/$id'
+      preLoaderRoute: typeof VerificarIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -450,11 +490,13 @@ const rootRouteChildren: RootRouteChildren = {
   MembrosRoute: MembrosRoute,
   ArtigosSlugRoute: ArtigosSlugRoute,
   AulasIdRoute: AulasIdRoute,
+  CertificadosIdRoute: CertificadosIdRoute,
   CozinhaSlugRoute: CozinhaSlugRoute,
   CursosSlugRoute: CursosSlugRoute,
   DicionarioSlugRoute: DicionarioSlugRoute,
   ReceitasSlugRoute: ReceitasSlugRoute,
   SecaoSlugRoute: SecaoSlugRoute,
+  VerificarIdRoute: VerificarIdRoute,
   DicionarioIndexRoute: DicionarioIndexRoute,
 }
 export const routeTree = rootRouteImport

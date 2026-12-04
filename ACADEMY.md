@@ -1,0 +1,71 @@
+# Academia BASE — operação e continuidade
+
+Entrega 0.13, 03/12/2026. Cursos dentro da BASE, sem dependência da Hotmart.
+
+## Publicar um curso
+
+1. Acesse /gestao com sua conta administrativa. Crie/salve o curso e selecione-o.
+2. Cadastre os módulos; salve cada aula e selecione-a para abrir seu estúdio.
+3. Envie vídeo MP4/WebM de até 50 MB e PDFs até 20 MB, informando autoria/autorização.
+   O último vídeo enviado será usado na aula. Arquivos ficam em armazenamento privado.
+4. Alternativamente informe URL HTTPS MP4/WebM, YouTube ou Vimeo compatível. Links
+   externos não recebem a proteção do Storage BASE; configure a privacidade no provedor.
+5. Confira título, ordem, texto, acesso e publicação de curso/aula. Rascunhos não ficam
+   disponíveis aos alunos. Publique antes de compartilhar o link do curso no WhatsApp.
+
+O player nativo oferece controles, velocidade, avanço/retorno de 10 segundos e retomada
+na conta. Embeds têm controles do provedor e conclusão manual; não simulamos posição
+de reprodução de iframe. URLs assinadas expiram e podem ser renovadas. Não há DRM,
+transcodificação, streaming adaptativo nem upload retomável de arquivos grandes.
+Vídeos maiores exigirão hospedagem especializada/configuração posterior.
+
+## Alunos e comentários
+
+A conta reúne cursos com atividade e certificados reais. O aluno marca aulas concluídas,
+consulta materiais e comenta. Comentários entram pendentes; gestor/professor aprova ou
+oculta no estúdio da aula. Respostas do gestor são publicadas. Há limite de cinco novos
+comentários por minuto no servidor. Não há chat em tempo real ou matrícula individual
+por compra: acesso segue o nível público/membro/premium existente.
+
+## Certificados
+
+No estúdio, configure emissão, carga horária real, emissor, responsável, tema, declaração
+e opcionalmente fundo PNG/JPEG horizontal até 2 MB. Placeholders: {nome}, {curso}, {horas}.
+A prévia não emite um certificado. Após concluir todas as aulas publicadas, o aluno
+confere seu nome e solicita emissão; o servidor verifica o progresso e o acesso.
+A conclusão é declarada, sem avaliação ou comprovação integral de vídeo assistido.
+
+Uma emissão por aluno/curso, com registro imutável do modelo. Download PDF A4 horizontal
+e impressão/salvar PDF disponíveis em /certificados/ID. Caracteres não suportados pelas
+fontes do PDF podem exigir impressão pelo navegador. Textos de declaração excessivos
+precisam ser reduzidos. A verificação pública /verificar/ID não revela e-mail, usuário
+ou nome, salvo consentimento explícito para nome. URLs usam UUID opaco e noindex.
+Responsáveis podem revogar. Correção/reemissão e assinatura digital criptográfica ainda
+não implementadas; a identificação do responsável é textual. Certificado de curso livre,
+sem alegação de diploma oficial. Compartilhar abre o WhatsApp; nunca envia sozinho.
+
+## Professores
+
+A pessoa cria uma conta BASE e confirma o e-mail. O administrador localiza esse e-mail
+no gerenciador de professores de /gestao e concede o papel professor. Não é uma conta
+administrativa: só gerencia cursos atribuídos a ela. Administrador escolhe o professor
+no curso. Remover o papel bloqueia gestão mesmo se a atribuição permanecer. Papéis
+são independentes da assinatura. Não existe promoção administrativa pelo próprio usuário.
+
+## Segurança e validação
+
+Migrations em database/migrations, sem editar supabase/migrations gerenciado. Bucket
+base-classroom privado, metadados e políticas por curso/aula. URLs temporárias, checagem
+de cabeçalho/tipo/tamanho no cliente e limites no Storage; isso não é antivírus. Nenhuma
+service role no frontend. Certificados só por RPC, emissão idempotente, revogação com log.
+
+Testes: suíte frontend, TypeScript, ESLint, build; SQL academy-studio.sql e regressão
+learning-billing.sql com rollback. Prévia visual isolada com dados claramente fictícios
+fora do repositório, desktop e 390 px sem overflow; PDF renderizado e inspecionado.
+Não equivale a teste no Safari físico nem a um upload de conteúdo real pelo titular.
+Banco verificado com zero cursos/arquivos/certificados de teste persistidos.
+
+Pendentes: primeiro cadastro/upload real e teste autenticado com aluno/professor reais;
+conteúdo e direitos do titular; hospedagem de vídeos longos; avaliações; reemissão;
+mercado pago teste/E2E; acessibilidade e Safari físico mais amplos. Aviso de segurança
+preexistente: proteção contra senhas vazadas desativada (ver SECURITY.md).

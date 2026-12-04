@@ -70,3 +70,25 @@ RecipeOpening controla a abertura por catálogo SSR e capa manual. Preservar des
 reais e identificação dos exemplos; não misturar demonstrações com receitas publicadas.
 Foto de escargots gerada localmente, fonte em ASSETS. Sem autoplay. Testes de regressão
 em recipe-opening.test.tsx. Alergênicos pertencem ao registro, nunca ao tipo demo.
+
+
+## Academia interna — entrega 0.13 (03/12/2026)
+
+Cursos e player ficam dentro da BASE, sem integração Hotmart. Implementados:
+vídeo nativo com pausa, busca, velocidade e retomada; materiais privados por aula;
+comentários moderados; progresso; estúdio de arquivos/modelos; certificados PDF
+com verificação pública e nome reservado por padrão; professores limitados aos
+próprios cursos; compartilhamento por composição manual no WhatsApp.
+
+Leia ACADEMY.md para operação, limites e pendências. Duas migrations externas
+versionadas e aplicadas: 20261203233039 e 20261204003439. São 28 tabelas públicas
+com RLS; bucket base-classroom privado. Testes SQL transacionais cobriram isolamento,
+acesso premium, conclusão, emissão idempotente, privacidade e revogação. Fixtures
+foram revertidas; não foram publicados cursos, vídeos ou certificados fictícios.
+
+A conclusão é declarada pelo aluno, não prova de presença ou avaliação. Certificados
+são de curso livre; não representam diploma oficial. Edição/reemissão de certificado
+já emitido ainda não existe; revogação disponível. API de pagamento permanece em
+testes, pendente de credenciais e validação real. Auditoria Supabase ainda aponta
+proteção contra senhas vazadas desativada e políticas permissivas duplicadas antigas;
+não considerar auditoria integral limpa.

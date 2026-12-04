@@ -1,0 +1,14 @@
+alter policy classroom_assets_read on public.course_assets using(base_private.can_manage_course(course_id) or (lesson_id is not null and base_private.can_view_lesson(lesson_id)) or (kind='certificate_background' and exists(select 1 from public.course_certificates c where c.course_id=course_assets.course_id and c.user_id=(select auth.uid()))));
+alter policy certificates_private_read on public.course_certificates using(user_id=(select auth.uid()) or base_private.can_manage_course(course_id));
+alter policy lesson_comments_read on public.lesson_comments using(base_private.can_manage_lesson(lesson_id) or (base_private.can_view_lesson(lesson_id) and (status='approved' or user_id=(select auth.uid()))));
+alter policy lesson_comments_insert on public.lesson_comments with check(user_id=(select auth.uid()) and base_private.can_view_lesson(lesson_id) and (status='pending' or (status='approved' and base_private.can_manage_lesson(lesson_id))));
+alter policy lesson_comments_delete on public.lesson_comments using(user_id=(select auth.uid()) or base_private.can_manage_lesson(lesson_id));
+drop policy classroom_assets_write on public.course_assets;
+create policy classroom_assets_insert on public.course_assets for insert to authenticated with check(base_private.can_manage_course(course_id));
+create policy classroom_assets_update on public.course_assets for update to authenticated using(base_private.can_manage_course(course_id)) with check(base_private.can_manage_course(course_id));
+create policy classroom_assets_delete on public.course_assets for delete to authenticated using(base_private.can_manage_course(course_id));
+drop policy certificate_settings_write on public.course_certificate_settings;
+create policy certificate_settings_insert on public.course_certificate_settings for insert to authenticated with check(base_private.can_manage_course(course_id));
+create policy certificate_settings_update on public.course_certificate_settings for update to authenticated using(base_private.can_manage_course(course_id)) with check(base_private.can_manage_course(course_id));
+create policy certificate_settings_delete on public.course_certificate_settings for delete to authenticated using(base_private.can_manage_course(course_id));
+create index certificate_settings_background_idx on public.course_certificate_settings(background_asset_id) where background_asset_id is not null;
