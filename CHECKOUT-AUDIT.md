@@ -80,3 +80,9 @@ base-billing v20 publicada; novas flags ainda fechadas. Layout ae49a94 conferido
 no domínio com a conta original, snapshot de R$ 1,94 e identidade visível.
 Override mobile não foi aplicado pelo navegador (largura permaneceu 1265px);
 portanto não registrar validação real a 390px nem Safari nesta entrega.
+
+Continuidade externa: na conferência final o QR do Mercado Pago passou a indicar
+limite de tentativas. Aberta a alternativa oferecida pelo próprio serviço: SMS,
+WhatsApp ou ligação ao telefone já cadastrado. Nenhum código solicitado, recebido
+ou preenchido pelo agente. Próximo passo do titular é concluir essa verificação
+na aba aberta para disponibilizar a Public Key. SMTP ainda sem resposta/configuração.
