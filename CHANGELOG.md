@@ -255,3 +255,11 @@ Ajuste adicional de alias: reconhece Host e x-forwarded-host com correspondênci
 exata ao www conhecido quando o proxy reescreve a URL interna. Destino continua
 fixo, sem aceitar domínio externo; testes de proxy passaram. Verificação pública
 do 308 segue obrigatória antes de declarar o redirecionamento concluído.
+
+
+Deploy 0.15 confirmado em 04/12/2026: sitemap XML 200 com 12 URLs públicas;
+receita SSR com canonical sem query e origem França; 404 com noindex sem canonical;
+gestão com noindex. Alias www retornou 308 para domínio principal preservando
+/conta e query após os commits f8ef326/e2b0dac/5cf5379. Home e conta no domínio
+principal mantêm 200, sem loop. robots anuncia sitemap. Não equivale a indexação
+Google ou validação de Search Console. Suite final 118 testes, tipos/lint/build aprovados.

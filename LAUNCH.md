@@ -43,3 +43,11 @@ Complemento 0.15: www respondeu HTTP 200 sem redirecionamento na auditoria.
 Servidor agora prevê 308 de GET/HEAD do alias conhecido para domínio principal,
 preservando caminho/query. Outros hosts e métodos não são redirecionados; conferir
 na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.
+
+
+Deploy 0.15 confirmado em 04/12/2026: sitemap XML 200 com 12 URLs públicas;
+receita SSR com canonical sem query e origem França; 404 com noindex sem canonical;
+gestão com noindex. Alias www retornou 308 para domínio principal preservando
+/conta e query após os commits f8ef326/e2b0dac/5cf5379. Home e conta no domínio
+principal mantêm 200, sem loop. robots anuncia sitemap. Não equivale a indexação
+Google ou validação de Search Console. Suite final 118 testes, tipos/lint/build aprovados.
