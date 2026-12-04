@@ -1,14 +1,6 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Private pages remain crawlable so their noindex directive can be read.
+# Authentication and RLS provide access control; robots.txt is not security.
 User-agent: *
 Allow: /
+
+Sitemap: https://basegastronomia.com.br/sitemap.xml

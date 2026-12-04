@@ -1,3 +1,4 @@
+import { seoHead } from "@/lib/seo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -80,11 +81,21 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => ({
+    ...seoHead(
+      matches.at(-1)?.pathname ?? "/",
+      matches.length === 1 ||
+        matches.some((m) => m._notFound || m.status === "error" || m.status === "notFound"),
+    ),
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
+      ...seoHead(
+        matches.at(-1)?.pathname ?? "/",
+        matches.length === 1 ||
+          matches.some((m) => m._notFound || m.status === "error" || m.status === "notFound"),
+      ).meta,
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "BASE — Portal Gastronômico" },
@@ -99,6 +110,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      ...seoHead(
+        matches.at(-1)?.pathname ?? "/",
+        matches.length === 1 ||
+          matches.some((m) => m._notFound || m.status === "error" || m.status === "notFound"),
+      ).links,
       {
         rel: "stylesheet",
         href: appCss,

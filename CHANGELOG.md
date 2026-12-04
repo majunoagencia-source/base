@@ -218,3 +218,28 @@ Deploy 0.14 confirmado por HTTP no domínio: home HTTP 200 com base-online e ró
 do contador no HTML após db7d0d1. Teste de conexão real foi feito em canal isolado;
 revisão visual no navegador publicado pendente, pois nenhum navegador de automação
 estava disponível nesta sessão. Não declarar revisão visual concluída.
+
+
+## SEO técnico — 0.15 (04/12/2026)
+
+Canonical/og:url centralizados em seo.ts com origem fixa basegastronomia.com.br,
+sem parâmetros de busca/fragmentos. Lista explícita de rotas públicas; conta, gestão,
+busca, cozinha, compras, aulas, certificados, verificação e seções futuras recebem
+noindex. Não substituir autenticação/RLS por robots. Sitemap dinâmico server-only
+em /sitemap.xml, paginado, apenas metadados publicados visíveis ao anon; sem demos
+locais, contas, PDFs privados ou premium editorial. Cursos premium só listam a página
+pública do catálogo, nunca aulas. Datas lastmod apenas quando existem em articles.
+Erro de consulta retorna 503/retry-after, não sitemap vazio de sucesso. Cache 5 minutos;
+limite de 10 mil por catálogo exige particionamento antes de ultrapassar.
+
+robots.txt anuncia o sitemap e permite leitura de noindex. Dados Recipe agora usam
+origem do registro e imagem absoluta; não declarar todos os pratos brasileiros.
+LAUNCH.md atualizado: Hostinger/GitHub e acesso do titular já estabelecidos.
+SEO ainda exige conteúdos reais, revisão editorial, Search Console, canonical/redirect
+www, desempenho e acompanhamento. Sitemap/SSR não garantem indexação ou posição.
+Fontes: https://tanstack.com/start/latest/docs/framework/react/guide/seo e
+https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap .
+
+Validação local 0.15: 117 testes/22 arquivos; home e receita SSR com canonical sem query;
+conta/busca/seção futura com noindex; 404 sem canonical; sitemap XML 200 com 12
+URLs públicas atuais. HTTP sem execução de JavaScript, sem alegar indexação Google.

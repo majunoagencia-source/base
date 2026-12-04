@@ -1,3 +1,4 @@
+import { siteOrigin } from "@/lib/seo";
 import { useState } from "react";
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { resolveRecipe } from "@/lib/culinary";
@@ -49,7 +50,8 @@ function RecipePage() {
           "@type": "Recipe",
           name: r.title,
           description: r.dek,
-          recipeCuisine: "Brasileira",
+          recipeCuisine: r.origin,
+          image: new URL(r.image.src, siteOrigin).href,
           recipeYield: `${r.baseServings} porções`,
           prepTime: `PT${r.prepMinutes}M`,
           cookTime: `PT${r.cookMinutes}M`,

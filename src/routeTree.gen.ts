@@ -21,6 +21,7 @@ import { Route as EditorCulinarioRouteImport } from './routes/editor-culinario'
 import { Route as FerramentasRouteImport } from './routes/ferramentas'
 import { Route as GestaoRouteImport } from './routes/gestao'
 import { Route as MembrosRouteImport } from './routes/membros'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ArtigosSlugRouteImport } from './routes/artigos.$slug'
 import { Route as AulasIdRouteImport } from './routes/aulas.$id'
 import { Route as CertificadosIdRouteImport } from './routes/certificados.$id'
@@ -92,6 +93,11 @@ const MembrosRoute = MembrosRouteImport.update({
   path: '/membros',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArtigosSlugRoute = ArtigosSlugRouteImport.update({
   id: '/artigos/$slug',
   path: '/artigos/$slug',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/ferramentas': typeof FerramentasRoute
   '/gestao': typeof GestaoRoute
   '/membros': typeof MembrosRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
   '/certificados/$id': typeof CertificadosIdRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/ferramentas': typeof FerramentasRoute
   '/gestao': typeof GestaoRoute
   '/membros': typeof MembrosRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
   '/certificados/$id': typeof CertificadosIdRoute
@@ -205,6 +213,7 @@ export interface FileRoutesById {
   '/ferramentas': typeof FerramentasRoute
   '/gestao': typeof GestaoRoute
   '/membros': typeof MembrosRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
   '/certificados/$id': typeof CertificadosIdRoute
@@ -231,6 +240,7 @@ export interface FileRouteTypes {
     | '/ferramentas'
     | '/gestao'
     | '/membros'
+    | '/sitemap.xml'
     | '/artigos/$slug'
     | '/aulas/$id'
     | '/certificados/$id'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/ferramentas'
     | '/gestao'
     | '/membros'
+    | '/sitemap.xml'
     | '/artigos/$slug'
     | '/aulas/$id'
     | '/certificados/$id'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/ferramentas'
     | '/gestao'
     | '/membros'
+    | '/sitemap.xml'
     | '/artigos/$slug'
     | '/aulas/$id'
     | '/certificados/$id'
@@ -304,6 +316,7 @@ export interface RootRouteChildren {
   FerramentasRoute: typeof FerramentasRoute
   GestaoRoute: typeof GestaoRoute
   MembrosRoute: typeof MembrosRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArtigosSlugRoute: typeof ArtigosSlugRoute
   AulasIdRoute: typeof AulasIdRoute
   CertificadosIdRoute: typeof CertificadosIdRoute
@@ -402,6 +415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembrosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/artigos/$slug': {
       id: '/artigos/$slug'
       path: '/artigos/$slug'
@@ -488,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   FerramentasRoute: FerramentasRoute,
   GestaoRoute: GestaoRoute,
   MembrosRoute: MembrosRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArtigosSlugRoute: ArtigosSlugRoute,
   AulasIdRoute: AulasIdRoute,
   CertificadosIdRoute: CertificadosIdRoute,
