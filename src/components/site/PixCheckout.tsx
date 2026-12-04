@@ -87,15 +87,21 @@ export function PixCheckout({
   const canGenerate =
     enabled && !busy && (source || !code.trim() || offer) && (!validationOnly || !!appliedCode);
   return (
-    <section className="mt-6 border-t border-border pt-5" aria-label="Pagamento anual por Pix">
+    <section className="checkout-pix" aria-label="Pagamento anual por Pix">
       <p className="eyebrow text-terracotta-strong">Pagamento único</p>
       <h3 className="mt-3 text-3xl">Pix · 12 meses de acesso</h3>
       <p className="mt-3">
         Sem renovação automática. Seus 12 meses começam na aprovação do pagamento.
       </p>
-      <p className="mt-4 text-3xl font-serif">
+      <p className="checkout-total" aria-live="polite">
+        {amount < priceCents && <s className="checkout-original">{money(priceCents)}</s>}
         {money(amount)} <span className="font-sans text-sm">uma única vez</span>
       </p>
+      {(offer || source) && (
+        <p className="checkout-discount" role="status">
+          Cupom {appliedCode} aplicado · total a pagar {money(amount)}
+        </p>
+      )}
       {testMode && <p className="mt-3 text-sm">Ambiente de teste.</p>}
       {source ? (
         <p className="mt-4 text-sm">
@@ -286,7 +292,7 @@ export function PixPayment({ initial }: { initial: Payment }) {
   }, [initial.order_id, initial.test_mode, initial.state, revision]);
   const expired = Date.parse(payment.expires_at) <= Date.now();
   return (
-    <div className="mt-5 bg-cream p-5" aria-label="Seu pagamento Pix">
+    <div className="checkout-qr" aria-label="Seu pagamento Pix">
       <h3 className="text-2xl">
         {labels[payment.state] ?? "Em conferência"} · {money(payment.price_cents)}
       </h3>

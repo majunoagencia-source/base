@@ -136,3 +136,22 @@ describe("Pix canônico e reserva idempotente", () => {
       ).toBeNull();
   });
 });
+
+it("cartão direto exige crédito e uma parcela no registro canônico", () => {
+  const card = {
+    ...canonical,
+    external_reference: "purchase:" + order.id,
+    payment_method_id: "visa",
+    payment_type_id: "credit_card",
+    installments: 1,
+  };
+  expect(validatePixPayment(card, order, "42", now, "purchase:", "card").status).toBe("approved");
+  for (const patch of [
+    { installments: 2 },
+    { payment_type_id: "account_money" },
+    { payment_type_id: "debit_card" },
+  ])
+    expect(() =>
+      validatePixPayment({ ...card, ...patch }, order, "42", now, "purchase:", "card"),
+    ).toThrow();
+});

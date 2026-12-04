@@ -95,3 +95,13 @@ Deploy 0.16 confirmado no domínio após 47cadca: home com menu real e CTA Acade
 Navegador publicado confirmou menu Academia → /academia e busca por escargots
 com um resultado. Evidência: docs/audits/navigation-2026-12-04-after.json.
 Os catálogos vazios permanecem identificados; não foram preenchidos com simulações.
+
+
+## Auditoria de cadastro e compra — 04/12/2026
+
+Leia CHECKOUT-AUDIT.md e CHECKOUT.md antes de alterar pagamentos ou estimar prontidão.
+Corrigidos feedback de cadastro, saudação, elegibilidade da conta, erros de cupom e
+hierarquia de preço/layout. Compra antes da conta e Card Payment Brick preparados
+com migration 20261204220051; criação direta e cartão permanecem fechados até SMTP,
+Public Key e testes reais. Templates em português em auth/templates ainda não
+publicados: painel Supabase exige SMTP próprio. Não declarar entrega financeira E2E.

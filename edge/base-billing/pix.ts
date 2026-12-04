@@ -55,12 +55,16 @@ export function validatePixPayment(
   order: PixOrder,
   seller: string,
   now = Date.now(),
+  referencePrefix = "pix:",
+  method: "pix" | "card" = "pix",
 ) {
   const id = paymentId.parse(payment["id"]);
   if (
-    payment["external_reference"] !== "pix:" + order.id ||
+    payment["external_reference"] !== referencePrefix + order.id ||
     String(payment["collector_id"]) !== seller ||
-    payment["payment_method_id"] !== "pix" ||
+    (method === "pix"
+      ? payment["payment_method_id"] !== "pix"
+      : payment["payment_type_id"] !== "credit_card" || payment["installments"] !== 1) ||
     payment["currency_id"] !== "BRL" ||
     payment["live_mode"] !== (order.billing_mode === "production") ||
     cents(payment["transaction_amount"]) !== order.price_cents ||
@@ -78,7 +82,10 @@ export function validatePixPayment(
       : new Date(timestamp(payment["date_approved"])).toISOString();
   if (
     modified > now + 300000 ||
-    (status === "approved" && (!approved || Date.parse(approved) > now + 300000))
+    (status === "approved" &&
+      (!approved ||
+        Date.parse(approved) > now + 300000 ||
+        Date.parse(approved) < Date.parse(order.created_at) - 300000))
   )
     throw new Error("Invalid payment time");
   const payer = payment["payer"] as Record<string, unknown> | undefined;

@@ -1,3 +1,4 @@
+import { useAuth } from "@/lib/auth-context";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactNode } from "react";
@@ -122,6 +123,11 @@ function Heading({ label, title }: { label: string; title: string }): ReactNode 
 
 function Index(): ReactNode {
   const publications = Route.useLoaderData();
+  const { user } = useAuth();
+  const accountName =
+    typeof user?.user_metadata?.["display_name"] === "string"
+      ? user.user_metadata["display_name"].trim().split(/\s+/)[0]
+      : "membro";
   const [search, setSearch] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [term, setTerm] = useState("");
@@ -165,8 +171,13 @@ function Index(): ReactNode {
           <a className="base-icon" href="/busca" aria-label="Pesquisar em toda a BASE">
             <Search size={23} />
           </a>
-          <a className="base-icon" href="/conta" aria-label="Minha conta">
+          <a
+            className="base-account-link"
+            href="/conta"
+            aria-label={user ? "Meu espaço" : "Entrar ou criar conta gratuita"}
+          >
             <UserRound size={23} />
+            <span>{user ? `Olá, ${accountName || "membro"}` : "Entrar"}</span>
           </a>
         </div>
       </header>

@@ -33,6 +33,10 @@ export const credentialsSchema = z.object({
   password: z.string().min(10, "Use pelo menos 10 caracteres.").max(128),
 });
 export function authError(code?: string) {
+  if (code === "email_address_not_authorized" || code === "email_send_failed")
+    return "O serviço de e-mail não conseguiu concluir o envio. Tente novamente mais tarde ou avise a equipe BASE.";
+  if (code === "user_already_exists" || code === "email_exists")
+    return "Já existe uma conta com esses dados. Entre ou recupere seu acesso.";
   if (code === "invalid_credentials") {
     return "E-mail ou senha inválidos.";
   }

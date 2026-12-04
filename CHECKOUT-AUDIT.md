@@ -1,0 +1,73 @@
+# Auditoria de cadastro, cupom e checkout — 04/12/2026
+
+Escopo: cadastro gratuito, identificação da sessão, cupom, preço, compra anual, Pix,
+cartão, confirmação canônica, entrega e dependências externas. Não é auditoria de
+penetração nem validação integral de todos os módulos do portal.
+
+| Achado                                                    | Evidência                                                                                         | Tratamento                                                                                                                                                   |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Cupom de validação esgotado para novas reservas           | BASEVALIDA98: 98%, um uso, já reservado em intenção pending de 194 centavos; restrito a uma conta | Explicar reserva/conta/validade; manter retomada e transferência explícita para Pix; não zerar contador nem iniciar cobrança duplicada                       |
+| Conta nova não autorizada na validação                    | Restrição BASE_BILLING_VALIDATION_USER_ID ainda ativa                                             | /history informa elegibilidade; interface identifica e-mail conectado e explica a restrição antes da tentativa                                               |
+| Preço de R$ 97 conflitava com compra reservada de R$ 1,94 | Cabeçalho do plano mantinha preço de catálogo                                                     | Compra pendente destaca snapshot; preço de catálogo sai do bloco autenticado; Pix mostra original riscado, cupom e total confirmado                          |
+| Cadastro com confirmação pouco perceptível                | Pequeno status acima do formulário mantinha ação de cadastrar visível                             | Painel destacado com foco, destinatário, Spam, reenvio limitado e retorno ao login; formulário sai após aceite do cadastro                                   |
+| Sessão não se identificava no menu                        | Ícone estático de conta na home e cabeçalho                                                       | Saudação e Meu espaço; nome exibido é somente apresentação, nunca autorização                                                                                |
+| Inglês nos e-mails e envio inadequado para lançamento     | SMTP próprio desligado; painel exige custom SMTP para editar assunto/corpo                        | Quatro templates BASE em português preparados em auth/templates; não publicados nem considerados entregues                                                   |
+| Cadastro exigido antes da compra                          | APIs antigas exigem JWT e e-mail confirmado                                                       | Novo checkout de compra primeiro, fechado por flags até validação de e-mail; mantém conta gratuita independente                                              |
+| Cartão não era transparente                               | Assinatura recorrente usa checkout hospedado                                                      | Integração Card Payment Brick e Payments API preparada para compra anual única; depende de Public Key e validação. Legado continua identificado como externo |
+| Nenhuma venda aprovada comprovada                         | Sem Pix/compra direta real, tentativa recorrente pendente                                         | E2E financeiro e entrega real continuam pendentes; testes não substituem transação real                                                                      |
+
+## Novo fluxo implementado, ainda fechado
+
+Dados e confirmação do e-mail → cotação no servidor → Pix ou cartão em uma parcela
+na BASE → pagamento canônico aprovado → criar conta sem senha e sem confirmar
+artificialmente o e-mail, ou vincular conta existente → registrar 12 meses → enviar
+link de acesso. A conta é autenticada pelo e-mail, não pelo comprovante da compra.
+O comprador pode criar conta gratuita separadamente, sem cobrança.
+
+O comprovante tem token aleatório de 256 bits, só permite consultar o próprio pedido
+ou solicitar seu link de acesso; banco guarda hash, nunca token puro. CPF e card token
+não são persistidos. Criação de conta é posterior à aprovação conferida; URLs e
+resposta do frontend não concedem acesso. Serviço não retorna sessão Auth ao comprador.
+
+RLS/privacidade: checkout_orders e checkout_rate_limits privadas para service_role;
+lookup pontual de e-mail em Auth é SECURITY DEFINER com search_path vazio e EXECUTE
+revogado de public/anon/authenticated. Demais RPCs são SECURITY INVOKER. Limite por IP
+pseudonimizado e por e-mail, chave HMAC no servidor; reenvio de acesso limitado a 60s.
+Limitação depende de cf-connecting-ip fornecido pelo gateway, falha fechada sem ele.
+Antes de outro gateway, revisar a origem confiável desse cabeçalho.
+
+Migration 20261204220051 aplicada. Testes SQL com rollback para snapshot, consumo
+único de cupom, compra sem usuário, destinatário correto, duplicata entre modalidades,
+período pago, replay, estorno, reenvio e permissões. Nenhuma fixture permaneceu.
+Regressões SQL de cupons e Pix anteriores também passaram.
+
+## Pendências externas reais
+
+1. Escolher/configurar SMTP e remetente autorizado. O serviço padrão do Supabase é
+   limitado a testes/e-mails autorizados, sem garantia para público geral.
+2. Publicar os templates em português após desbloquear a edição no painel.
+3. Confirmar na caixa real: cadastro, recuperação e link de acesso pós-pagamento.
+4. Credencial pública do Mercado Pago: acesso ao painel de produção pediu QR de
+   verificação de identidade. Nenhuma chave privada foi lida ou modificada nesta auditoria.
+5. Ativar flags da compra direta apenas depois de verificar SMTP, credencial pública e
+   fluxo restrito. Não remover restrição comercial de validação automaticamente.
+6. Fazer compra real pelo titular, conferir webhook, período e acesso de aluno comum.
+
+Supabase: checks completos de segurança/performance/saúde consultados. Permanece
+proteção contra senhas vazadas desligada e 10 ocorrências de políticas permissivas
+sobrepostas (performance). Não declarar auditoria integral limpa.
+
+Fontes oficiais: [SMTP Supabase](https://supabase.com/docs/guides/auth/auth-smtp),
+[templates](https://supabase.com/docs/guides/auth/auth-email-templates),
+[Card Payment](https://www.mercadopago.com.br/developers/pt/docs/checkout-bricks/card-payment-brick/default-rendering),
+[envio de cartão](https://www.mercadopago.com.br/developers/pt/docs/checkout-bricks/card-payment-brick/payment-submission).
+
+Conferência adicional: o Supabase tinha Site URL da home e nenhuma Redirect URL.
+Adicionado e confirmado visualmente apenas https://basegastronomia.com.br/conta,
+sem wildcard. Cadastro, reenvio, recuperação e magic link apontam para essa rota.
+A entrega e abertura de mensagem real continuam pendentes de SMTP.
+
+Validação: 172 testes/30 arquivos aprovados; regressões específicas de cadastro e
+recuperação passaram novamente após o ajuste de nome/retorno. TypeScript, ESLint,
+build e Deno check aprovados. base-billing v19 publicada com compra direta/cartão
+fechados, sem credenciais novas ou cobranças. Banco sem fixtures de testes.

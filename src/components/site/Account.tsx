@@ -1,5 +1,6 @@
+import "@/routes/checkout.css";
 import { MemberAccess } from "./MemberAccess";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { z } from "zod";
@@ -19,10 +20,17 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
   const auth = useAuth();
   const [mode, setMode] = useState<"login" | "register" | "recover" | "password">("login");
   const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [verificationEmail, setVerificationEmail] = useState("");
+  const [resendAt, setResendAt] = useState(0);
+  const feedback = useRef<HTMLDivElement>(null);
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (message || verificationEmail) feedback.current?.focus();
+  }, [message, verificationEmail]);
   useEffect(() => {
     if (auth.recoveryRequired) {
       setMode("password");
@@ -45,7 +53,9 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
           throw new Error("Informe um e-mail válido.");
         }
         // No unconfigured redirect override. Recovery follows Supabase's trusted Site URL.
-        const { error } = await client.auth.resetPasswordForEmail(email);
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://basegastronomia.com.br/conta",
+        });
         if (error) {
           throw new Error(authError(error.code));
         }
@@ -85,18 +95,30 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
               : "Informe e-mail e senha.",
           );
         }
+        if (mode === "register" && !name.trim())
+          throw new Error("Informe seu nome para criar a conta gratuita.");
         const result =
           mode === "register"
-            ? await client.auth.signUp(valid.data)
+            ? await client.auth.signUp({
+                ...valid.data,
+                options: {
+                  data: { display_name: name.trim() },
+                  emailRedirectTo: "https://basegastronomia.com.br/conta",
+                },
+              })
             : await client.auth.signInWithPassword(valid.data);
         if (result.error) {
           throw new Error(authError(result.error.code));
         }
         setPassword("");
         if (mode === "register") {
-          setMessage(
-            "Cadastro recebido. Verifique seu e-mail para confirmar o acesso, quando a confirmação estiver habilitada.",
-          );
+          if (result.data.session)
+            setMessage("Sua conta gratuita está pronta. Você já pode usar seu espaço na BASE.");
+          else {
+            setVerificationEmail(valid.data.email);
+            setResendAt(Date.now() + 60000);
+            setMessage("");
+          }
         }
       }
     } catch (error) {
@@ -115,7 +137,7 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
     );
   }
   return (
-    <main className="editorial-wrap section-space">
+    <main className="editorial-wrap section-space base-account">
       <p className="eyebrow text-terracotta-strong">Seu espaço na BASE</p>
       <h1 className="mt-3 text-5xl text-forest">Minha conta</h1>
       {auth.error && (
@@ -123,8 +145,72 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
           {auth.error}
         </p>
       )}
-      <div role="status" className="mt-4 max-w-2xl text-sm leading-relaxed">
+      <div
+        ref={feedback}
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+        className={message || verificationEmail ? "account-feedback" : ""}
+      >
         {message}
+        {verificationEmail && !auth.user && (
+          <section aria-label="Confirme seu cadastro">
+            <p className="eyebrow">Só falta confirmar seu e-mail</p>
+            <h2 className="mt-3 text-3xl">Confira sua caixa de entrada.</h2>
+            <p className="mt-4">
+              Recebemos sua solicitação de cadastro para <strong>{verificationEmail}</strong>. Abra
+              a mensagem e clique no link para ativar sua conta gratuita. Confira também Spam e
+              Promoções.
+            </p>
+            <p className="mt-3 text-sm">
+              Se você já tinha cadastro, entre com sua senha ou recupere o acesso. Por segurança,
+              uma nova solicitação não confirma se esse endereço já existia.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-5">
+              <button
+                className="editorial-button"
+                disabled={busy}
+                onClick={async () => {
+                  if (Date.now() < resendAt) {
+                    setMessage("Aguarde um minuto após o último envio antes de reenviar.");
+                    return;
+                  }
+                  setBusy(true);
+                  try {
+                    const { error } = await getSupabase().auth.resend({
+                      type: "signup",
+                      email: verificationEmail,
+                      options: { emailRedirectTo: "https://basegastronomia.com.br/conta" },
+                    });
+                    if (error) throw new Error(authError(error.code));
+                    setResendAt(Date.now() + 60000);
+                    setMessage(
+                      "Solicitação de reenvio recebida. Confira seu e-mail e a pasta Spam.",
+                    );
+                  } catch (error) {
+                    setMessage(
+                      error instanceof Error ? error.message : "Não foi possível reenviar.",
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                Reenviar confirmação
+              </button>
+              <button
+                className="text-link"
+                onClick={() => {
+                  setVerificationEmail("");
+                  setMessage("");
+                  setMode("login");
+                }}
+              >
+                Voltar para entrar
+              </button>
+            </div>
+          </section>
+        )}
       </div>
       {auth.user && mode !== "password" ? (
         <>
@@ -173,10 +259,18 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
             )}
           </div>
           <MemberAccess key={"access" + auth.user.id} userId={auth.user.id} />
-          <MemberSpace key={auth.user.id} userId={auth.user.id} />
+          <MemberSpace
+            key={auth.user.id}
+            userId={auth.user.id}
+            initialName={
+              typeof auth.user.user_metadata?.["display_name"] === "string"
+                ? auth.user.user_metadata["display_name"]
+                : ""
+            }
+          />
           <MemberAcademy key={"academy" + auth.user.id} userId={auth.user.id} />
         </>
-      ) : (
+      ) : verificationEmail && mode !== "password" ? null : (
         <div className="mt-8 max-w-lg">
           {next === "clube" && (
             <p className="mb-5">
@@ -189,7 +283,7 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
               {(
                 [
                   ["login", "Entrar"],
-                  ["register", "Criar conta"],
+                  ["register", "Criar conta gratuita"],
                   ["recover", "Recuperar acesso"],
                 ] as const
               ).map(([value, label]) => (
@@ -210,6 +304,19 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
             </div>
           )}
           <form onSubmit={submit} className="space-y-5">
+            {mode === "register" && (
+              <label className="block">
+                Seu nome
+                <input
+                  required
+                  className="form-input"
+                  autoComplete="name"
+                  maxLength={100}
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              </label>
+            )}
             {mode !== "password" && (
               <label className="block">
                 E-mail
@@ -283,7 +390,7 @@ export function Account({ next }: { next?: "clube" | undefined } = {}) {
   );
 }
 
-function MemberSpace({ userId }: { userId: string }) {
+function MemberSpace({ userId, initialName }: { userId: string; initialName: string }) {
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [favorites, setFavorites] = useState<Array<z.infer<typeof favoriteSchema>>>([]);
@@ -315,12 +422,12 @@ function MemberSpace({ userId }: { userId: string }) {
       .object({ display_name: z.string(), bio: z.string() })
       .nullable()
       .parse(profile.data);
-    setName(p?.display_name ?? "");
+    setName(p?.display_name ?? initialName);
     setBio(p?.bio ?? "");
     setFavorites(z.array(favoriteSchema).parse(favs.data));
     setCollections(z.array(collectionSchema).parse(cols.data));
     setItems(z.array(favoriteSchema.extend({ collection_id: z.string() })).parse(entries.data));
-  }, [userId]);
+  }, [userId, initialName]);
   useEffect(() => {
     let active = true;
     void load()

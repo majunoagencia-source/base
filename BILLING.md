@@ -319,3 +319,13 @@ Nenhum cancelamento enviado, nenhum CPF preenchido e nenhum Pix criado/pago.
 Próximo passo manual: titular confirma troca, preenche CPF no site e paga uma vez;
 depois conferir pedido/pagamento canônico, webhook e acesso. Regressão SQL de cupons
 também passou após a migration Pix, com rollback.
+
+
+## Auditoria de cadastro e compra — 04/12/2026
+
+Leia CHECKOUT-AUDIT.md e CHECKOUT.md antes de alterar pagamentos ou estimar prontidão.
+Corrigidos feedback de cadastro, saudação, elegibilidade da conta, erros de cupom e
+hierarquia de preço/layout. Compra antes da conta e Card Payment Brick preparados
+com migration 20261204220051; criação direta e cartão permanecem fechados até SMTP,
+Public Key e testes reais. Templates em português em auth/templates ainda não
+publicados: painel Supabase exige SMTP próprio. Não declarar entrega financeira E2E.

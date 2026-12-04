@@ -1,3 +1,5 @@
+import { PurchaseCheckout } from "@/components/site/PurchaseCheckout";
+import "./checkout.css";
 import { PixCheckout, PixHistory } from "@/components/site/PixCheckout";
 import { MemberAccess } from "@/components/site/MemberAccess";
 import { CouponCheckout } from "@/components/site/CouponCheckout";
@@ -64,7 +66,10 @@ function ClubPage() {
   const [testMode, setTestMode] = useState(true);
   const [checkoutEnabled, setCheckoutEnabled] = useState(false);
   const [validationOnly, setValidationOnly] = useState(false);
+  const [validationAllowed, setValidationAllowed] = useState(true);
   const [pixEnabled, setPixEnabled] = useState(false);
+  const [purchaseEnabled, setPurchaseEnabled] = useState(false);
+  const [cardKey, setCardKey] = useState<string | null>(null);
   const [pixRevision, setPixRevision] = useState(0);
   const [switchToPixId, setSwitchToPixId] = useState("");
   const [revision, setRevision] = useState(0);
@@ -101,7 +106,7 @@ function ClubPage() {
     setIntents([]);
     setCancelId("");
     setMessage("");
-    if (user) {
+    {
       void (async () => {
         const status = await getSupabase().functions.invoke("base-billing/status", { body: {} });
         if (status.error)
@@ -113,10 +118,22 @@ function ClubPage() {
             checkout_enabled: z.boolean().default(false),
             validation_only: z.boolean().default(false),
             pix_enabled: z.boolean().default(false),
+            purchase_enabled: z.boolean().default(false),
+            card_enabled: z.boolean().default(false),
+            public_key: z.string().nullable().default(null),
           })
           .parse(status.data);
         if (!settings.configured) {
           if (active) setMessage("As assinaturas estão temporariamente indisponíveis.");
+          return;
+        }
+        if (active) {
+          setPurchaseEnabled(settings.purchase_enabled);
+          setCardKey(settings.card_enabled ? settings.public_key : null);
+          setTestMode(settings.test_mode);
+        }
+        if (!user) {
+          if (active) setReady(true);
           return;
         }
         const history = await getSupabase().functions.invoke("base-billing/history", { body: {} });
@@ -126,6 +143,7 @@ function ClubPage() {
           );
         const result = z
           .object({
+            validation_allowed: z.boolean().default(true),
             intents: z.array(
               z.object({
                 id: z.uuid(),
@@ -145,9 +163,10 @@ function ClubPage() {
           if (result.test_mode !== settings.test_mode)
             throw new Error("Ambiente de cobrança alterado. Atualize a página.");
           setTestMode(settings.test_mode);
-          setCheckoutEnabled(settings.checkout_enabled);
+          setValidationAllowed(result.validation_allowed);
+          setCheckoutEnabled(settings.checkout_enabled && result.validation_allowed);
           setValidationOnly(settings.validation_only);
-          setPixEnabled(settings.pix_enabled);
+          setPixEnabled(settings.pix_enabled && result.validation_allowed);
           setIntents(result.intents);
           setReady(true);
         }
@@ -156,24 +175,25 @@ function ClubPage() {
           setMessage("Não foi possível consultar a cobrança.");
         }
       });
-      void getSupabase()
-        .from("subscriptions")
-        .select("status,current_period_end")
-        .eq("user_id", user.id)
-        .order("updated_at", { ascending: false })
-        .then(({ data, error }) => {
-          if (active) {
-            if (error) {
-              setMessage("Não foi possível consultar sua assinatura.");
-            } else {
-              setSubscriptions(
-                z
-                  .array(z.object({ status: z.string(), current_period_end: z.string() }))
-                  .parse(data),
-              );
+      if (user)
+        void getSupabase()
+          .from("subscriptions")
+          .select("status,current_period_end")
+          .eq("user_id", user.id)
+          .order("updated_at", { ascending: false })
+          .then(({ data, error }) => {
+            if (active) {
+              if (error) {
+                setMessage("Não foi possível consultar sua assinatura.");
+              } else {
+                setSubscriptions(
+                  z
+                    .array(z.object({ status: z.string(), current_period_end: z.string() }))
+                    .parse(data),
+                );
+              }
             }
-          }
-        });
+          });
     }
     return () => {
       active = false;
@@ -235,25 +255,50 @@ function ClubPage() {
     }
   }
   return (
-    <main className="editorial-wrap section-space">
-      <p className="eyebrow text-terracotta-strong">Clube BASE</p>
-      <h1 className="mt-3 text-5xl text-forest">Curiosidade é o que nos reúne.</h1>
-      <p className="mt-5 max-w-2xl leading-relaxed">
-        Uma assinatura para ampliar o acesso ao conhecimento. Confira os planos disponíveis e
-        acompanhe sua assinatura por aqui.
-      </p>
-      <p className="mt-5 border-l-2 border-terracotta pl-4 text-sm">
-        Os valores e a periodicidade aparecem antes da contratação. O acesso premium é liberado
-        somente após a confirmação do pagamento.
-      </p>
-      <Link to="/conta" className="text-link mt-5 inline-block">
-        Ir para Meu espaço
-      </Link>
+    <main className="editorial-wrap section-space base-checkout">
+      <header className="checkout-intro">
+        <p className="eyebrow">O conhecimento transforma a cozinha</p>
+        <h1>
+          Seu próximo passo
+          <br />
+          <em>começa na BASE.</em>
+        </h1>
+        <p className="mt-5 max-w-2xl leading-relaxed">
+          Uma assinatura para ampliar o acesso ao conhecimento. Confira os planos disponíveis e
+          acompanhe sua assinatura por aqui.
+        </p>
+        <p className="mt-5 border-l-2 border-terracotta pl-4 text-sm">
+          Os valores e a periodicidade aparecem antes da contratação. O acesso premium é liberado
+          somente após a confirmação do pagamento.
+        </p>
+        <Link to="/conta" className="text-link mt-5 inline-block">
+          Ir para Meu espaço
+        </Link>
+      </header>
       <p ref={statusRef} tabIndex={-1} role="status" className="mt-5">
         {message}
       </p>
       {user && (retorno === "pagamento" || returning) && (
         <MemberAccess userId={user.id} paymentReturn />
+      )}
+      {user && (
+        <aside className="checkout-identity">
+          <span className="checkout-step">01</span>
+          <div>
+            <strong>Você está conectado</strong>
+            <p>{user.email}</p>
+          </div>
+          <Link to="/conta">Meu espaço e conta</Link>
+        </aside>
+      )}
+      {user && ready && !validationAllowed && (
+        <div className="checkout-notice" role="status">
+          <strong>Compras em validação restrita.</strong>
+          <p>
+            Esta conta gratuita está ativa, mas ainda não foi autorizada para a compra de validação.
+            O cupom não pode ser transferido para outra conta. Nenhum valor foi cobrado.
+          </p>
+        </div>
       )}
       {!user && (
         <p className="mt-5">
@@ -267,7 +312,7 @@ function ClubPage() {
           .map((intent) => (
             <section
               key={intent.id}
-              className="mt-6 border-2 border-forest bg-cream p-6"
+              className="checkout-reserved"
               aria-label="Continuar pagamento pendente"
             >
               <p className="eyebrow text-terracotta-strong">Sua assinatura já foi preparada</p>
@@ -344,22 +389,28 @@ function ClubPage() {
             </section>
           ))}
       {plans.length > 0 ? (
-        <div className="mt-9 grid gap-7 md:grid-cols-2">
+        <div className="checkout-plans">
           {plans.map((plan) => (
-            <section key={plan.id} className="border border-border p-7">
+            <section key={plan.id} className="checkout-plan">
+              <div className="checkout-plan-label">
+                <span>CLUBE BASE</span>
+                <span>{plan.interval === "year" ? "12 MESES DE ACESSO" : "ACESSO MENSAL"}</span>
+              </div>
               <h2 className="text-3xl">{plan.name}</h2>
-              <p className="mt-4 font-serif text-4xl">
-                {plan.price_cents === null
-                  ? "Preço em configuração"
-                  : (plan.price_cents / 100).toLocaleString("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
-                <span className="font-sans text-sm">
-                  {" "}
-                  / {plan.interval === "month" ? "mês" : "ano"}
-                </span>
-              </p>
+              {!user && !purchaseEnabled && (
+                <p className="checkout-catalog-price">
+                  {plan.price_cents === null
+                    ? "Preço em configuração"
+                    : (plan.price_cents / 100).toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                  <span className="font-sans text-sm">
+                    {" "}
+                    / {plan.interval === "month" ? "mês" : "ano"}
+                  </span>
+                </p>
+              )}
               <p className="mt-3 text-sm">
                 {plan.interval === "year"
                   ? "Escolha pagamento único por Pix ou assinatura com renovação automática anual."
@@ -380,33 +431,43 @@ function ClubPage() {
                 </p>
               ) : user ? (
                 <>
-                  {plan.interval === "year" && (
-                    <PixCheckout
-                      key={
-                        user.id +
-                        plan.id +
-                        (intents.find(
+                  {plan.interval === "year" && purchaseEnabled ? (
+                    <PurchaseCheckout
+                      planId={plan.id}
+                      priceCents={plan.price_cents ?? 0}
+                      enabled={ready && purchaseEnabled && validationAllowed}
+                      cardKey={cardKey}
+                      testMode={testMode}
+                    />
+                  ) : (
+                    plan.interval === "year" && (
+                      <PixCheckout
+                        key={
+                          user.id +
+                          plan.id +
+                          (intents.find(
+                            (i) =>
+                              i.plan_id === plan.id &&
+                              i.state === "cancelled" &&
+                              i.pix_transfer_allowed &&
+                              Date.parse(i.created_at ?? "") > Date.now() - 86400000,
+                          )?.id ?? "new")
+                        }
+                        planId={plan.id}
+                        priceCents={plan.price_cents ?? 0}
+                        enabled={ready && pixEnabled && !!plan.price_cents}
+                        testMode={testMode}
+                        validationOnly={validationOnly}
+                        source={intents.find(
                           (i) =>
                             i.plan_id === plan.id &&
                             i.state === "cancelled" &&
                             i.pix_transfer_allowed &&
                             Date.parse(i.created_at ?? "") > Date.now() - 86400000,
-                        )?.id ?? "new")
-                      }
-                      planId={plan.id}
-                      priceCents={plan.price_cents ?? 0}
-                      enabled={ready && pixEnabled && !!plan.price_cents}
-                      testMode={testMode}
-                      validationOnly={validationOnly}
-                      source={intents.find(
-                        (i) =>
-                          i.plan_id === plan.id &&
-                          i.state === "cancelled" &&
-                          i.pix_transfer_allowed &&
-                          Date.parse(i.created_at ?? "") > Date.now() - 86400000,
-                      )}
-                      onCreated={() => setPixRevision((r) => r + 1)}
-                    />
+                        )}
+                        onCreated={() => setPixRevision((r) => r + 1)}
+                      />
+                    )
                   )}
                   <details className="mt-6 border-t border-border pt-4">
                     <summary className="cursor-pointer font-semibold">
@@ -428,9 +489,28 @@ function ClubPage() {
                   </details>
                 </>
               ) : (
-                <Link to="/conta" search={{ next: "clube" }} className="editorial-button">
-                  Entrar ou criar conta para assinar
-                </Link>
+                <div className="checkout-signin">
+                  {purchaseEnabled && plan.interval === "year" && (
+                    <PurchaseCheckout
+                      planId={plan.id}
+                      priceCents={plan.price_cents ?? 0}
+                      enabled={ready && purchaseEnabled}
+                      cardKey={cardKey}
+                      testMode={testMode}
+                    />
+                  )}
+                  <p>Já tem conta? Entre para continuar sua compra.</p>
+                  <Link to="/conta" search={{ next: "clube" }} className="editorial-button">
+                    Entrar e continuar
+                  </Link>
+                  <p className="mt-4 text-sm">
+                    Compra sem cadastro prévio ainda em preparação. Você também pode criar uma conta
+                    gratuita, sem assinar.
+                  </p>
+                  <Link to="/conta" className="text-link">
+                    Conhecer a conta gratuita
+                  </Link>
+                </div>
               )}
             </section>
           ))}

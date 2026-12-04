@@ -304,3 +304,13 @@ acesso somente após aprovação, replay, revogação e permissões privadas. Fi
 removidas. Ainda falta validação financeira real pelo titular: trocar a tentativa
 pendente, gerar e pagar o Pix, conferir webhook e entrega a aluno sem papel admin.
 Não declarar pagamento aprovado ou operação comercial liberada sem essa evidência.
+
+
+## Auditoria de cadastro e compra — 04/12/2026
+
+Leia CHECKOUT-AUDIT.md e CHECKOUT.md antes de alterar pagamentos ou estimar prontidão.
+Corrigidos feedback de cadastro, saudação, elegibilidade da conta, erros de cupom e
+hierarquia de preço/layout. Compra antes da conta e Card Payment Brick preparados
+com migration 20261204220051; criação direta e cartão permanecem fechados até SMTP,
+Public Key e testes reais. Templates em português em auth/templates ainda não
+publicados: painel Supabase exige SMTP próprio. Não declarar entrega financeira E2E.

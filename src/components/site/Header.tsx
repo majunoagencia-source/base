@@ -4,8 +4,14 @@ import { Menu, Search, User, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { SearchPanel } from "./SearchPanel";
 import { mainNav } from "./nav";
+import { useAuth } from "@/lib/auth-context";
 
 export function Header() {
+  const { user, loading } = useAuth();
+  const displayName =
+    typeof user?.user_metadata?.["display_name"] === "string"
+      ? user.user_metadata["display_name"].trim().split(/\s+/)[0]
+      : "";
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const closeSearch = useCallback(() => {
@@ -18,7 +24,12 @@ export function Header() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2 text-xs">
           <p className="min-w-0 truncate">Gastronomia · Ciência · Cultura</p>
           <Link to="/conta" className="inline-flex shrink-0 items-center gap-1.5 hover:text-gold">
-            <User className="size-3.5" aria-hidden /> Conta{" "}
+            <User className="size-3.5" aria-hidden />{" "}
+            {loading
+              ? "Verificando conta…"
+              : user
+                ? `Olá, ${displayName || "membro"} · Meu espaço`
+                : "Entrar / conta gratuita"}
           </Link>
         </div>
       </div>

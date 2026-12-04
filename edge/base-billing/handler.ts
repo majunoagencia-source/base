@@ -1,3 +1,4 @@
+import { handlePurchase, reconcilePurchase } from "./purchase.ts";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { MercadoPago, ProviderError, checkoutUrl, subscriptionVersion } from "./mercado-pago.ts";
@@ -98,6 +99,16 @@ export async function handleBilling(
   }
   const checkoutEnabled = configured && (!production || env.get("BASE_BILLING_ENABLED") === "true");
   const pixEnabled = checkoutEnabled && env.get("BASE_PIX_ENABLED") === "true";
+  const purchaseEnabled =
+    checkoutEnabled &&
+    env.get("BASE_PURCHASE_ENABLED") === "true" &&
+    env.get("BASE_ACCESS_EMAIL_READY") === "true";
+  const publicKey = env.get("MP_PUBLIC_KEY") ?? "";
+  const validPublicKey =
+    /^(APP_USR|TEST)-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(
+      publicKey,
+    );
+  const cardEnabled = purchaseEnabled && validPublicKey && env.get("BASE_CARD_ENABLED") === "true";
   const validationUser = production ? env.get("BASE_BILLING_VALIDATION_USER_ID") : undefined;
   if (route === "status") {
     return json(
@@ -108,6 +119,9 @@ export async function handleBilling(
         checkout_enabled: checkoutEnabled,
         validation_only: !!validationUser,
         pix_enabled: pixEnabled,
+        purchase_enabled: purchaseEnabled,
+        card_enabled: cardEnabled,
+        public_key: cardEnabled ? publicKey : null,
       },
       200,
       cors,
@@ -206,6 +220,13 @@ export async function handleBilling(
         if (String(canonicalPayment["id"]) !== id)
           return json({ error: "Payment resource mismatch" }, 400);
         if (
+          typeof canonicalPayment["external_reference"] === "string" &&
+          canonicalPayment["external_reference"].startsWith("purchase:")
+        ) {
+          await reconcilePurchase(admin, mp, canonicalPayment, mode!, site);
+          return json({ received: true }, 200, cors);
+        }
+        if (
           canonicalPayment["payment_method_id"] === "pix" &&
           String(canonicalPayment["external_reference"]).startsWith("pix:")
         ) {
@@ -228,6 +249,23 @@ export async function handleBilling(
         return json({ received: true, ignored: true });
       }
       return json({ received: true });
+    }
+    if (
+      ["purchase-quote", "purchase-create", "purchase-status", "purchase-access"].includes(
+        route ?? "",
+      )
+    ) {
+      if (origin !== site) return json({ error: "Origin not allowed" }, 403, cors);
+      const result = await handlePurchase(request, route!, admin, mp, {
+        enabled: purchaseEnabled,
+        cardEnabled,
+        mode: mode!,
+        site,
+        secret: env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+        validationUser,
+        testEmail: buyer,
+      });
+      return json(result.data, result.status, cors);
     }
     if (
       ![
@@ -462,7 +500,15 @@ export async function handleBilling(
       if (rows.error) {
         throw new Error("History unavailable");
       }
-      return json({ intents: rows.data, test_mode: !production }, 200, cors);
+      return json(
+        {
+          intents: rows.data,
+          test_mode: !production,
+          validation_allowed: !validationUser || user.id === validationUser,
+        },
+        200,
+        cors,
+      );
     }
     if (route === "quote") {
       const limit = await admin.rpc("reserve_billing_quote", { p_user: user.id });
@@ -477,14 +523,32 @@ export async function handleBilling(
         p_code: payload.coupon_code,
         p_mode: mode,
       });
-      if (offer.error)
+      if (offer.error) {
+        const coupon = await admin
+          .from("billing_coupons")
+          .select("active,expires_at,used_count,max_uses,restricted_user_id,plan_id,billing_mode")
+          .eq("code", payload.coupon_code)
+          .maybeSingle();
+        const item = coupon.data;
+        let reason = "Cupom inválido ou indisponível para este plano.";
+        if (item && item.plan_id === payload.plan_id && item.billing_mode === mode) {
+          if (item.restricted_user_id && item.restricted_user_id !== user.id)
+            reason =
+              "Este cupom é exclusivo de outra conta. Confira o e-mail conectado antes de continuar.";
+          else if (!item.active || Date.parse(item.expires_at) <= Date.now())
+            reason = "Este cupom está desativado ou venceu.";
+          else if (item.used_count >= item.max_uses)
+            reason =
+              "O uso deste cupom já foi reservado. Se há uma compra pendente nesta conta, retome-a em vez de aplicar o cupom novamente. Para Pix, use a opção de troca nessa compra.";
+        }
         return json(
           {
-            error: "Cupom inválido, indisponível para esta conta/plano ou valor abaixo do mínimo.",
+            error: reason,
           },
           400,
           cors,
         );
+      }
       return json({ ...offerSchema.parse(offer.data), test_mode: !production }, 200, cors);
     }
     if (route === "checkout" && !checkoutEnabled)
@@ -669,6 +733,19 @@ export async function handleBilling(
     }
     return json({ url: target, test_mode: !production }, 200, cors);
   } catch (error) {
+    if (route?.startsWith("purchase-") || route?.startsWith("pix-")) {
+      console.warn(
+        "base_checkout_failure",
+        JSON.stringify({
+          route,
+          ...(error instanceof ProviderError
+            ? { status: error.status, operation: error.operation, reason: error.reason }
+            : error instanceof z.ZodError
+              ? { reason: "schema", fields: error.issues.map((issue) => issue.path.join(".")) }
+              : { reason: "confirmation_unavailable" }),
+        }),
+      );
+    }
     if (route === "inspect") {
       const allowed = [
         "Provider search incomplete",

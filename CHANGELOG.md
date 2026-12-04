@@ -572,3 +572,18 @@ Não declarar pagamento aprovado ou operação comercial liberada sem essa evid�
 Validação desta entrega: 161 testes/28 arquivos, TypeScript, ESLint, build e Deno
 check aprovados. Função base-billing v17 publicada; BASE_PIX_ENABLED=true salvo
 com confirmação visual. A compra real e o webhook de aprovação seguem pendentes.
+
+
+## Auditoria de cadastro e compra — 04/12/2026
+
+Leia CHECKOUT-AUDIT.md e CHECKOUT.md antes de alterar pagamentos ou estimar prontidão.
+Corrigidos feedback de cadastro, saudação, elegibilidade da conta, erros de cupom e
+hierarquia de preço/layout. Compra antes da conta e Card Payment Brick preparados
+com migration 20261204220051; criação direta e cartão permanecem fechados até SMTP,
+Public Key e testes reais. Templates em português em auth/templates ainda não
+publicados: painel Supabase exige SMTP próprio. Não declarar entrega financeira E2E.
+
+Validação: 172 testes/30 arquivos aprovados; regressões específicas de cadastro e
+recuperação passaram novamente após o ajuste de nome/retorno. TypeScript, ESLint,
+build e Deno check aprovados. base-billing v19 publicada com compra direta/cartão
+fechados, sem credenciais novas ou cobranças. Banco sem fixtures de testes.

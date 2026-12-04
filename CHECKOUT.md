@@ -1,0 +1,76 @@
+# Operação do checkout de compra direta
+
+Leia CHECKOUT-AUDIT.md e BILLING.md. Repositório base/main; Supabase externo.
+Novo fluxo de compra anual sem cadastro anterior está implementado, mas não aberto.
+
+## Rotas da função base-billing
+
+- purchase-quote: e-mail/nome/plano/cupom; cotação exclusivamente no servidor.
+- purchase-create: reserva atômica e POST Payments API com idempotência por UUID.
+- purchase-status: UUID e token de comprovante; apenas consulta/reconciliação canônica.
+- purchase-access: comprovante e pedido aprovado; solicita link de entrada no e-mail
+  original. Nunca retorna JWT, senha, e-mail de outro usuário ou papel administrativo.
+- webhook: mesma assinatura HMAC, vendedor/ambiente/valor/referência conferidos;
+  purchase:UUID identifica compra direta, pix:UUID identifica Pix legado.
+
+Cliente envia só token do Brick para cartões; campos de número/CVV ficam com SDK
+oficial. Não registrar payload de checkout, documento, token de cartão ou chave.
+Pagamento único, uma parcela, um ano desde aprovação; sem renovação automática.
+Assinaturas com renovação automática existentes continuam no checkout externo.
+
+## Flags e pré-requisitos
+
+BASE_PURCHASE_ENABLED=true e BASE_ACCESS_EMAIL_READY=true abrem compra direta,
+desde que a chave geral BASE_BILLING_ENABLED também esteja ativa. **As novas flags
+continuam ausentes/desligadas**. Não marcá-las prontas antes de envio real confirmado.
+
+Cartão exige ainda BASE_CARD_ENABLED=true e MP_PUBLIC_KEY válida (credencial pública,
+UUID da aplicação, não Access Token nem Client Secret). /status só expõe Public Key
+quando essas condições são satisfeitas. Card Payment Brick usa SDK oficial v2 em
+pt-BR e desmonta a instância ao sair. Falha de SDK tem mensagem e não cria pagamento.
+Validar comportamento/aceitação e eventuais desafios do emissor antes de abertura.
+
+BASE_BILLING_VALIDATION_USER_ID continua restringindo a conta de validação. Para
+compra direta, o e-mail precisa corresponder à conta autorizada e exige cupom.
+Esta configuração não é um lançamento comercial. Novas contas gratuitas são
+independentes da assinatura e não recebem premium por metadados do usuário.
+
+## Comprovante e recuperação
+
+Token aleatório do comprovante fica no sessionStorage da mesma janela; banco guarda
+SHA-256. Não enviá-lo em URL, analytics, logs ou suporte público. Não é token de login.
+Uma resposta de criação perdida preserva pedido; consulta procura recurso canônico
+por referência e nunca faz POST. Retry de criação com mesmos termos usa a mesma
+chave. Resultado ambíguo exige conferência; não apagar pedido ou zerar cupom.
+Se a janela/comprovante for perdida, o acesso aprovado continua vinculado ao e-mail;
+use entrada/recuperação. Pedidos creating inconclusivos ainda podem exigir operador.
+
+Limites antiabuso usam hash HMAC (segredo só servidor) de IP e e-mail, sem IP puro na
+tabela. Janela de 1 hora, até 300 consultas/IP e 40 cotações/criações por e-mail.
+Não é serviço antifraude completo. Planejar retenção/expurgo de hashes e registros
+financeiros conforme política de privacidade e operação antes de lançamento amplo.
+
+## E-mails
+
+SMTP configurado e envio real confirmado são pré-requisitos. Templates versionados
+em auth/templates, assuntos em subjects.json. Copiar no painel Supabase em Emails
+após configurar SMTP. Remetente e domínio devem pertencer ao titular; não inventar
+credenciais, contratar serviço ou usar endereço Gmail como remetente sem autorização
+pelo provedor. Redirect permitido: https://basegastronomia.com.br/conta.
+
+A confirmação do cadastro gratuito continua obrigatória quando configurada no Auth.
+A compra direta só cria conta após pagamento aprovado e envia magic link. Conta já
+existente mantém senha/perfil/papéis; compra não os altera. Abertura do link comprova
+posse do e-mail; o comprovante de pagamento sozinho não autentica.
+
+## Antes de abrir
+
+Confirmar reenvio/recuperação/cadastro e acesso pós-pagamento em caixa real; conferir
+webhook real, período e RLS com aluno comum; testar cartão no navegador e Pix no
+celular; conferir mensagens de rejeição/estorno; confirmar regras comerciais e suporte.
+Nunca simular uma aprovação em produção para apresentar o fluxo como concluído.
+
+Conferência adicional: o Supabase tinha Site URL da home e nenhuma Redirect URL.
+Adicionado e confirmado visualmente apenas https://basegastronomia.com.br/conta,
+sem wildcard. Cadastro, reenvio, recuperação e magic link apontam para essa rota.
+A entrega e abertura de mensagem real continuam pendentes de SMTP.

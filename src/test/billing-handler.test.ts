@@ -739,6 +739,7 @@ describe("Coupon checkout and validation window", () => {
         if (url.endsWith("/rpc/reserve_billing_quote")) return response(true);
         if (url.endsWith("/rpc/quote_billing_plan"))
           return response({ message: "Coupon unavailable" }, 400);
+        if (url.includes("/rest/v1/billing_coupons")) return response(null);
         throw Error("Unexpected call");
       }),
     );
@@ -1057,4 +1058,22 @@ describe("Pix: autenticação e criação protegida", () => {
         .every((c) => !String(c.init?.body).includes("52998224725")),
     ).toBe(true);
   });
+});
+
+it("never exposes an Access Token placed in the Public Key setting", async () => {
+  const fetcher = vi.fn();
+  vi.stubGlobal("fetch", fetcher);
+  const response = await handleBilling(
+    req("status"),
+    env({
+      BASE_PURCHASE_ENABLED: "true",
+      BASE_ACCESS_EMAIL_READY: "true",
+      BASE_CARD_ENABLED: "true",
+      MP_PUBLIC_KEY: "APP_USR-123456789-SECRET-12345",
+    }),
+  );
+  const body = await response.json();
+  expect(body.public_key).toBeNull();
+  expect(body.card_enabled).toBe(false);
+  expect(fetcher).not.toHaveBeenCalled();
 });

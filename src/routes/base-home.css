@@ -1012,3 +1012,24 @@
     white-space: normal;
   }
 }
+
+.base-portal .base-account-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.8rem;
+  max-width: 150px;
+}
+.base-portal .base-account-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .base-portal .base-account-link {
+    flex-direction: column;
+    gap: 2px;
+    max-width: 65px;
+    font-size: 0.65rem;
+  }
+}

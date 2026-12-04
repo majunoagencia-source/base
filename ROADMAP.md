@@ -553,3 +553,23 @@ Nenhum cancelamento enviado, nenhum CPF preenchido e nenhum Pix criado/pago.
 Próximo passo manual: titular confirma troca, preenche CPF no site e paga uma vez;
 depois conferir pedido/pagamento canônico, webhook e acesso. Regressão SQL de cupons
 também passou após a migration Pix, com rollback.
+
+
+## Auditoria de cadastro e compra — 04/12/2026
+
+Leia CHECKOUT-AUDIT.md e CHECKOUT.md antes de alterar pagamentos ou estimar prontidão.
+Corrigidos feedback de cadastro, saudação, elegibilidade da conta, erros de cupom e
+hierarquia de preço/layout. Compra antes da conta e Card Payment Brick preparados
+com migration 20261204220051; criação direta e cartão permanecem fechados até SMTP,
+Public Key e testes reais. Templates em português em auth/templates ainda não
+publicados: painel Supabase exige SMTP próprio. Não declarar entrega financeira E2E.
+
+Conferência adicional: o Supabase tinha Site URL da home e nenhuma Redirect URL.
+Adicionado e confirmado visualmente apenas https://basegastronomia.com.br/conta,
+sem wildcard. Cadastro, reenvio, recuperação e magic link apontam para essa rota.
+A entrega e abertura de mensagem real continuam pendentes de SMTP.
+
+Validação: 172 testes/30 arquivos aprovados; regressões específicas de cadastro e
+recuperação passaram novamente após o ajuste de nome/retorno. TypeScript, ESLint,
+build e Deno check aprovados. base-billing v19 publicada com compra direta/cartão
+fechados, sem credenciais novas ou cobranças. Banco sem fixtures de testes.
