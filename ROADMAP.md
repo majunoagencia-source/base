@@ -327,3 +327,12 @@ reembolso automático, cupons e troca de plano pendentes. Detalhes em BILLING.md
 Deploy confirmado no domínio após 52b8416/a745ddc: /clube e /gestao HTTP 200;
 assets publicados incluem checkout_enabled, aviso de renovação automática e
 Verificar conexão. Confirma entrega do código, não autenticação ou pagamento real.
+
+
+## Credenciais cadastradas — 04/12/2026
+
+Após colagem manual pelo titular, POST /status confirmou HTTP 200, test_mode=false,
+configured=true, checkout_enabled=false. Isso comprova presença dos parâmetros,
+não validade das chaves ou do recebedor. Verificação /verify ainda pendente: navegador
+abriu /gestao e /conta sem sessão BASE. Titular deve entrar na conta administrativa
+para consultar a conexão. Plano anual permanece inativo; nenhuma cobrança iniciada.

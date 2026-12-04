@@ -354,3 +354,12 @@ e validar fluxo real com o titular.
 Não ativar comercialmente antes de revisar conteúdo/benefícios e cancelamento:
 acesso atualmente acaba imediatamente ao cancelar. Reconciliação periódica,
 reembolso automático, cupons e troca de plano pendentes. Detalhes em BILLING.md.
+
+
+## Credenciais cadastradas — 04/12/2026
+
+Após colagem manual pelo titular, POST /status confirmou HTTP 200, test_mode=false,
+configured=true, checkout_enabled=false. Isso comprova presença dos parâmetros,
+não validade das chaves ou do recebedor. Verificação /verify ainda pendente: navegador
+abriu /gestao e /conta sem sessão BASE. Titular deve entrar na conta administrativa
+para consultar a conexão. Plano anual permanece inativo; nenhuma cobrança iniciada.
