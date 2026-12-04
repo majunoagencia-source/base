@@ -115,3 +115,14 @@ Endpoint /status permanece a referência para configuração; última checagem a
 da configuração externa: HTTP 200, configured=false, sem CORS da origem principal.
 Nenhuma chave, senha, código de verificação ou token de reautenticação foi gravado
 no repositório. Não marcar integração ou pagamentos como funcionando ainda.
+
+
+## Parâmetros privados iniciais — 04/12/2026
+
+Login no dashboard do projeto correto confirmado. Cadastrados e conferidos os
+nomes BASE_BILLING_MODE, BASE_SITE_URL, MP_TEST_SELLER_ID e
+BASE_BILLING_TEST_USER_ID no armazenamento privado de Secrets. Valores de conta
+e identificadores não foram copiados para o GitHub. Preparados campos vazios de
+MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET; ainda não transferidos. Comprador de teste
+ainda requer identificação de e-mail verificada. Sem plano/checkout/cobrança.
+HTTP /status confirmado 200, configured=false; CORS agora permite o domínio principal.
