@@ -1,3 +1,4 @@
+import { subscriptionVersion } from "../../edge/base-billing/mercado-pago";
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { webcrypto } from "node:crypto";
@@ -248,7 +249,7 @@ describe("Production merchant and payment validation", () => {
           ),
         "production",
       );
-      if (valid) await expect(mp.verifySeller()).resolves.toBeUndefined();
+      if (valid) await expect(mp.verifySeller()).resolves.toMatchObject({ id: 42, site_id: "MLB" });
       else await expect(mp.verifySeller()).rejects.toThrow("Production seller required");
     }
   });
@@ -305,5 +306,18 @@ describe("Recovery search", () => {
         json({ paging: { total: 0 }, results: [] }),
       ).findByReference("wanted"),
     ).toBeNull();
+  });
+});
+
+describe("Canonical subscription revision", () => {
+  it("uses canonical last_modified when the real response has no version", () => {
+    expect(subscriptionVersion({ last_modified: "2026-12-04T17:04:11.000Z" })).toBe(
+      Date.parse("2026-12-04T17:04:11.000Z"),
+    );
+    expect(subscriptionVersion({ version: "12" })).toBe(12);
+  });
+  it("never invents a revision from arrival time or an invalid date", () => {
+    expect(() => subscriptionVersion({})).toThrow();
+    expect(() => subscriptionVersion({ last_modified: "invalid", version: 2 })).toThrow();
   });
 });

@@ -64,8 +64,26 @@ function ClubPage() {
   const [checkoutEnabled, setCheckoutEnabled] = useState(false);
   const [validationOnly, setValidationOnly] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [returning, setReturning] = useState(false);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("base-payment-return") === "1") {
+        setReturning(true);
+        sessionStorage.removeItem("base-payment-return");
+      }
+    } catch {
+      /* Optional marker for old provider return URLs. */
+    }
+  }, []);
   const [intents, setIntents] = useState<
-    Array<{ id: string; name: string; state: string; price_cents: number }>
+    Array<{
+      id: string;
+      plan_id: string;
+      name: string;
+      state: string;
+      price_cents: number;
+      coupon_code?: string | null | undefined;
+    }>
   >([]);
   const [cancelId, setCancelId] = useState("");
   useEffect(() => {
@@ -99,6 +117,8 @@ function ClubPage() {
             intents: z.array(
               z.object({
                 id: z.uuid(),
+                plan_id: z.uuid(),
+                coupon_code: z.string().nullable().optional(),
                 name: z.string(),
                 state: z.string(),
                 price_cents: z.number(),
@@ -177,6 +197,11 @@ function ClubPage() {
         ) {
           throw new Error("Endereço de pagamento inválido.");
         }
+        try {
+          sessionStorage.setItem("base-payment-return", "1");
+        } catch {
+          /* URL marker covers newly created subscriptions. */
+        }
         window.location.assign(target.href);
       } else {
         const cancellation = z
@@ -211,7 +236,9 @@ function ClubPage() {
       <p ref={statusRef} tabIndex={-1} role="status" className="mt-5">
         {message}
       </p>
-      {user && retorno === "pagamento" && <MemberAccess userId={user.id} paymentReturn />}
+      {user && (retorno === "pagamento" || returning) && (
+        <MemberAccess userId={user.id} paymentReturn />
+      )}
       {!user && (
         <p className="mt-5">
           Para assinar, entre ou crie sua conta. Depois do pagamento confirmado, seu acesso ficará
@@ -296,6 +323,22 @@ function ClubPage() {
                 })}{" "}
                 {testMode ? "· teste" : "· cobrança recorrente"}
               </p>
+              {intent.state === "pending" && (
+                <button
+                  type="button"
+                  className="editorial-button mt-4"
+                  disabled={busy || !ready || !checkoutEnabled}
+                  onClick={() =>
+                    void billing("checkout", {
+                      plan_id: intent.plan_id,
+                      coupon_code: intent.coupon_code ?? "",
+                      expected_price_cents: intent.price_cents,
+                    })
+                  }
+                >
+                  {busy ? "Preparando pagamento…" : "Continuar pagamento desta assinatura"}
+                </button>
+              )}
               {intent.state === "creating" && (
                 <p className="mt-3 text-sm">
                   A tentativa precisa de verificação pela administração. Não repita o checkout.

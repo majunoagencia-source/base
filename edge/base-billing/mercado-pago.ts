@@ -1,6 +1,32 @@
 /** Server-only adapter. Never import this module from a public route/component. */
 export type BillingMode = "test" | "production";
 export type Terms = { id: string; price_cents: number; interval: "month" | "year" };
+export function subscriptionVersion(sub: Record<string, unknown>): number {
+  // Canonical modification time is present on real API responses where the
+  // undocumented numeric version may be absent. Never substitute arrival time.
+  if (typeof sub["last_modified"] === "string") {
+    const timestamp = Date.parse(sub["last_modified"]);
+    if (Number.isSafeInteger(timestamp) && timestamp >= 0) return timestamp;
+    throw new Error("Invalid canonical modification time");
+  }
+  const version = sub["version"];
+  if (
+    (typeof version === "number" || (typeof version === "string" && /^\d+$/.test(version))) &&
+    Number.isSafeInteger(Number(version)) &&
+    Number(version) >= 0
+  )
+    return Number(version);
+  throw new Error("Missing canonical subscription revision");
+}
+export class ProviderError extends Error {
+  constructor(
+    readonly status: number,
+    readonly operation: string,
+    readonly reason: string,
+  ) {
+    super("Provider unavailable");
+  }
+}
 export function cents(amount: unknown): number {
   if (
     (typeof amount !== "number" && typeof amount !== "string") ||
@@ -65,11 +91,33 @@ export class MercadoPago {
       redirect: "error",
     });
     if (!response.ok) {
-      throw new Error("Provider unavailable");
+      let reason = "unspecified";
+      try {
+        const details = await response.json();
+        const message = typeof details.message === "string" ? details.message.toLowerCase() : "";
+        if (/payer.*collector|collector.*payer|same.*user|same.*email/.test(message))
+          reason = "payer_is_seller";
+        else if (/transaction_amount|minimum.*amount|amount.*minimum/.test(message))
+          reason = "amount_rejected";
+        else if (/frequency/.test(message)) reason = "frequency_rejected";
+        else if (/limit/.test(message)) reason = "pagination_rejected";
+        else if (/permission|unauthoriz|forbidden/.test(message)) reason = "permission_denied";
+      } catch {
+        /* Never expose raw provider bodies, emails, tokens or request details. */
+      }
+      throw new ProviderError(
+        response.status,
+        path.startsWith("/preapproval/search")
+          ? "subscription_search"
+          : method === "POST" && path === "/preapproval"
+            ? "subscription_create"
+            : "provider_read",
+        reason,
+      );
     }
     return response.json();
   }
-  async verifySeller(): Promise<void> {
+  async verifySeller(): Promise<Record<string, unknown>> {
     const user = await this.request("/users/me");
     if (
       String(user["id"]) !== this.seller ||
@@ -79,6 +127,7 @@ export class MercadoPago {
     ) {
       throw new Error(this.mode === "test" ? "Test seller required" : "Production seller required");
     }
+    return user;
   }
   async verifyTestSeller(): Promise<void> {
     if (this.mode !== "test") throw new Error("Test seller required");

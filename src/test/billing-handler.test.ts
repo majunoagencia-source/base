@@ -910,6 +910,8 @@ describe("Administrative creation recovery", () => {
         if (url.endsWith("/preapproval/sub-1"))
           return response({
             ...liveSub,
+            version: undefined,
+            last_modified: "2026-12-04T17:04:11.000Z",
             status: "pending",
             init_point:
               "https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=sub-1",

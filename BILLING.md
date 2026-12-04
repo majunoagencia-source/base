@@ -207,3 +207,28 @@ Para E2E da entrega, usar conta comum e conteúdo premium de demonstração: con
 administrativa e curso público não provam restrição de assinante. Nenhum pagamento
 confirmado nesta etapa. Próximo: inspecionar tentativa no provedor pela gestão,
 resolver causa comprovada e só então devolver o checkout ao titular.
+
+
+## Causa comprovada e checkout recuperado — 04/12/2026
+
+Diagnóstico canônico encontrou assinatura já criada. Logs sanitizados indicaram
+falha de schema no campo version; resposta real não fornecia revisão numérica no
+formato exigido. Normalização passa a usar last_modified canônico (milissegundos
+UTC), com fallback apenas a version numérico válido. Nunca usar horário de chegada
+ou inventar revisão zero; preserva ordenação de cancelamentos e pagamentos.
+
+Backend v15 implantado. Gestão autenticada confirmou: Assinatura localizada e link
+recuperado. Nenhuma nova assinatura ou cobrança foi criada. Intenção existente
+passou de creating para pending e recebeu URL/ID; apenas uma intenção, sem pagamentos
+ou assinaturas pagas no banco. Uso do cupom permanece uma reserva, não novo uso.
+
+Clube oferece Continuar pagamento desta assinatura para pendentes, usando o snapshot
+privado e a validação canônica; não precisa reaplicar cupom esgotado. Marcador
+opcional de sessão preserva retorno de URLs antigas; pagamentos novos usam marcador
+na back_url. Retorno não libera acesso sem confirmação persistida pelo servidor.
+Meu espaço publicado foi conferido: sem pagamento, informa ausência de acesso pago.
+
+Validação: 152 testes/27 arquivos, tipos, ESLint, build e Deno check aprovados.
+Fluxo de compra real e webhook continuam pendentes de ação financeira do titular.
+O curso demonstrativo é público e não contém aulas; não representa prova de entrega
+de conteúdo premium. Usar aluno comum e aula restrita identificada para esse E2E.

@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { MercadoPago, checkoutUrl } from "./mercado-pago.ts";
+import { MercadoPago, ProviderError, checkoutUrl, subscriptionVersion } from "./mercado-pago.ts";
 import type { Terms } from "./mercado-pago.ts";
 import { limitedBody, verifyMercadoPagoSignature } from "./signature.ts";
 const resource = z.string().regex(/^[a-z0-9-]{1,120}$/i);
@@ -38,10 +38,13 @@ const subSchema = z
     id: resource,
     external_reference: z.uuid(),
     payer_id: z.union([z.string(), z.number()]).optional(),
-    version: z.number().int().nonnegative(),
+    init_point: z.string().optional(),
+    last_modified: z.string().optional(),
+    version: z.union([z.number().int().nonnegative(), z.string().regex(/^\d+$/)]).optional(),
     status: z.enum(["pending", "authorized", "paused", "cancelled"]),
   })
-  .passthrough();
+  .passthrough()
+  .transform((sub) => ({ ...sub, version: subscriptionVersion(sub) }));
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(data), {
     status,
@@ -244,8 +247,11 @@ export async function handleBilling(
       const checkLimit = await admin.rpc("reserve_checkout", { p_user: user.id });
       if (checkLimit.error || !checkLimit.data)
         return json({ error: "Aguarde 30 segundos antes de verificar novamente." }, 429, cors);
-      await mp.verifySeller();
+      const verifiedSeller = await mp.verifySeller();
       if (route === "inspect") {
+        const payerIsSeller =
+          typeof verifiedSeller["email"] === "string" &&
+          verifiedSeller["email"].toLowerCase() === user.email?.toLowerCase();
         const row = await admin
           .from("billing_intents")
           .select("*")
@@ -261,8 +267,12 @@ export async function handleBilling(
           return json(
             {
               inspection: "not_found",
+              payer_is_seller: payerIsSeller,
               message:
-                "Nenhuma assinatura com esta referência foi encontrada na consulta completa ao vendedor. A tentativa continua preservada para conferência.",
+                "Nenhuma assinatura com esta referência foi encontrada na consulta completa ao vendedor. A tentativa continua preservada para conferência." +
+                (payerIsSeller
+                  ? " Esta conta BASE usa o mesmo e-mail do vendedor Mercado Pago. Use uma conta compradora diferente para validar a compra."
+                  : ""),
             },
             200,
             cors,
@@ -302,7 +312,9 @@ export async function handleBilling(
     if (route === "history") {
       const rows = await admin
         .from("billing_intents")
-        .select("id,name,price_cents,interval,state,created_at,coupon_code,discount_percent")
+        .select(
+          "id,plan_id,name,price_cents,interval,state,created_at,coupon_code,discount_percent",
+        )
         .eq("user_id", user.id)
         .eq("billing_mode", mode)
         .order("created_at", { ascending: false })
@@ -489,7 +501,58 @@ export async function handleBilling(
       throw new Error("Persistence unavailable");
     }
     return json({ url: target, test_mode: !production }, 200, cors);
-  } catch {
+  } catch (error) {
+    if (route === "inspect") {
+      const allowed = [
+        "Provider search incomplete",
+        "Ambiguous provider subscription",
+        "Intent unavailable",
+        "Persistence unavailable",
+        "Invalid checkout URL",
+        "Subscription terms mismatch",
+      ];
+      console.warn(
+        "base_billing_inspection",
+        JSON.stringify(
+          error instanceof ProviderError
+            ? { status: error.status, operation: error.operation, reason: error.reason }
+            : error instanceof z.ZodError
+              ? { reason: "schema", fields: error.issues.map((issue) => issue.path.join(".")) }
+              : {
+                  reason:
+                    error instanceof Error && allowed.includes(error.message)
+                      ? error.message
+                      : "unclassified",
+                },
+        ),
+      );
+    }
+    if (error instanceof ProviderError) {
+      const detail =
+        error.reason === "payer_is_seller"
+          ? "Use uma conta compradora diferente da conta vendedora."
+          : error.reason === "amount_rejected"
+            ? "O valor não foi aceito pelo Mercado Pago. Solicite a conferência à administração."
+            : "Não foi possível preparar o pagamento no Mercado Pago.";
+      return json(
+        {
+          error:
+            detail + " Sua tentativa foi preservada; não pague novamente antes da conferência.",
+        },
+        502,
+        cors,
+      );
+    }
+    if (route === "inspect" && error instanceof z.ZodError)
+      return json(
+        {
+          error:
+            "Resposta do provedor incompatível nos campos: " +
+            error.issues.map((issue) => issue.path.join(".")).join(", "),
+        },
+        502,
+        cors,
+      );
     return json(
       { error: "Não foi possível confirmar a operação. Consulte sua assinatura antes de repetir." },
       502,
