@@ -1,3 +1,4 @@
+import { PixCheckout, PixHistory } from "@/components/site/PixCheckout";
 import { MemberAccess } from "@/components/site/MemberAccess";
 import { CouponCheckout } from "@/components/site/CouponCheckout";
 import { useEffect, useRef, useState } from "react";
@@ -63,6 +64,9 @@ function ClubPage() {
   const [testMode, setTestMode] = useState(true);
   const [checkoutEnabled, setCheckoutEnabled] = useState(false);
   const [validationOnly, setValidationOnly] = useState(false);
+  const [pixEnabled, setPixEnabled] = useState(false);
+  const [pixRevision, setPixRevision] = useState(0);
+  const [switchToPixId, setSwitchToPixId] = useState("");
   const [revision, setRevision] = useState(0);
   const [returning, setReturning] = useState(false);
   useEffect(() => {
@@ -83,6 +87,8 @@ function ClubPage() {
       state: string;
       price_cents: number;
       coupon_code?: string | null | undefined;
+      pix_transfer_allowed?: boolean | undefined;
+      created_at?: string | undefined;
     }>
   >([]);
   const [cancelId, setCancelId] = useState("");
@@ -106,6 +112,7 @@ function ClubPage() {
             test_mode: z.boolean(),
             checkout_enabled: z.boolean().default(false),
             validation_only: z.boolean().default(false),
+            pix_enabled: z.boolean().default(false),
           })
           .parse(status.data);
         if (!settings.configured) {
@@ -124,6 +131,8 @@ function ClubPage() {
                 id: z.uuid(),
                 plan_id: z.uuid(),
                 coupon_code: z.string().nullable().optional(),
+                pix_transfer_allowed: z.boolean().default(false),
+                created_at: z.string().optional(),
                 name: z.string(),
                 state: z.string(),
                 price_cents: z.number(),
@@ -138,6 +147,7 @@ function ClubPage() {
           setTestMode(settings.test_mode);
           setCheckoutEnabled(settings.checkout_enabled);
           setValidationOnly(settings.validation_only);
+          setPixEnabled(settings.pix_enabled);
           setIntents(result.intents);
           setReady(true);
         }
@@ -215,6 +225,7 @@ function ClubPage() {
         if (cancellation.test_mode !== testMode)
           throw new Error("Ambiente alterado. Atualize a página.");
         setCancelId("");
+        setSwitchToPixId("");
         setRevision((value) => value + 1);
       }
     } catch (error) {
@@ -285,6 +296,51 @@ function ClubPage() {
               >
                 {busy ? "Preparando pagamento…" : "Continuar pagamento no Mercado Pago"}
               </button>
+              {pixEnabled &&
+                (switchToPixId === intent.id ? (
+                  <div
+                    className="mt-5 border-t border-border pt-4"
+                    role="group"
+                    aria-label="Confirmar troca para Pix"
+                  >
+                    <p>
+                      A assinatura recorrente ainda não autorizada será encerrada. O desconto
+                      reservado será transferido para um pagamento único por Pix, sem renovação
+                      automática. Isso não realiza o pagamento.
+                    </p>
+                    <button
+                      type="button"
+                      className="editorial-button mt-4"
+                      disabled={busy}
+                      onClick={() =>
+                        void billing("cancel", {
+                          intent_id: intent.id,
+                          confirm: true,
+                          switch_to_pix: true,
+                        })
+                      }
+                    >
+                      Encerrar checkout recorrente e escolher Pix
+                    </button>
+                    <button
+                      type="button"
+                      className="text-link ml-4"
+                      disabled={busy}
+                      onClick={() => setSwitchToPixId("")}
+                    >
+                      Voltar
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="text-link mt-4 block"
+                    disabled={busy}
+                    onClick={() => setSwitchToPixId(intent.id)}
+                  >
+                    Prefiro pagamento único por Pix
+                  </button>
+                ))}
             </section>
           ))}
       {plans.length > 0 ? (
@@ -305,8 +361,9 @@ function ClubPage() {
                 </span>
               </p>
               <p className="mt-3 text-sm">
-                Renovação automática a cada {plan.interval === "year" ? "12 meses" : "mês"}, até o
-                cancelamento.
+                {plan.interval === "year"
+                  ? "Escolha pagamento único por Pix ou assinatura com renovação automática anual."
+                  : "Assinatura com renovação automática mensal, até o cancelamento."}
               </p>
               <ul className="my-6 space-y-3">
                 {plan.benefits.map((b) => (
@@ -322,15 +379,54 @@ function ClubPage() {
                   Minha assinatura abaixo.
                 </p>
               ) : user ? (
-                <CouponCheckout
-                  planId={plan.id}
-                  interval={plan.interval}
-                  testMode={testMode}
-                  enabled={ready && checkoutEnabled && !!plan.price_cents}
-                  busy={busy}
-                  validationOnly={validationOnly}
-                  checkout={(body) => void billing("checkout", body)}
-                />
+                <>
+                  {plan.interval === "year" && (
+                    <PixCheckout
+                      key={
+                        user.id +
+                        plan.id +
+                        (intents.find(
+                          (i) =>
+                            i.plan_id === plan.id &&
+                            i.state === "cancelled" &&
+                            i.pix_transfer_allowed &&
+                            Date.parse(i.created_at ?? "") > Date.now() - 86400000,
+                        )?.id ?? "new")
+                      }
+                      planId={plan.id}
+                      priceCents={plan.price_cents ?? 0}
+                      enabled={ready && pixEnabled && !!plan.price_cents}
+                      testMode={testMode}
+                      validationOnly={validationOnly}
+                      source={intents.find(
+                        (i) =>
+                          i.plan_id === plan.id &&
+                          i.state === "cancelled" &&
+                          i.pix_transfer_allowed &&
+                          Date.parse(i.created_at ?? "") > Date.now() - 86400000,
+                      )}
+                      onCreated={() => setPixRevision((r) => r + 1)}
+                    />
+                  )}
+                  <details className="mt-6 border-t border-border pt-4">
+                    <summary className="cursor-pointer font-semibold">
+                      Prefiro assinatura com renovação automática
+                    </summary>
+                    <p className="mt-4 text-sm">
+                      Renovação automática a cada {plan.interval === "year" ? "12 meses" : "mês"},
+                      até o cancelamento. Este checkout não oferece Pix.
+                    </p>
+                    <CouponCheckout
+                      planId={plan.id}
+                      interval={plan.interval}
+                      testMode={testMode}
+                      enabled={ready && checkoutEnabled && !!plan.price_cents}
+                      busy={busy}
+                      validationOnly={validationOnly}
+                      checkout={(body) => void billing("checkout", body)}
+                    />
+                  </details>
+                </>
               ) : (
                 <Link to="/conta" search={{ next: "clube" }} className="editorial-button">
                   Entrar ou criar conta para assinar
@@ -344,6 +440,7 @@ function ClubPage() {
           Os planos e preços ainda estão em configuração. Nenhum checkout está aberto.
         </p>
       )}
+      {user && <PixHistory key={user.id} refresh={pixRevision} />}
       {user && (
         <section id="minha-assinatura" className="mt-12 border-t border-border pt-7">
           <h2 className="text-3xl">Minha assinatura</h2>

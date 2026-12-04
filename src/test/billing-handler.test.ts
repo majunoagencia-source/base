@@ -929,3 +929,132 @@ describe("Administrative creation recovery", () => {
     );
   });
 });
+
+describe("Pix: autenticação e criação protegida", () => {
+  it("não ativa Pix sem flag e rejeita CPF antes da reserva", async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      if (String(input).endsWith("/auth/v1/user"))
+        return response({
+          id: user,
+          email: "buyer@example.invalid",
+          email_confirmed_at: new Date().toISOString(),
+        });
+      throw new Error("Unexpected request");
+    });
+    vi.stubGlobal("fetch", fetcher);
+    expect((await handleBilling(req("pix-create"), env())).status).toBe(503);
+    expect(
+      (
+        await handleBilling(
+          req("pix-create", {
+            plan_id: intent.plan_id,
+            expected_price_cents: 194,
+            cpf: "11111111111",
+            coupon_code: "FIXTURE98",
+          }),
+          env({ BASE_PIX_ENABLED: "true", BASE_BILLING_ENABLED: "true" }),
+        )
+      ).status,
+    ).toBe(400);
+    expect(fetcher.mock.calls.every(([url]) => String(url).endsWith("/auth/v1/user"))).toBe(true);
+  });
+  it("pedido de outra conta não chega ao Mercado Pago", async () => {
+    const calls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        calls.push(url);
+        if (url.endsWith("/auth/v1/user")) return response({ id: user });
+        if (url.includes("/rest/v1/pix_orders")) return response({ message: "not found" }, 406);
+        throw new Error("Unexpected request");
+      }),
+    );
+    expect((await handleBilling(req("pix-status", { order_id: intent.id }), env())).status).toBe(
+      404,
+    );
+    expect(calls.some((url) => url.includes("user_id=eq." + user))).toBe(true);
+    expect(calls.some((url) => url.includes("api.mercadopago.com"))).toBe(false);
+  });
+  it("reserva usa usuário autenticado e retry usa mesma chave de idempotência", async () => {
+    const order = {
+      id: intent.id,
+      user_id: user,
+      plan_id: intent.plan_id,
+      billing_mode: "test",
+      name: "Clube",
+      price_cents: 194,
+      state: "creating",
+      provider_payment_id: null,
+      expires_at: new Date(Date.now() + 86400000).toISOString(),
+      created_at: new Date().toISOString(),
+      source_intent_id: null,
+      coupon_code: "FIXTURE98",
+      period_end: null,
+    };
+    const payment = {
+      id: 123,
+      external_reference: "pix:" + order.id,
+      collector_id: 42,
+      payment_method_id: "pix",
+      currency_id: "BRL",
+      live_mode: false,
+      transaction_amount: 1.94,
+      status: "pending",
+      date_last_updated: new Date().toISOString(),
+      date_approved: null,
+      point_of_interaction: { transaction_data: { qr_code: "000201" } },
+    };
+    const calls: Array<{ url: string; init?: RequestInit | undefined }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, init });
+        if (url.endsWith("/auth/v1/user"))
+          return response({ id: user, email: "buyer@example.invalid" });
+        if (url.endsWith("/users/me"))
+          return response({ id: 42, site_id: "MLB", tags: ["test_user"] });
+        if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+        if (url.endsWith("/rpc/reserve_pix_order")) return response(order);
+        if (url.includes("/v1/payments/search"))
+          return response({ paging: { total: 0 }, results: [] });
+        if (url.endsWith("/v1/payments")) return response(payment, 201);
+        if (url.includes("/rest/v1/pix_orders"))
+          return response({ ...order, state: "pending", provider_payment_id: "123" });
+        if (url.endsWith("/rpc/apply_pix_payment")) return response(null);
+        throw new Error("Unexpected request " + url);
+      }),
+    );
+    const body = {
+      plan_id: intent.plan_id,
+      user_id: "wrong",
+      expected_price_cents: 194,
+      cpf: "52998224725",
+      coupon_code: "FIXTURE98",
+    };
+    for (let i = 0; i < 2; i++)
+      expect(
+        (
+          await handleBilling(
+            req("pix-create", body),
+            env({ BASE_PIX_ENABLED: "true", BASE_BILLING_ENABLED: "true" }),
+          )
+        ).status,
+      ).toBe(200);
+    expect(
+      JSON.parse(String(calls.find((c) => c.url.endsWith("/rpc/reserve_pix_order"))?.init?.body)),
+    ).toMatchObject({ p_user: user, p_expected_price: 194 });
+    const posts = calls.filter((c) => c.url.endsWith("/v1/payments"));
+    expect(posts).toHaveLength(2);
+    expect(posts.map((c) => new Headers(c.init?.headers).get("X-Idempotency-Key"))).toEqual([
+      order.id,
+      order.id,
+    ]);
+    expect(
+      calls
+        .filter((c) => c.url.includes("/rest/v1/") || c.url.includes("/rpc/"))
+        .every((c) => !String(c.init?.body).includes("52998224725")),
+    ).toBe(true);
+  });
+});

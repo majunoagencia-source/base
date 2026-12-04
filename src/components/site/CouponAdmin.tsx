@@ -45,8 +45,8 @@ export function CouponAdmin({ userId }: { userId: string }) {
       <p className="eyebrow">Condições especiais</p>
       <h2 className="mt-2 text-3xl">Cupons de desconto</h2>
       <p className="mt-3 max-w-3xl">
-        Desconto percentual nas cobranças e renovações da assinatura criada com o cupom. Desativar
-        ou vencer o cupom impede novas utilizações; não altera assinaturas existentes.
+        Desconto no valor da compra; em assinaturas, também nas renovações. Pix não renova.
+        Desativar ou vencer o cupom impede novas utilizações; não altera assinaturas existentes.
       </p>
       <label className="mt-6 block">
         Editar cupom

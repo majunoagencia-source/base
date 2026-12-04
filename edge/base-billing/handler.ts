@@ -3,6 +3,7 @@ import { z } from "zod";
 import { MercadoPago, ProviderError, checkoutUrl, subscriptionVersion } from "./mercado-pago.ts";
 import type { Terms } from "./mercado-pago.ts";
 import { limitedBody, verifyMercadoPagoSignature } from "./signature.ts";
+import { createPix, findPixPayment, pixOrderSchema, reconcilePix, validCpf } from "./pix.ts";
 const resource = z.string().regex(/^[a-z0-9-]{1,120}$/i);
 const couponCode = z
   .string()
@@ -32,6 +33,7 @@ const intentSchema = z.object({
   checkout_url: z.string().nullable(),
   billing_mode: z.enum(["test", "production"]).default("test"),
   coupon_code: z.string().nullable().optional(),
+  pix_transfer_allowed: z.boolean().default(false),
 });
 const subSchema = z
   .object({
@@ -95,6 +97,7 @@ export async function handleBilling(
     /* invalid site */
   }
   const checkoutEnabled = configured && (!production || env.get("BASE_BILLING_ENABLED") === "true");
+  const pixEnabled = checkoutEnabled && env.get("BASE_PIX_ENABLED") === "true";
   const validationUser = production ? env.get("BASE_BILLING_VALIDATION_USER_ID") : undefined;
   if (route === "status") {
     return json(
@@ -104,6 +107,7 @@ export async function handleBilling(
         configured,
         checkout_enabled: checkoutEnabled,
         validation_only: !!validationUser,
+        pix_enabled: pixEnabled,
       },
       200,
       cors,
@@ -198,6 +202,16 @@ export async function handleBilling(
         const invoice = await mp.request("/authorized_payments/" + id);
         await reconcile(resource.parse(invoice["preapproval_id"]), invoice);
       } else if (event.type === "payment") {
+        const canonicalPayment = await mp.request("/v1/payments/" + id);
+        if (String(canonicalPayment["id"]) !== id)
+          return json({ error: "Payment resource mismatch" }, 400);
+        if (
+          canonicalPayment["payment_method_id"] === "pix" &&
+          String(canonicalPayment["external_reference"]).startsWith("pix:")
+        ) {
+          await reconcilePix(admin, mp, canonicalPayment, mode!);
+          return json({ received: true });
+        }
         const matches = await mp.request(
           "/authorized_payments/search?payment_id=" + encodeURIComponent(id),
         );
@@ -215,7 +229,19 @@ export async function handleBilling(
       }
       return json({ received: true });
     }
-    if (!["checkout", "cancel", "history", "verify", "quote", "inspect"].includes(route ?? "")) {
+    if (
+      ![
+        "checkout",
+        "cancel",
+        "history",
+        "verify",
+        "quote",
+        "inspect",
+        "pix-create",
+        "pix-status",
+        "pix-history",
+      ].includes(route ?? "")
+    ) {
       return json({ error: "Not found" }, 404, cors);
     }
     if (origin !== site) {
@@ -235,6 +261,120 @@ export async function handleBilling(
     }
     if (production && (!user.email || !user.email_confirmed_at))
       return json({ error: "Confirme seu e-mail antes de gerenciar uma assinatura." }, 403, cors);
+    if (route === "pix-history") {
+      const rows = await admin
+        .from("pix_orders")
+        .select(
+          "id,plan_id,name,price_cents,state,expires_at,period_end,created_at,source_intent_id,coupon_code",
+        )
+        .eq("user_id", user.id)
+        .eq("billing_mode", mode)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (rows.error) throw new Error("Pix history unavailable");
+      return json({ orders: rows.data, test_mode: !production }, 200, cors);
+    }
+    if (route === "pix-status") {
+      const payload = z
+        .object({ order_id: z.uuid() })
+        .parse(JSON.parse(await limitedBody(request, 8192)));
+      const row = await admin
+        .from("pix_orders")
+        .select("*")
+        .eq("id", payload.order_id)
+        .eq("user_id", user.id)
+        .eq("billing_mode", mode)
+        .single();
+      if (row.error) return json({ error: "Pedido Pix não encontrado." }, 404, cors);
+      const throttle = await admin.rpc("reserve_billing_quote", { p_user: user.id });
+      if (throttle.error || !throttle.data)
+        return json({ error: "Aguarde alguns segundos antes de atualizar." }, 429, cors);
+      await mp.verifySeller();
+      const order = pixOrderSchema.parse(row.data);
+      const payment = order.provider_payment_id
+        ? await mp.request("/v1/payments/" + resource.parse(order.provider_payment_id))
+        : await findPixPayment(mp, order);
+      if (!payment)
+        return json(
+          {
+            order_id: order.id,
+            state: order.state,
+            price_cents: order.price_cents,
+            expires_at: order.expires_at,
+            period_end: order.period_end,
+            qr_code: null,
+            qr_image: null,
+            test_mode: !production,
+          },
+          200,
+          cors,
+        );
+      return json(
+        { ...(await reconcilePix(admin, mp, payment, mode!)), test_mode: !production },
+        200,
+        cors,
+      );
+    }
+    if (route === "pix-create") {
+      if (!pixEnabled) return json({ error: "Pagamento por Pix ainda não disponível." }, 503, cors);
+      if (validationUser && user.id !== validationUser)
+        return json({ error: "Pagamentos em validação restrita à conta autorizada." }, 403, cors);
+      const payload = z
+        .object({
+          plan_id: z.uuid(),
+          coupon_code: couponCode,
+          expected_price_cents: z.number().int().min(100),
+          source_intent_id: z.uuid().nullable().optional(),
+          cpf: z.string().max(20),
+        })
+        .parse(JSON.parse(await limitedBody(request, 8192)));
+      if (!validCpf(payload.cpf))
+        return json({ error: "Informe um CPF válido no formulário de pagamento." }, 400, cors);
+      if (validationUser && !payload.coupon_code)
+        return json(
+          { error: "A validação exige o desconto aplicado ou transferido da tentativa encerrada." },
+          400,
+          cors,
+        );
+      const throttle = await admin.rpc("reserve_checkout", { p_user: user.id });
+      if (throttle.error || !throttle.data)
+        return json({ error: "Aguarde 30 segundos antes de gerar novamente." }, 429, cors);
+      await mp.verifySeller();
+      const reserved = await admin.rpc("reserve_pix_order", {
+        p_user: user.id,
+        p_plan: payload.plan_id,
+        p_mode: mode,
+        p_code: payload.coupon_code,
+        p_expected_price: payload.expected_price_cents,
+        p_source: payload.source_intent_id ?? null,
+      });
+      if (reserved.error)
+        return json(
+          {
+            error:
+              "Não foi possível reservar o Pix. Encerre a assinatura recorrente pendente antes da troca; confira também desconto, plano e compras já em andamento.",
+          },
+          409,
+          cors,
+        );
+      const order = pixOrderSchema.parse(reserved.data);
+      let payment = order.provider_payment_id
+        ? await mp.request("/v1/payments/" + resource.parse(order.provider_payment_id))
+        : await findPixPayment(mp, order);
+      if (!payment)
+        payment = await createPix(
+          mp,
+          order,
+          production ? user.email! : buyer,
+          payload.cpf,
+          env.get("SUPABASE_URL")! + "/functions/v1/base-billing/webhook",
+        );
+      return json(
+        { ...(await reconcilePix(admin, mp, payment, mode!)), test_mode: !production },
+        200,
+        cors,
+      );
+    }
     if (route === "verify" || route === "inspect") {
       const roles = await admin
         .from("user_roles")
@@ -313,7 +453,7 @@ export async function handleBilling(
       const rows = await admin
         .from("billing_intents")
         .select(
-          "id,plan_id,name,price_cents,interval,state,created_at,coupon_code,discount_percent",
+          "id,plan_id,name,price_cents,interval,state,created_at,coupon_code,discount_percent,pix_transfer_allowed",
         )
         .eq("user_id", user.id)
         .eq("billing_mode", mode)
@@ -362,7 +502,13 @@ export async function handleBilling(
     await mp.verifySeller();
     const body = JSON.parse(await limitedBody(request, 8192));
     if (route === "cancel") {
-      const payload = z.object({ intent_id: z.uuid(), confirm: z.literal(true) }).parse(body);
+      const payload = z
+        .object({
+          intent_id: z.uuid(),
+          confirm: z.literal(true),
+          switch_to_pix: z.boolean().default(false),
+        })
+        .parse(body);
       const row = await admin
         .from("billing_intents")
         .select("*")
@@ -385,12 +531,33 @@ export async function handleBilling(
         await mp.request("/preapproval/" + resource.parse(intent.provider_subscription_id)),
       );
       mp.validateSubscription(canonical, intent);
+      if (
+        payload.switch_to_pix &&
+        canonical.status !== "pending" &&
+        !(canonical.status === "cancelled" && intent.pix_transfer_allowed)
+      )
+        return json(
+          {
+            error:
+              "A assinatura já foi autorizada ou não pode transferir o desconto. Confira pagamentos antes de trocar para Pix.",
+          },
+          409,
+          cors,
+        );
       if (canonical.status !== "cancelled") {
         await mp.request("/preapproval/" + canonical.id, "PUT", { status: "cancelled" });
       }
       const result = await reconcile(canonical.id);
       if (result.sub.status !== "cancelled") {
         throw new Error("Cancellation not confirmed");
+      }
+      if (payload.switch_to_pix) {
+        const marked = await admin
+          .from("billing_intents")
+          .update({ pix_transfer_allowed: true })
+          .eq("id", intent.id)
+          .eq("state", "cancelled");
+        if (marked.error) throw new Error("Pix switch persistence unavailable");
       }
       return json({ cancelled: true, test_mode: !production }, 200, cors);
     }

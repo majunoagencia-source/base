@@ -75,9 +75,14 @@ export class MercadoPago {
     private transport: typeof fetch = fetch,
     readonly mode: BillingMode = "test",
   ) {}
-  async request(path: string, method = "GET", body?: unknown): Promise<Record<string, unknown>> {
+  async request(
+    path: string,
+    method = "GET",
+    body?: unknown,
+    idempotencyKey?: string,
+  ): Promise<Record<string, unknown>> {
     if (
-      !/^\/(users\/me|preapproval(?:\/[a-z0-9-]+)?|authorized_payments(?:\/[a-z0-9-]+)?|v1\/payments\/[a-z0-9-]+)(?:\?.*)?$/i.test(
+      !/^\/(users\/me|preapproval(?:\/[a-z0-9-]+)?|authorized_payments(?:\/[a-z0-9-]+)?|v1\/payments(?:\/[a-z0-9-]+)?)(?:\?.*)?$/i.test(
         path,
       )
     ) {
@@ -85,7 +90,11 @@ export class MercadoPago {
     }
     const response = await this.transport("https://api.mercadopago.com" + path, {
       method,
-      headers: { Authorization: "Bearer " + this.token, "Content-Type": "application/json" },
+      headers: {
+        Authorization: "Bearer " + this.token,
+        "Content-Type": "application/json",
+        ...(idempotencyKey ? { "X-Idempotency-Key": idempotencyKey } : {}),
+      },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       signal: AbortSignal.timeout(8000),
       redirect: "error",

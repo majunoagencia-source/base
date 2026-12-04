@@ -276,3 +276,38 @@ Clube BASE Anual. Nenhum meio de pagamento selecionado e nenhuma compra confirma
 Banco imediatamente antes: uma intenção pending por 194 centavos, zero pagamentos.
 Preço do snapshot preservado; titular deve conferir o resumo final antes de pagar.
 Ainda pendentes pagamento, webhook real e entrega a conta comum de aluno.
+
+
+## Pix anual — 04/12/2026
+
+Pagamento único por Pix para plano anual, sem renovação automática: preço/cupom
+reservado no servidor, QR e copia e cola na BASE, histórico privado e consulta
+canônica. CPF é transmitido ao Mercado Pago e não persistido pela BASE.
+
+Migration externa 20261204203934 aplicada: pix_orders com RLS e acesso apenas
+service_role; RPCs SECURITY INVOKER privadas. X-Idempotency-Key usa UUID do pedido;
+retry preserva a mesma reserva. Aprovação concede um ano desde date_approved,
+sem extensão por repetição; estorno parcial/total e contestação revogam acesso.
+Webhook HMAC continua obrigatório e confere vendedor, ambiente, referência e valor.
+
+Troca de checkout recorrente exige confirmação explícita e cancelamento canônico
+de uma assinatura ainda pendente. Desconto transfere apenas de checkout cancelado
+por esse fluxo, sem pagamento registrado e criado há menos de 24 horas. Não
+consome outro uso nem libera o contador do cupom. Compras Pix abertas impedem
+novo checkout recorrente. Nenhuma assinatura real foi cancelada automaticamente.
+
+BASE_PIX_ENABLED=true habilita criação; BASE_BILLING_ENABLED e a restrição
+BASE_BILLING_VALIDATION_USER_ID continuam valendo. Histórico/reconciliação
+permanecem disponíveis com a criação fechada. Pedidos inconclusivos são preservados
+para consulta; não zerar reservas ou criar outro pagamento manualmente. Pix vence
+em 24h; resposta de criação perdida requer consulta e retry com a mesma chave.
+
+Testes SQL com rollback passaram: transferência, idempotência, bloqueio de duplicata,
+acesso somente após aprovação, replay, revogação e permissões privadas. Fixtures
+removidas. Ainda falta validação financeira real pelo titular: trocar a tentativa
+pendente, gerar e pagar o Pix, conferir webhook e entrega a aluno sem papel admin.
+Não declarar pagamento aprovado ou operação comercial liberada sem essa evidência.
+
+Validação desta entrega: 161 testes/28 arquivos, TypeScript, ESLint, build e Deno
+check aprovados. Função base-billing v17 publicada; BASE_PIX_ENABLED=true salvo
+com confirmação visual. A compra real e o webhook de aprovação seguem pendentes.
