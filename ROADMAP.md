@@ -212,3 +212,8 @@ SEO ainda exige conteúdos reais, revisão editorial, Search Console, canonical/
 www, desempenho e acompanhamento. Sitemap/SSR não garantem indexação ou posição.
 Fontes: https://tanstack.com/start/latest/docs/framework/react/guide/seo e
 https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap .
+
+Complemento 0.15: www respondeu HTTP 200 sem redirecionamento na auditoria.
+Servidor agora prevê 308 de GET/HEAD do alias conhecido para domínio principal,
+preservando caminho/query. Outros hosts e métodos não são redirecionados; conferir
+na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.

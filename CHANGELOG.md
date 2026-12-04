@@ -243,3 +243,10 @@ https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitem
 Validação local 0.15: 117 testes/22 arquivos; home e receita SSR com canonical sem query;
 conta/busca/seção futura com noindex; 404 sem canonical; sitemap XML 200 com 12
 URLs públicas atuais. HTTP sem execução de JavaScript, sem alegar indexação Google.
+
+Complemento 0.15: www respondeu HTTP 200 sem redirecionamento na auditoria.
+Servidor agora prevê 308 de GET/HEAD do alias conhecido para domínio principal,
+preservando caminho/query. Outros hosts e métodos não são redirecionados; conferir
+na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.
+
+Validação final com redirecionamento: 118 testes/22 arquivos, TypeScript, ESLint e build aprovados.

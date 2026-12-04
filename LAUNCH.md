@@ -38,3 +38,8 @@ a partir do GitHub. Não usar IA Lovable, não criar outro projeto/repositório/
 Credenciais Mercado Pago; hospedagem de vídeos maiores que 50 MB; proteção contra
 senhas vazadas (aviso preexistente Supabase); políticas permissivas duplicadas antigas;
 www/redirecionamentos ainda exigem verificação específica. Consultar SECURITY.md.
+
+Complemento 0.15: www respondeu HTTP 200 sem redirecionamento na auditoria.
+Servidor agora prevê 308 de GET/HEAD do alias conhecido para domínio principal,
+preservando caminho/query. Outros hosts e métodos não são redirecionados; conferir
+na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.

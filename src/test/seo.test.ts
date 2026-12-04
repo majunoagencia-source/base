@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { canonicalUrl, seoHead, sitemapXml } from "@/lib/seo";
+import { canonicalUrl, canonicalRedirect, seoHead, sitemapXml } from "@/lib/seo";
 const db = vi.hoisted(() => ({ rows: {} as Record<string, unknown[]>, fail: false }));
 vi.mock("@/lib/editorial", () => ({
   publicEditorialClient: () => ({
@@ -34,6 +34,18 @@ beforeEach(() => {
   db.fail = false;
 });
 describe("SEO boundaries", () => {
+  it("redirects the known www alias without changing paths or accepting arbitrary hosts", () => {
+    const response = canonicalRedirect(
+      new Request("https://www.basegastronomia.com.br/conta?teste=1"),
+    );
+    expect(response?.status).toBe(308);
+    expect(response?.headers.get("location")).toBe("https://basegastronomia.com.br/conta?teste=1");
+    expect(canonicalRedirect(new Request("https://basegastronomia.com.br/"))).toBeNull();
+    expect(canonicalRedirect(new Request("https://evil.example/"))).toBeNull();
+    expect(
+      canonicalRedirect(new Request("https://www.basegastronomia.com.br/api", { method: "POST" })),
+    ).toBeNull();
+  });
   it("pins canonical origin and removes query, fragments and trailing slashes", () => {
     expect(canonicalUrl("/receitas/pao/?utm_source=x#passos")).toBe(
       "https://basegastronomia.com.br/receitas/pao",
