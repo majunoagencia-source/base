@@ -246,3 +246,10 @@ Validação 0.16: 121 testes/24 arquivos, TypeScript, ESLint e build aprovados.
 Varredura local após correções: 44 URLs alcançáveis, sem falhas HTTP ou âncoras
 inexistentes; 22 imagens verificadas. Navegador a 390 px sem overflow da página;
 menu abriu Academia, busca explícita por escargots retornou um resultado.
+
+
+Deploy 0.16 confirmado no domínio após 47cadca: home com menu real e CTA Academia,
+44 URLs alcançáveis rechecadas sem falhas HTTP/âncoras; 22 imagens acessíveis.
+Navegador publicado confirmou menu Academia → /academia e busca por escargots
+com um resultado. Evidência: docs/audits/navigation-2026-12-04-after.json.
+Os catálogos vazios permanecem identificados; não foram preenchidos com simulações.
