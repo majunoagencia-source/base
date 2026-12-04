@@ -437,3 +437,7 @@ link real, descrição e imagem ilustrativa existente. Catálogo indisponível t
 aviso; sem cursos mantém temas planejados. Despublicar remove o destaque na próxima
 consulta. Página /cursos/gastronomia-funcional-chef-max-cerqueira HTTP 200, título
 e identificação demonstrativa confirmados. Schema, RLS e pagamentos não alterados.
+
+Validação: 141 testes/25 arquivos, TypeScript, ESLint e build aprovados.
+Deploy d351393 confirmado: homepage HTTP 200 com título do curso, descrição
+demonstrativa e link direto; Academia e página individual também HTTP 200.
