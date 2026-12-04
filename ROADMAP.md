@@ -545,3 +545,11 @@ Não declarar pagamento aprovado ou operação comercial liberada sem essa evid�
 Validação desta entrega: 161 testes/28 arquivos, TypeScript, ESLint, build e Deno
 check aprovados. Função base-billing v17 publicada; BASE_PIX_ENABLED=true salvo
 com confirmação visual. A compra real e o webhook de aprovação seguem pendentes.
+
+Publicação 153ccd3 conferida no domínio real: sessão autenticada mostra a tentativa
+pendente de R$ 1,94, botão Prefiro pagamento único por Pix e confirmação da troca.
+Nenhum cancelamento enviado, nenhum CPF preenchido e nenhum Pix criado/pago.
+/status confirmou produção, configurado, pix_enabled e validation_only verdadeiros.
+Próximo passo manual: titular confirma troca, preenche CPF no site e paga uma vez;
+depois conferir pedido/pagamento canônico, webhook e acesso. Regressão SQL de cupons
+também passou após a migration Pix, com rollback.
