@@ -682,3 +682,207 @@ describe("Production operations with checkout closed", () => {
     });
   });
 });
+
+describe("Coupon checkout and validation window", () => {
+  const offer = {
+    plan_id: intent.plan_id,
+    name: "Clube BASE Anual",
+    interval: "year",
+    price_cents: 194,
+    base_price_cents: 9700,
+    discount_percent: 98,
+    coupon_code: "VALIDA98",
+  };
+  it("quotes only server values for authenticated users without creating a subscription", async () => {
+    const calls: Array<{ url: string; body: unknown }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+        const url = String(input),
+          body = options?.body ? JSON.parse(String(options.body)) : null;
+        calls.push({ url, body });
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.endsWith("/rpc/reserve_billing_quote")) return response(true);
+        if (url.endsWith("/rpc/quote_billing_plan")) return response(offer);
+        throw Error("Unexpected call");
+      }),
+    );
+    const result = await handleBilling(
+      req("quote", {
+        plan_id: intent.plan_id,
+        coupon_code: " valida98 ",
+        price_cents: 1,
+        user_id: user,
+      }),
+      env(liveConfig),
+    );
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({
+      price_cents: 194,
+      discount_percent: 98,
+      test_mode: false,
+    });
+    expect(calls.find((c) => c.url.endsWith("/rpc/quote_billing_plan"))?.body).toEqual({
+      p_user: liveUser,
+      p_plan: intent.plan_id,
+      p_code: "VALIDA98",
+      p_mode: "production",
+    });
+    expect(calls.some((c) => c.url.includes("api.mercadopago"))).toBe(false);
+  });
+  it("rejects unavailable coupons instead of falling back to full price", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.endsWith("/rpc/reserve_billing_quote")) return response(true);
+        if (url.endsWith("/rpc/quote_billing_plan"))
+          return response({ message: "Coupon unavailable" }, 400);
+        throw Error("Unexpected call");
+      }),
+    );
+    expect(
+      (
+        await handleBilling(
+          req("quote", { plan_id: intent.plan_id, coupon_code: "EXPIRED" }),
+          env(liveConfig),
+        )
+      ).status,
+    ).toBe(400);
+  });
+  it("throttles coupon guesses separately from checkout", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.endsWith("/rpc/reserve_billing_quote")) return response(false);
+        throw Error("Unexpected call");
+      }),
+    );
+    expect(
+      (
+        await handleBilling(
+          req("quote", { plan_id: intent.plan_id, coupon_code: "VALIDA98" }),
+          env(liveConfig),
+        )
+      ).status,
+    ).toBe(429);
+  });
+  it("creates the provider checkout from the atomic discounted snapshot, never from full plan price", async () => {
+    const calls: Array<{ url: string; body: unknown }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+        const url = String(input),
+          method = options?.method ?? "GET",
+          body = options?.body ? JSON.parse(String(options.body)) : null;
+        calls.push({ url, body });
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        if (url.includes("/rest/v1/plans"))
+          return response({
+            id: intent.plan_id,
+            name: "Clube BASE Anual",
+            price_cents: 9700,
+            interval: "year",
+            currency: "brl",
+          });
+        if (url.includes("/rest/v1/billing_intents") && method === "GET") return response(null);
+        if (url.endsWith("/rpc/create_coupon_billing_intent"))
+          return response({ ...liveIntent, price_cents: 194, coupon_code: "VALIDA98" });
+        if (url.includes("/rest/v1/billing_intents") && method === "PATCH")
+          return new Response(null, { status: 204 });
+        if (url.endsWith("/preapproval"))
+          return response({
+            ...liveSub,
+            status: "pending",
+            auto_recurring: { ...liveSub.auto_recurring, transaction_amount: 1.94 },
+            init_point:
+              "https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=sub-1",
+          });
+        throw Error("Unexpected call");
+      }),
+    );
+    const result = await handleBilling(
+      req("checkout", {
+        plan_id: intent.plan_id,
+        coupon_code: "VALIDA98",
+        expected_price_cents: 194,
+        percent_off: 99,
+        price_cents: 1,
+      }),
+      env({ ...liveConfig, BASE_BILLING_ENABLED: "true" }),
+    );
+    expect(result.status).toBe(200);
+    expect(calls.find((c) => c.url.endsWith("/rpc/create_coupon_billing_intent"))?.body).toEqual({
+      p_user: liveUser,
+      p_plan: intent.plan_id,
+      p_code: "VALIDA98",
+      p_mode: "production",
+      p_expected_price: 194,
+    });
+    expect(calls.find((c) => c.url.endsWith("/preapproval"))?.body).toMatchObject({
+      auto_recurring: { transaction_amount: 1.94, frequency: 12 },
+    });
+    expect(
+      calls.some(
+        (c) =>
+          c.url.includes("/billing_intents") && (c.body as Record<string, unknown>)?.["user_id"],
+      ),
+    ).toBe(false);
+  });
+  it("refuses changed or exhausted coupon reservation before provider creation", async () => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes("/auth/v1/user")) return response(liveAuth);
+      if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+      if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+      if (url.includes("/rest/v1/plans"))
+        return response({
+          id: intent.plan_id,
+          name: "Clube",
+          price_cents: 9700,
+          interval: "year",
+          currency: "brl",
+        });
+      if (url.includes("/rest/v1/billing_intents")) return response(null);
+      if (url.endsWith("/rpc/create_coupon_billing_intent"))
+        return response({ message: "Quote changed" }, 400);
+      throw Error("Unexpected call");
+    });
+    vi.stubGlobal("fetch", fetcher);
+    expect(
+      (
+        await handleBilling(
+          req("checkout", {
+            plan_id: intent.plan_id,
+            coupon_code: "VALIDA98",
+            expected_price_cents: 1,
+          }),
+          env({ ...liveConfig, BASE_BILLING_ENABLED: "true" }),
+        )
+      ).status,
+    ).toBe(409);
+    expect(fetcher.mock.calls.some((c) => String(c[0]).endsWith("/preapproval"))).toBe(false);
+  });
+  it("refuses another account during the controlled production validation window", async () => {
+    const fetcher = vi.fn(async () => response(liveAuth));
+    vi.stubGlobal("fetch", fetcher);
+    expect(
+      (
+        await handleBilling(
+          req("checkout", { plan_id: intent.plan_id }),
+          env({
+            ...liveConfig,
+            BASE_BILLING_ENABLED: "true",
+            BASE_BILLING_VALIDATION_USER_ID: user,
+          }),
+        )
+      ).status,
+    ).toBe(403);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+});

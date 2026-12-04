@@ -1,3 +1,4 @@
+import { CouponAdmin } from "./CouponAdmin";
 import { BillingConnection } from "./BillingConnection";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
@@ -506,6 +507,7 @@ function Workspace({
         />
       )}
       {plansAdmin && <BillingConnection />}
+      {plansAdmin && <CouponAdmin userId={userId} />}
       {plansAdmin && <TeacherManager onChanged={loadTeachers} />}
     </main>
   );
@@ -699,7 +701,7 @@ function PlansAdmin() {
   }, [load]);
   return (
     <section className="mt-14 border-t border-border pt-8">
-      <h2 className="text-3xl">Configurar planos de teste</h2>
+      <h2 className="text-3xl">Configurar planos do Clube</h2>
       <p className="mt-4 text-sm">
         Preços e benefícios são decisões da administração. O provedor escolhido é Mercado Pago. A
         integração de pagamentos está em preparação. Não insira chaves secretas neste formulário.

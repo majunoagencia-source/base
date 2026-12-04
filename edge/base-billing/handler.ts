@@ -4,6 +4,22 @@ import { MercadoPago, checkoutUrl } from "./mercado-pago.ts";
 import type { Terms } from "./mercado-pago.ts";
 import { limitedBody, verifyMercadoPagoSignature } from "./signature.ts";
 const resource = z.string().regex(/^[a-z0-9-]{1,120}$/i);
+const couponCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .max(40)
+  .regex(/^$|^[A-Z0-9_-]{3,40}$/)
+  .default("");
+const offerSchema = z.object({
+  plan_id: z.uuid(),
+  name: z.string(),
+  interval: z.enum(["month", "year"]),
+  price_cents: z.number().int().min(100),
+  base_price_cents: z.number().int().positive(),
+  discount_percent: z.number().int().min(0).max(99),
+  coupon_code: z.string().nullable(),
+});
 const intentSchema = z.object({
   id: z.uuid(),
   user_id: z.uuid(),
@@ -15,6 +31,7 @@ const intentSchema = z.object({
   provider_subscription_id: z.string().nullable(),
   checkout_url: z.string().nullable(),
   billing_mode: z.enum(["test", "production"]).default("test"),
+  coupon_code: z.string().nullable().optional(),
 });
 const subSchema = z
   .object({
@@ -75,6 +92,7 @@ export async function handleBilling(
     /* invalid site */
   }
   const checkoutEnabled = configured && (!production || env.get("BASE_BILLING_ENABLED") === "true");
+  const validationUser = production ? env.get("BASE_BILLING_VALIDATION_USER_ID") : undefined;
   if (route === "status") {
     return json(
       {
@@ -82,6 +100,7 @@ export async function handleBilling(
         test_mode: !production,
         configured,
         checkout_enabled: checkoutEnabled,
+        validation_only: !!validationUser,
       },
       200,
       cors,
@@ -193,7 +212,7 @@ export async function handleBilling(
       }
       return json({ received: true });
     }
-    if (!["checkout", "cancel", "history", "verify"].includes(route ?? "")) {
+    if (!["checkout", "cancel", "history", "verify", "quote"].includes(route ?? "")) {
       return json({ error: "Not found" }, 404, cors);
     }
     if (origin !== site) {
@@ -235,7 +254,7 @@ export async function handleBilling(
     if (route === "history") {
       const rows = await admin
         .from("billing_intents")
-        .select("id,name,price_cents,interval,state,created_at")
+        .select("id,name,price_cents,interval,state,created_at,coupon_code,discount_percent")
         .eq("user_id", user.id)
         .eq("billing_mode", mode)
         .order("created_at", { ascending: false })
@@ -245,8 +264,37 @@ export async function handleBilling(
       }
       return json({ intents: rows.data, test_mode: !production }, 200, cors);
     }
+    if (route === "quote") {
+      const limit = await admin.rpc("reserve_billing_quote", { p_user: user.id });
+      if (limit.error || !limit.data)
+        return json({ error: "Aguarde alguns segundos antes de aplicar novamente." }, 429, cors);
+      const payload = z
+        .object({ plan_id: z.uuid(), coupon_code: couponCode })
+        .parse(JSON.parse(await limitedBody(request, 8192)));
+      const offer = await admin.rpc("quote_billing_plan", {
+        p_user: user.id,
+        p_plan: payload.plan_id,
+        p_code: payload.coupon_code,
+        p_mode: mode,
+      });
+      if (offer.error)
+        return json(
+          {
+            error: "Cupom inválido, indisponível para esta conta/plano ou valor abaixo do mínimo.",
+          },
+          400,
+          cors,
+        );
+      return json({ ...offerSchema.parse(offer.data), test_mode: !production }, 200, cors);
+    }
     if (route === "checkout" && !checkoutEnabled)
       return json({ error: "Novas assinaturas temporariamente indisponíveis." }, 503, cors);
+    if (route === "checkout" && validationUser && user.id !== validationUser)
+      return json(
+        { error: "Contratações em validação restrita. Aguarde a abertura do Clube." },
+        403,
+        cors,
+      );
     const reserved = await admin.rpc("reserve_checkout", { p_user: user.id });
     if (reserved.error || !reserved.data) {
       return json({ error: "Aguarde 30 segundos antes de tentar novamente." }, 429, cors);
@@ -286,7 +334,15 @@ export async function handleBilling(
       }
       return json({ cancelled: true, test_mode: !production }, 200, cors);
     }
-    const payload = z.object({ plan_id: z.uuid() }).parse(body);
+    const payload = z
+      .object({
+        plan_id: z.uuid(),
+        coupon_code: couponCode,
+        expected_price_cents: z.number().int().positive().optional(),
+      })
+      .parse(body);
+    if (validationUser && !payload.coupon_code)
+      return json({ error: "A validação exige um cupom aplicado antes de continuar." }, 400, cors);
     const existing = await admin
       .from("billing_intents")
       .select("*")
@@ -301,6 +357,8 @@ export async function handleBilling(
       const intent = intentSchema.parse(existing.data);
       if (
         intent.plan_id === payload.plan_id &&
+        (intent.coupon_code ?? "") === payload.coupon_code &&
+        (!payload.coupon_code || intent.price_cents === payload.expected_price_cents) &&
         intent.state === "pending" &&
         intent.provider_subscription_id &&
         intent.checkout_url
@@ -339,18 +397,33 @@ export async function handleBilling(
         name: z.string(),
       })
       .parse(plan.data);
-    const created = await admin
-      .from("billing_intents")
-      .insert({ user_id: user.id, plan_id: plan.data.id, ...terms, billing_mode: mode })
-      .select("*")
-      .single();
+    const created = payload.coupon_code
+      ? await admin.rpc("create_coupon_billing_intent", {
+          p_user: user.id,
+          p_plan: payload.plan_id,
+          p_code: payload.coupon_code,
+          p_mode: mode,
+          p_expected_price: payload.expected_price_cents ?? null,
+        })
+      : await admin
+          .from("billing_intents")
+          .insert({ user_id: user.id, plan_id: plan.data.id, ...terms, billing_mode: mode })
+          .select("*")
+          .single();
     if (created.error) {
-      return json({ error: "Tentativa já reservada; consulte Minha assinatura." }, 409, cors);
+      return json(
+        {
+          error:
+            "Cupom/valor indisponível ou tentativa já reservada. Aplique o cupom novamente e consulte Minha assinatura.",
+        },
+        409,
+        cors,
+      );
     }
     const intent = intentSchema.parse(created.data);
     // A timed-out POST remains 'creating'. Never blindly repeat a possibly successful charge setup.
     const sub = subSchema.parse(
-      await mp.create(intent, terms.name, production ? user.email! : buyer, site),
+      await mp.create(intent, intent.name, production ? user.email! : buyer, site),
     );
     mp.validateSubscription(sub, intent);
     const target = checkoutUrl(z.string().parse(sub["init_point"]), sub.id);

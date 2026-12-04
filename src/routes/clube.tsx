@@ -1,3 +1,4 @@
+import { CouponCheckout } from "@/components/site/CouponCheckout";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
@@ -52,6 +53,7 @@ function ClubPage() {
   const [ready, setReady] = useState(false);
   const [testMode, setTestMode] = useState(true);
   const [checkoutEnabled, setCheckoutEnabled] = useState(false);
+  const [validationOnly, setValidationOnly] = useState(false);
   const [revision, setRevision] = useState(0);
   const [intents, setIntents] = useState<
     Array<{ id: string; name: string; state: string; price_cents: number }>
@@ -75,6 +77,7 @@ function ClubPage() {
             configured: z.boolean(),
             test_mode: z.boolean(),
             checkout_enabled: z.boolean().default(false),
+            validation_only: z.boolean().default(false),
           })
           .parse(status.data);
         if (!settings.configured) return;
@@ -100,6 +103,7 @@ function ClubPage() {
             throw new Error("Ambiente de cobrança alterado. Atualize a página.");
           setTestMode(settings.test_mode);
           setCheckoutEnabled(settings.checkout_enabled);
+          setValidationOnly(settings.validation_only);
           setIntents(result.intents);
           setReady(true);
         }
@@ -131,7 +135,10 @@ function ClubPage() {
       active = false;
     };
   }, [user, revision]);
-  async function billing(path: "checkout" | "cancel", body: Record<string, string | boolean>) {
+  async function billing(
+    path: "checkout" | "cancel",
+    body: Record<string, string | number | boolean>,
+  ) {
     setBusy(true);
     setMessage("");
     try {
@@ -219,18 +226,15 @@ function ClubPage() {
                 ))}
               </ul>
               {user ? (
-                <button
-                  type="button"
-                  disabled={!ready || !checkoutEnabled || busy || !plan.price_cents}
-                  className="editorial-button"
-                  onClick={() => void billing("checkout", { plan_id: plan.id })}
-                >
-                  {ready && checkoutEnabled
-                    ? testMode
-                      ? "Abrir checkout de teste"
-                      : "Assinar com Mercado Pago"
-                    : "Assinaturas indisponíveis"}
-                </button>
+                <CouponCheckout
+                  planId={plan.id}
+                  interval={plan.interval}
+                  testMode={testMode}
+                  enabled={ready && checkoutEnabled && !!plan.price_cents}
+                  busy={busy}
+                  validationOnly={validationOnly}
+                  checkout={(body) => void billing("checkout", body)}
+                />
               ) : (
                 <Link to="/conta" className="editorial-button">
                   Entrar na conta

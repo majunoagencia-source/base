@@ -242,3 +242,30 @@ Migration 20261204120910: coluna billing_mode test/production, índice parcial �
 (user_id,billing_mode), overload apply_mp_event com p_mode validado, SECURITY INVOKER,
 search_path vazio e execução apenas service_role. Overload anterior preservado para
 compatibilidade. São 13 migrations versionadas; 28 tabelas públicas com RLS.
+
+
+## Cupons — 0.18 (04/12/2026)
+
+Administração de cupons em /gestao, somente admin/superadmin: código, desconto
+inteiro de 1 a 99%, plano, ambiente, validade, limite de reservas e restrição
+opcional à própria conta. Checkout aplica cupom via /quote autenticado, exibe preço
+original/final e exige nova aplicação após editar código. Desconto vale nas cobranças
+e renovações da assinatura criada; vencimento/desativação não muda assinatura existente.
+
+Migration 20261204161516 aplicada: billing_coupons com RLS e contagem protegida,
+snapshot de cupom/preço em billing_intents. Reserva de uso e intenção na mesma
+transação com lock da linha do cupom; limite inclui tentativas inconclusivas.
+Não liberar usos automaticamente ao cancelar. Cliente não calcula preço nem escolhe
+usuário/percentual. Cotação limita tentativas a cada 2s, sem bloquear checkout
+imediato. RPCs de cotação/reserva somente service_role e SECURITY INVOKER.
+
+Piso BASE de R$ 1 por cobrança; não é garantia de aceitação pelo provedor/meio.
+98% sobre R$ 97 resulta em R$ 1,94. Validação financeira depende da compra feita
+pelo titular e de webhook/pagamento canônico. Não fazer compra automaticamente.
+BASE_BILLING_VALIDATION_USER_ID restringe novos checkouts em produção a uma conta
+e exige cupom aplicado; BASE_BILLING_ENABLED continua sendo a chave geral.
+Remover restrição somente ao preparar lançamento comercial.
+
+SQL billing-coupons passou com rollback: cálculo, snapshot, conta/ambiente, validade,
+limite de uso, preço alterado, mínimo, throttle separado e cliente sem poderes.
+Deno check aprovado. Advisor ainda aponta proteção de senhas vazadas desativada.
