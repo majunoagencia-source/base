@@ -33,17 +33,25 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h2 className="eyebrow text-gold">Em breve</h2>
+            <h2 className="eyebrow text-gold">Aprender & participar</h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {sections
-                .filter((s) => s.status === "futuro")
-                .map((s) => (
-                  <li key={s.slug}>
-                    <Link to="/secao/$slug" params={{ slug: s.slug }} className="hover:text-gold">
-                      {s.name}
-                    </Link>
-                  </li>
-                ))}
+              <li>
+                <Link to="/academia" className="hover:text-gold">
+                  Academia
+                </Link>
+              </li>
+              <li>
+                <Link to="/biblioteca" className="hover:text-gold">
+                  Biblioteca
+                </Link>
+              </li>
+              <li>
+                <Link to="/clube" className="hover:text-gold">
+                  Clube BASE
+                </Link>
+              </li>
+              <li className="pt-3 opacity-70">Laboratório · em preparação</li>
+              <li className="opacity-70">Seleção · em preparação</li>
             </ul>
           </div>
           <div>

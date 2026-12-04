@@ -208,3 +208,9 @@ SEO ainda exige conteúdos reais, revisão editorial, Search Console, canonical/
 www, desempenho e acompanhamento. Sitemap/SSR não garantem indexação ou posição.
 Fontes: https://tanstack.com/start/latest/docs/framework/react/guide/seo e
 https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap .
+
+## Inventário 04/12/2026
+
+Consulta agregada documentada em AUDIT.md: nenhum artigo/entrada culinária/curso/aula
+ou arquivo de curso; nenhuma publicação na biblioteca ou plano ativo. Conteúdo local
+não é registro do CMS. Esta auditoria não alterou schema, RLS, papéis ou dados.

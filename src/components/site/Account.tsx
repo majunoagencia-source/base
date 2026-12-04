@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { z } from "zod";
-import { useAuth, canWrite, credentialsSchema, authError } from "@/lib/auth-context";
+import { useAuth, canEdit, canWrite, credentialsSchema, authError } from "@/lib/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { MemberAcademy } from "@/components/academy/MemberAcademy";
 import { ResultLink } from "./ResultLink";
@@ -154,6 +154,16 @@ export function Account() {
             {canWrite(auth.roles) && (
               <Link to="/admin" className="editorial-button">
                 Painel editorial
+              </Link>
+            )}
+            {(canEdit(auth.roles) || auth.roles.includes("chef")) && (
+              <Link to="/editor-culinario" className="editorial-button">
+                Gerenciar receitas e dicionário
+              </Link>
+            )}
+            {(canEdit(auth.roles) || auth.roles.includes("teacher")) && (
+              <Link to="/gestao" className="editorial-button">
+                Gerenciar cursos e acervo
               </Link>
             )}
           </div>

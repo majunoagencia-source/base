@@ -228,3 +228,10 @@ Complemento 0.15: www respondeu HTTP 200 sem redirecionamento na auditoria.
 Servidor agora prevê 308 de GET/HEAD do alias conhecido para domínio principal,
 preservando caminho/query. Outros hosts e métodos não são redirecionados; conferir
 na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.
+
+## Navegação 0.16
+
+Home passa a abrir módulos em rotas reais; âncoras ficam para acessibilidade e receitas
+locais da edição inicial. Footer distingue módulos existentes de expansões futuras.
+Busca mantém GET funcional sem JS e botão explícito. Lista de compras usa catálogo
+atual também no efeito de montagem. Auditoria e evidências em AUDIT.md.

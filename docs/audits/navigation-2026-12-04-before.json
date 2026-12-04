@@ -1,0 +1,510 @@
+{
+  "date": "2026-12-04T11:05:57.808Z",
+  "origin": "https://basegastronomia.com.br",
+  "pages": [
+    {
+      "path": "/",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/",
+      "title": "BASE — Portal Gastronômico",
+      "h1": "Escargots à bourguignonne",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Manteiga, alho e salsa: um clássico de bistrô em versão de apresentação, ainda não testada pela BASE.",
+        "Receita demonstrativa, ainda não validada em cozinha experimental. Cronômetros funcionam com a página aberta; não substituem a verificação do ponto.",
+        "Receita demonstrativa, ainda não validada em cozinha experimental. Cronômetros funcionam com a página aberta; não substituem a verificação do ponto.",
+        "Receita demonstrativa, ainda não validada em cozinha experimental. Cronômetros funcionam com a página aberta; não substituem a verificação do ponto.",
+        "Curso planejado · Ainda indisponível",
+        "Curso planejado · Ainda indisponível",
+        "Curso planejado · Ainda indisponível",
+        "Vitrine ilustrativa. Produtos e links de afiliados ainda não cadastrados."
+      ],
+      "links": 58
+    },
+    {
+      "path": "/conta",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/conta",
+      "title": "Conta — BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 27
+    },
+    {
+      "path": "/receitas/escargots-a-bourguignonne",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/receitas/escargots-a-bourguignonne",
+      "title": "Escargots à bourguignonne — BASE",
+      "h1": "Escargots à bourguignonne",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Manteiga, alho e salsa: um clássico de bistrô em versão de apresentação, ainda não testada pela BASE."
+      ],
+      "links": 31
+    },
+    {
+      "path": "/receitas/pao-de-queijo-de-polvilho-escaldado",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/receitas/pao-de-queijo-de-polvilho-escaldado",
+      "title": "Pão de queijo de polvilho escaldado — BASE",
+      "h1": "Pão de queijo de polvilho escaldado",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 31
+    },
+    {
+      "path": "/membros",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/membros",
+      "title": "Meu caderno | BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 3
+    },
+    {
+      "path": "/academia",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/academia",
+      "title": "Academia BASE — Aprender a cozinha",
+      "h1": "Academia BASE",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "A cozinha em profundidade: cursos, módulos e aulas para construir conhecimento. Nenhum certificado ou acesso pago é emitido sem seus requisitos.",
+        "O acervo está em preparação.",
+        "Nenhum curso foi publicado ainda. As primeiras trilhas estão planejadas abaixo; não são matrículas abertas."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/biblioteca",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/biblioteca",
+      "title": "Biblioteca BASE — Acervo gastronômico",
+      "h1": "Biblioteca BASE",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "O acervo está em preparação.",
+        "Nenhum material foi publicado ainda. Não disponibilizamos livros protegidos sem autorização."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/ferramentas",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/ferramentas",
+      "title": "Ferramentas culinárias — BASE",
+      "h1": "Ferramentas BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario",
+      "title": "Dicionário — BASE",
+      "h1": "Dicionário",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 40
+    },
+    {
+      "path": "/secao/receitas",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/receitas",
+      "title": "Receitas — BASE",
+      "h1": "Receitas",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/clube",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/clube",
+      "title": "Clube BASE — Conhecimento que reúne",
+      "h1": "Curiosidade é o que nos reúne.",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Uma assinatura para ampliar o acesso ao conhecimento. Pagamentos pelo Mercado Pago estão em preparação; as assinaturas ainda não estão disponíveis.",
+        "Os planos e preços ainda estão em configuração. Nenhum checkout está aberto."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/admin",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/admin",
+      "title": "Painel editorial — BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 12
+    },
+    {
+      "path": "/secao/historia",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/historia",
+      "title": "História — BASE",
+      "h1": "História",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/secao/tecnicas",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/tecnicas",
+      "title": "Técnicas — BASE",
+      "h1": "Técnicas",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 28
+    },
+    {
+      "path": "/secao/ciencia",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/ciencia",
+      "title": "Ciência — BASE",
+      "h1": "Ciência",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 28
+    },
+    {
+      "path": "/secao/conversas-a-mesa",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/conversas-a-mesa",
+      "title": "Conversas à Mesa — BASE",
+      "h1": "Conversas à Mesa",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 28
+    },
+    {
+      "path": "/secao/academia",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/academia",
+      "title": "Academia BASE — Aprender a cozinha",
+      "h1": "Academia BASE",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "A cozinha em profundidade: cursos, módulos e aulas para construir conhecimento. Nenhum certificado ou acesso pago é emitido sem seus requisitos.",
+        "O acervo está em preparação.",
+        "Nenhum curso foi publicado ainda. As primeiras trilhas estão planejadas abaixo; não são matrículas abertas."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/secao/biblioteca",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/biblioteca",
+      "title": "Biblioteca BASE — Acervo gastronômico",
+      "h1": "Biblioteca BASE",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "O acervo está em preparação.",
+        "Nenhum material foi publicado ainda. Não disponibilizamos livros protegidos sem autorização."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/secao/colunas",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/colunas",
+      "title": "Colunas — BASE",
+      "h1": "Colunas",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 28
+    },
+    {
+      "path": "/secao/laboratorio",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/laboratorio",
+      "title": "Laboratório BASE — BASE",
+      "h1": "Laboratório BASE",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Recurso futuro, previsto para a Fase 5. Ainda não disponível."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/secao/selecao",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/secao/selecao",
+      "title": "Seleção — BASE",
+      "h1": "Seleção",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Recurso futuro, previsto para a Fase 4. Ainda não disponível."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/secao/clube",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/clube",
+      "title": "Clube BASE — Conhecimento que reúne",
+      "h1": "Curiosidade é o que nos reúne.",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Uma assinatura para ampliar o acesso ao conhecimento. Pagamentos pelo Mercado Pago estão em preparação; as assinaturas ainda não estão disponíveis.",
+        "Os planos e preços ainda estão em configuração. Nenhum checkout está aberto."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/busca",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/busca?q=",
+      "title": "Busca — BASE",
+      "h1": "Busca",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 48
+    },
+    {
+      "path": "/compras",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/compras?r=",
+      "title": "Lista de compras — BASE",
+      "h1": "Lista de compras",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Nenhuma lista selecionada."
+      ],
+      "links": 27
+    },
+    {
+      "path": "/cozinha/pao-de-queijo-de-polvilho-escaldado",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/cozinha/pao-de-queijo-de-polvilho-escaldado",
+      "title": "Modo Cozinha — BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 27
+    },
+    {
+      "path": "/cozinha/escargots-a-bourguignonne",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/cozinha/escargots-a-bourguignonne",
+      "title": "Modo Cozinha — BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 27
+    },
+    {
+      "path": "/dicionario/apurar",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/apurar",
+      "title": "Apurar — Dicionário BASE",
+      "h1": "Apurar",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 30
+    },
+    {
+      "path": "/dicionario/branquear",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/branquear",
+      "title": "Branquear — Dicionário BASE",
+      "h1": "Branquear",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/brunoise",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/brunoise",
+      "title": "Brunoise — Dicionário BASE",
+      "h1": "Brunoise",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/dende",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/dende",
+      "title": "Dendê — Dicionário BASE",
+      "h1": "Dendê",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/escaldar",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/escaldar",
+      "title": "Escaldar — Dicionário BASE",
+      "h1": "Escaldar",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 30
+    },
+    {
+      "path": "/dicionario/gelatinizacao",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/gelatinizacao",
+      "title": "Gelatinização — Dicionário BASE",
+      "h1": "Gelatinização",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 30
+    },
+    {
+      "path": "/dicionario/julienne",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/julienne",
+      "title": "Julienne — Dicionário BASE",
+      "h1": "Julienne",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/maillard",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/maillard",
+      "title": "Reação de Maillard — Dicionário BASE",
+      "h1": "Reação de Maillard",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/panela-de-barro",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/panela-de-barro",
+      "title": "Panela de barro — Dicionário BASE",
+      "h1": "Panela de barro",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/polvilho",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/polvilho",
+      "title": "Polvilho — Dicionário BASE",
+      "h1": "Polvilho",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 30
+    },
+    {
+      "path": "/dicionario/reduzir",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/reduzir",
+      "title": "Reduzir — Dicionário BASE",
+      "h1": "Reduzir",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/refogar",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/refogar",
+      "title": "Refogar — Dicionário BASE",
+      "h1": "Refogar",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/dicionario/selar",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/dicionario/selar",
+      "title": "Selar — Dicionário BASE",
+      "h1": "Selar",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/editor-culinario",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/editor-culinario",
+      "title": "Receitas e dicionário — Gestão BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 12
+    },
+    {
+      "path": "/gestao",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/gestao",
+      "title": "Ensino e acervo — Gestão BASE",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 12
+    },
+    {
+      "path": "/artigos/a-panela-de-barro-e-o-tempo",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/artigos/a-panela-de-barro-e-o-tempo",
+      "title": "A panela de barro e o tempo: o que a moqueca ensina sobre a cozinha brasileira — BASE",
+      "h1": "A panela de barro e o tempo: o que a moqueca ensina sobre a cozinha brasileira",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/artigos/fogao-a-lenha-memoria-e-tecnica",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/artigos/fogao-a-lenha-memoria-e-tecnica",
+      "title": "Fogão a lenha: memória, fumaça e técnica — BASE",
+      "h1": "Fogão a lenha: memória, fumaça e técnica",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/artigos/a-mesa-como-lugar-de-conversa",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/artigos/a-mesa-como-lugar-de-conversa",
+      "title": "A mesa como lugar de conversa — BASE",
+      "h1": "A mesa como lugar de conversa",
+      "brokenAnchors": [],
+      "emptySignals": [
+        "Nenhuma pessoa entrevistada é citada nesta demonstração."
+      ],
+      "links": 29
+    },
+    {
+      "path": "/artigos/por-que-o-pao-de-queijo-cresce",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/artigos/por-que-o-pao-de-queijo-cresce",
+      "title": "Por que o pão de queijo cresce sem fermento? — BASE",
+      "h1": "Por que o pão de queijo cresce sem fermento?",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/artigos/o-corte-que-muda-o-sabor",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/artigos/o-corte-que-muda-o-sabor",
+      "title": "O corte que muda o sabor: cebola em fatias, cubos e brunoise — BASE",
+      "h1": "O corte que muda o sabor: cebola em fatias, cubos e brunoise",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    },
+    {
+      "path": "/artigos/despensa-brasileira-um-inventario",
+      "status": 200,
+      "final": "https://basegastronomia.com.br/artigos/despensa-brasileira-um-inventario",
+      "title": "Despensa brasileira: um inventário em aberto — BASE",
+      "h1": "Despensa brasileira: um inventário em aberto",
+      "brokenAnchors": [],
+      "emptySignals": [],
+      "links": 29
+    }
+  ],
+  "imagesChecked": 22,
+  "brokenImages": []
+}

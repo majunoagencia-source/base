@@ -230,3 +230,19 @@ gestão com noindex. Alias www retornou 308 para domínio principal preservando
 /conta e query após os commits f8ef326/e2b0dac/5cf5379. Home e conta no domínio
 principal mantêm 200, sem loop. robots anuncia sitemap. Não equivale a indexação
 Google ou validação de Search Console. Suite final 118 testes, tipos/lint/build aprovados.
+
+## Retomada após auditoria 0.16 — 04/12/2026
+
+Ler AUDIT.md e docs/audits/navigation-2026-12-04-before.json. 47 URLs e 22 imagens
+públicas verificadas inicialmente, sem 404/âncoras inexistentes. Principal defeito:
+menu da home preso à apresentação, módulos reais escondidos no rodapé. Corrigido.
+Banco sem conteúdo editorial/educacional publicado; isso é uma pendência central,
+não atribuir percentual de prontidão apenas pela quantidade de telas.
+Próximos: conteúdo revisado, primeiro curso/material real, QA autenticado, planos
+comerciais e gateway teste. Perfis/afiliados/newsletter/atlas ainda exigem código.
+
+
+Validação 0.16: 121 testes/24 arquivos, TypeScript, ESLint e build aprovados.
+Varredura local após correções: 44 URLs alcançáveis, sem falhas HTTP ou âncoras
+inexistentes; 22 imagens verificadas. Navegador a 390 px sem overflow da página;
+menu abriu Academia, busca explícita por escargots retornou um resultado.

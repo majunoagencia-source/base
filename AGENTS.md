@@ -132,3 +132,9 @@ SEO ainda exige conteúdos reais, revisão editorial, Search Console, canonical/
 www, desempenho e acompanhamento. Sitemap/SSR não garantem indexação ou posição.
 Fontes: https://tanstack.com/start/latest/docs/framework/react/guide/seo e
 https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap .
+
+## Auditoria 0.16
+
+Ler AUDIT.md antes de estimar completude. Preservar menu da home com destinos reais,
+busca global e distinção entre resumo demonstrativo e publicação. Não cadastrar
+demos como conteúdo real silenciosamente. Atalhos na conta seguem papéis; RLS é a autoridade.

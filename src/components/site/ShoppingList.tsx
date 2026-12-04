@@ -36,7 +36,7 @@ export function ShoppingList({
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (initialRecipes) {
-      setItems(makeShoppingList(parseSelections(initialRecipes)));
+      setItems(makeShoppingList(parseSelections(initialRecipes, recipes), recipes));
       return;
     }
     try {

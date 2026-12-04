@@ -58,21 +58,33 @@ function Busca() {
           apresentação.
         </p>
       )}
-      <form className="mt-8" action="/busca">
+      <form className="mt-8 flex items-end gap-4" action="/busca" method="get">
         <label htmlFor="q" className="sr-only">
           Termo
         </label>
         <input
+          key={q}
           id="q"
           name="q"
           defaultValue={q}
           className="w-full border-b border-foreground/40 bg-transparent py-2 font-serif text-2xl focus:outline-hidden"
           placeholder="Buscar"
         />
+        <button type="submit" className="editorial-button shrink-0">
+          Buscar
+        </button>
       </form>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Digite um termo e clique em Buscar ou pressione Enter.
+      </p>
       {q && (
         <p className="mt-6 text-sm text-muted-foreground">
           {results.length} resultado(s) para “{q}”.
+        </p>
+      )}
+      {q.trim() && results.length === 0 && (
+        <p role="status" className="mt-6">
+          Nenhum conteúdo encontrado. Tente outro termo ou explore o dicionário e as receitas.
         </p>
       )}
       <ul className="mt-6 divide-y divide-border">

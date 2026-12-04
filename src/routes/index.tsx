@@ -33,21 +33,22 @@ export const Route = createFileRoute("/")({
 });
 
 const navigation = [
-  ["Início", "inicio"],
-  ["Receitas", "receitas"],
-  ["História", "historia"],
-  ["Técnicas", "tecnicas"],
-  ["Ciência", "ciencia"],
-  ["Dicionário", "dicionario"],
-  ["Chefs", "chefs"],
-  ["Academia", "academia"],
-  ["Seleção", "selecao"],
+  ["Início", "/"],
+  ["Receitas", "/secao/receitas"],
+  ["História", "/secao/historia"],
+  ["Técnicas", "/secao/tecnicas"],
+  ["Ciência", "/secao/ciencia"],
+  ["Dicionário", "/dicionario"],
+  ["Academia", "/academia"],
+  ["Biblioteca", "/biblioteca"],
+  ["Ferramentas", "/ferramentas"],
+  ["Clube", "/clube"],
 ];
 
 const articles = [
   {
     image: "emulsion",
-    category: "Técnicas · 6 min",
+    category: "Técnicas · resumo ilustrativo",
     id: "tecnicas",
     title: "Emulsões: quando água e gordura se encontram",
     intro: "O que existe por trás de uma maionese bem feita?",
@@ -55,7 +56,7 @@ const articles = [
   },
   {
     image: "feijoada",
-    category: "História · 5 min",
+    category: "História · resumo ilustrativo",
     id: "historia",
     title: "As muitas histórias da feijoada",
     intro: "Comida, memória e a formação da cozinha brasileira.",
@@ -63,7 +64,7 @@ const articles = [
   },
   {
     image: "crust",
-    category: "Ciência · 4 min",
+    category: "Ciência · resumo ilustrativo",
     id: "ciencia",
     title: "O segredo da crosta dourada",
     intro: "Entenda a reação de Maillard e a construção do sabor.",
@@ -134,7 +135,7 @@ function Index(): ReactNode {
       </a>
       <div className="base-top">
         <span>Gastronomia • Ciência • Cultura</span>
-        <a href="#clube">
+        <a href="/clube">
           Conheça o Clube BASE <ArrowUpRight size={13} />
         </a>
       </div>
@@ -144,18 +145,19 @@ function Index(): ReactNode {
           type="button"
           aria-label="Menu de navegação"
           aria-expanded={menuOpen}
+          aria-controls="base-main-navigation"
           onClick={() => {
             setMenuOpen(!menuOpen);
           }}
         >
           <Menu size={23} />
         </button>
-        <a href="#inicio" className="base-brand" aria-label="BASE Portal Gastronômico, início">
+        <a href="/" className="base-brand" aria-label="BASE Portal Gastronômico, início">
           <span>BASE</span>
           <small>Portal Gastronômico</small>
         </a>
         <div className="base-header-actions">
-          <a className="base-icon" href="#busca" aria-label="Pesquisar matérias">
+          <a className="base-icon" href="/busca" aria-label="Pesquisar em toda a BASE">
             <Search size={23} />
           </a>
           <a className="base-icon" href="/conta" aria-label="Minha conta">
@@ -163,11 +165,15 @@ function Index(): ReactNode {
           </a>
         </div>
       </header>
-      <nav className={menuOpen ? "base-nav base-nav-open" : "base-nav"} aria-label="Menu principal">
-        {navigation.map(([label, id]) => (
+      <nav
+        id="base-main-navigation"
+        className={menuOpen ? "base-nav base-nav-open" : "base-nav"}
+        aria-label="Menu principal"
+      >
+        {navigation.map(([label, href]) => (
           <a
-            key={id}
-            href={"#" + id}
+            key={href}
+            href={href}
             onClick={() => {
               setMenuOpen(false);
             }}
@@ -212,8 +218,17 @@ function Index(): ReactNode {
                 <h3>{a.title}</h3>
                 <p>{a.intro}</p>
                 <details>
-                  <summary>Ler matéria</summary>
+                  <summary>Ler resumo</summary>
                   <p>{a.body}</p>
+                  <a className="base-text-link" href={"/secao/" + a.id}>
+                    Explorar{" "}
+                    {a.id === "tecnicas"
+                      ? "técnicas"
+                      : a.id === "historia"
+                        ? "história"
+                        : "ciência"}{" "}
+                    <ArrowUpRight size={15} />
+                  </a>
                 </details>
               </article>
             ))}
@@ -234,11 +249,11 @@ function Index(): ReactNode {
             <p className="base-kicker">História à mesa</p>
             <h2>Comida também é memória.</h2>
             <p>
-              Um país inteiro de sabores, tradições e histórias. O Atlas da Gastronomia Brasileira
-              nasce para valorizar esse patrimônio.
+              Um país inteiro de sabores, tradições e histórias. Explore a história da cozinha
+              brasileira; o Atlas por estados será uma etapa futura.
             </p>
-            <a href="#historia" className="base-text-link">
-              Leia sobre a feijoada <ArrowUpRight size={15} />
+            <a href="/secao/historia" className="base-text-link">
+              Explorar história da gastronomia <ArrowUpRight size={15} />
             </a>
           </div>
         </section>
@@ -264,6 +279,9 @@ function Index(): ReactNode {
             ))}
             {terms.length === 0 ? <p>Nenhum termo encontrado.</p> : null}
           </div>
+          <a className="base-text-link" href="/dicionario">
+            Abrir dicionário completo <ArrowUpRight size={15} />
+          </a>
         </section>
         <section className="base-section" id="chefs">
           <Heading label="Pessoas que transformam a cozinha" title="Conversas à mesa." />
@@ -283,10 +301,16 @@ function Index(): ReactNode {
             Imagens ilustrativas. Perfis profissionais e entrevistas serão publicados após cadastro
             e revisão.
           </p>
+          <a className="base-text-link" href="/secao/conversas-a-mesa">
+            Explorar Conversas à Mesa <ArrowUpRight size={15} />
+          </a>
         </section>
         <section className="base-academy" id="academia">
           <Heading label="Aprendizado sem atalhos" title="Academia BASE." />
-          <p>Cursos, biblioteca digital e conteúdos para ir além das receitas.</p>
+          <p>
+            Explore os cursos e materiais da BASE. Os temas abaixo estão em preparação, sem
+            matrícula aberta.
+          </p>
           <div className="base-three">
             {[
               ["course", "Fundamentos da cozinha"],
@@ -300,12 +324,12 @@ function Index(): ReactNode {
               </article>
             ))}
           </div>
-          <a className="base-button base-button-gold" href="#clube">
-            Conheça o Clube BASE <ArrowUpRight size={16} />
+          <a className="base-button base-button-gold" href="/academia">
+            Abrir catálogo da Academia <ArrowUpRight size={16} />
           </a>
         </section>
         <section className="base-section" id="selecao">
-          <Heading label="Curadoria profissional" title="Seleção BASE." />
+          <Heading label="Em preparação · ainda sem produtos" title="Seleção BASE." />
           <p>Utensílios e equipamentos para cozinhar melhor.</p>
           <div className="base-four">
             {[
@@ -344,8 +368,8 @@ function Index(): ReactNode {
         </div>
         <p>Para quem quer entender a cozinha, não apenas cozinhar.</p>
         <nav aria-label="Navegação de rodapé">
-          {navigation.map(([label, id]) => (
-            <a key={id} href={"#" + id}>
+          {navigation.map(([label, href]) => (
+            <a key={href} href={href}>
               {label}
             </a>
           ))}

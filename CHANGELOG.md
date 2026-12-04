@@ -263,3 +263,17 @@ gestão com noindex. Alias www retornou 308 para domínio principal preservando
 /conta e query após os commits f8ef326/e2b0dac/5cf5379. Home e conta no domínio
 principal mantêm 200, sem loop. robots anuncia sitemap. Não equivale a indexação
 Google ou validação de Search Console. Suite final 118 testes, tipos/lint/build aprovados.
+
+## 0.16 — 04/12/2026
+
+Auditoria de links, controles e conteúdo em AUDIT.md. Menu da home e CTA Academia
+apontam aos módulos, lupa abre busca global, rodapé corrigido, resumos sem minutos
+fictícios e vitrines futuras sinalizadas. Conta ganhou atalhos por papel. Corrigido
+carregamento de lista de compras com receitas publicadas. Busca ganhou botão e
+estado sem resultados. Inventário do banco confirmado sem fabricar publicações.
+
+
+Validação 0.16: 121 testes/24 arquivos, TypeScript, ESLint e build aprovados.
+Varredura local após correções: 44 URLs alcançáveis, sem falhas HTTP ou âncoras
+inexistentes; 22 imagens verificadas. Navegador a 390 px sem overflow da página;
+menu abriu Academia, busca explícita por escargots retornou um resultado.
