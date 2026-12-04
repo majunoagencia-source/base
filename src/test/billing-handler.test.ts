@@ -886,3 +886,44 @@ describe("Coupon checkout and validation window", () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Administrative creation recovery", () => {
+  it("recovers only the existing validated subscription without another provider POST", async () => {
+    const calls: Array<{ url: string; method: string }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+        const url = String(input),
+          method = options?.method ?? "GET";
+        calls.push({ url, method });
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.includes("/rest/v1/user_roles")) return response([{ role: "admin" }]);
+        if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        if (url.includes("/rest/v1/billing_intents") && method === "GET")
+          return response(liveIntent);
+        if (url.includes("/preapproval/search?"))
+          return response({
+            paging: { total: 1 },
+            results: [{ id: "sub-1", external_reference: intent.id }],
+          });
+        if (url.endsWith("/preapproval/sub-1"))
+          return response({
+            ...liveSub,
+            status: "pending",
+            init_point:
+              "https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=sub-1",
+          });
+        if (url.includes("/rest/v1/billing_intents") && method === "PATCH")
+          return new Response(null, { status: 204 });
+        throw Error("Unexpected request");
+      }),
+    );
+    const result = await handleBilling(req("inspect"), env(liveConfig));
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ inspection: "recovered" });
+    expect(calls.some((c) => c.url.includes("api.mercadopago.com") && c.method !== "GET")).toBe(
+      false,
+    );
+  });
+});

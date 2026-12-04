@@ -1,5 +1,6 @@
+import { MemberAccess } from "@/components/site/MemberAccess";
 import { CouponCheckout } from "@/components/site/CouponCheckout";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { z } from "zod";
 import { publicEditorialClient } from "@/lib/editorial";
@@ -13,6 +14,9 @@ const planSchema = z.object({
   benefits: z.array(z.string()),
 });
 export const Route = createFileRoute("/clube")({
+  validateSearch: (search: Record<string, unknown>): { retorno?: "pagamento" | undefined } => ({
+    retorno: search["retorno"] === "pagamento" ? ("pagamento" as const) : undefined,
+  }),
   loader: async () => {
     const { data, error } = await publicEditorialClient()
       .from("plans")
@@ -44,11 +48,16 @@ export const Route = createFileRoute("/clube")({
 });
 function ClubPage() {
   const plans = Route.useLoaderData();
+  const { retorno } = Route.useSearch();
   const { user } = useAuth();
   const [subscriptions, setSubscriptions] = useState<
     Array<{ status: string; current_period_end: string }>
   >([]);
   const [message, setMessage] = useState("");
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (message) statusRef.current?.focus();
+  }, [message]);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [testMode, setTestMode] = useState(true);
@@ -196,9 +205,19 @@ function ClubPage() {
         Os valores e a periodicidade aparecem antes da contratação. O acesso premium é liberado
         somente após a confirmação do pagamento.
       </p>
-      <p role="status" className="mt-5">
+      <Link to="/conta" className="text-link mt-5 inline-block">
+        Ir para Meu espaço
+      </Link>
+      <p ref={statusRef} tabIndex={-1} role="status" className="mt-5">
         {message}
       </p>
+      {user && retorno === "pagamento" && <MemberAccess userId={user.id} paymentReturn />}
+      {!user && (
+        <p className="mt-5">
+          Para assinar, entre ou crie sua conta. Depois do pagamento confirmado, seu acesso ficará
+          disponível em Meu espaço.
+        </p>
+      )}
       {plans.length > 0 ? (
         <div className="mt-9 grid gap-7 md:grid-cols-2">
           {plans.map((plan) => (
@@ -236,8 +255,8 @@ function ClubPage() {
                   checkout={(body) => void billing("checkout", body)}
                 />
               ) : (
-                <Link to="/conta" className="editorial-button">
-                  Entrar na conta
+                <Link to="/conta" search={{ next: "clube" }} className="editorial-button">
+                  Entrar ou criar conta para assinar
                 </Link>
               )}
             </section>

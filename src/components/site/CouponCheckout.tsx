@@ -161,13 +161,15 @@ export function CouponCheckout({
           })
         }
       >
-        {!enabled
-          ? "Assinaturas indisponíveis"
-          : testMode
-            ? "Abrir checkout de teste"
-            : offer
-              ? `Assinar por ${money(offer.price_cents)}`
-              : "Assinar com Mercado Pago"}
+        {busy
+          ? "Preparando pagamento…"
+          : !enabled
+            ? "Assinaturas indisponíveis"
+            : testMode
+              ? "Abrir checkout de teste"
+              : offer
+                ? `Assinar por ${money(offer.price_cents)}`
+                : "Assinar com Mercado Pago"}
       </button>
     </div>
   );

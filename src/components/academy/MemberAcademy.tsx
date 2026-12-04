@@ -1,3 +1,4 @@
+import { hasPaidAccess } from "@/lib/membership";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { z } from "zod";
@@ -27,7 +28,7 @@ export function MemberAcademy({ userId }: { userId: string }) {
     setCertificates([]);
     void (async () => {
       const client = getSupabase();
-      const [p, c] = await Promise.all([
+      const [p, c, subscription] = await Promise.all([
         client
           .from("lesson_progress")
           .select("completed,lesson:lessons(module:course_modules(course:courses(id,title,slug)))")
@@ -37,8 +38,10 @@ export function MemberAcademy({ userId }: { userId: string }) {
           .select("*")
           .eq("user_id", userId)
           .order("issued_at", { ascending: false }),
+        client.from("subscriptions").select("status,current_period_end").eq("user_id", userId),
       ]);
-      if (p.error || c.error) throw new Error("Não foi possível carregar sua Academia.");
+      if (p.error || c.error || subscription.error)
+        throw new Error("Não foi possível carregar sua Academia.");
       const grouped = new Map<
         string,
         { id: string; title: string; slug: string; completed: number }
@@ -49,6 +52,22 @@ export function MemberAcademy({ userId }: { userId: string }) {
           const current = grouped.get(course.id) ?? { ...course, completed: 0 };
           if (entry.completed) current.completed++;
           grouped.set(course.id, current);
+        }
+      }
+      const subscriptions = z
+        .array(z.object({ status: z.string(), current_period_end: z.string() }))
+        .parse(subscription.data);
+      if (hasPaidAccess(subscriptions)) {
+        const included = await client
+          .from("courses")
+          .select("id,title,slug")
+          .eq("published", true)
+          .eq("access_level", "premium");
+        if (included.error) throw included.error;
+        for (const course of z
+          .array(z.object({ id: z.uuid(), title: z.string(), slug: z.string() }))
+          .parse(included.data)) {
+          if (!grouped.has(course.id)) grouped.set(course.id, { ...course, completed: 0 });
         }
       }
       if (active) {

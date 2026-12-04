@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Account } from "@/components/site/Account";
 export const Route = createFileRoute("/conta")({
+  validateSearch: (search: Record<string, unknown>): { next?: "clube" | undefined } => ({
+    next: search["next"] === "clube" ? ("clube" as const) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Conta — BASE" },
@@ -12,5 +15,10 @@ export const Route = createFileRoute("/conta")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  component: Account,
+  component: AccountPage,
 });
+
+function AccountPage() {
+  const { next } = Route.useSearch();
+  return <Account next={next} />;
+}

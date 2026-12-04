@@ -49,6 +49,35 @@ export function BillingConnection() {
       >
         {busy ? "Verificando…" : "Verificar conexão"}
       </button>
+      <button
+        type="button"
+        className="text-link mt-5 ml-5"
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setMessage("");
+          try {
+            const r = await getSupabase().functions.invoke("base-billing/inspect", { body: {} });
+            if (r.error)
+              throw new Error(
+                "Não foi possível conferir a tentativa. Aguarde 30 segundos e tente novamente.",
+              );
+            const result = z
+              .object({
+                inspection: z.enum(["no_pending_creation", "not_found", "recovered"]),
+                message: z.string().optional(),
+              })
+              .parse(r.data);
+            setMessage(result.message ?? "Nenhuma criação inconclusiva encontrada nesta conta.");
+          } catch (e) {
+            setMessage(e instanceof Error ? e.message : "Não foi possível verificar.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        Verificar tentativa de assinatura
+      </button>
       <p className="mt-4" role="status">
         {message}
       </p>

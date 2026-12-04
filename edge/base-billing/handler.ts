@@ -212,7 +212,7 @@ export async function handleBilling(
       }
       return json({ received: true });
     }
-    if (!["checkout", "cancel", "history", "verify", "quote"].includes(route ?? "")) {
+    if (!["checkout", "cancel", "history", "verify", "quote", "inspect"].includes(route ?? "")) {
       return json({ error: "Not found" }, 404, cors);
     }
     if (origin !== site) {
@@ -232,7 +232,7 @@ export async function handleBilling(
     }
     if (production && (!user.email || !user.email_confirmed_at))
       return json({ error: "Confirme seu e-mail antes de gerenciar uma assinatura." }, 403, cors);
-    if (route === "verify") {
+    if (route === "verify" || route === "inspect") {
       const roles = await admin
         .from("user_roles")
         .select("role")
@@ -245,6 +245,54 @@ export async function handleBilling(
       if (checkLimit.error || !checkLimit.data)
         return json({ error: "Aguarde 30 segundos antes de verificar novamente." }, 429, cors);
       await mp.verifySeller();
+      if (route === "inspect") {
+        const row = await admin
+          .from("billing_intents")
+          .select("*")
+          .eq("user_id", user.id)
+          .eq("billing_mode", mode)
+          .eq("state", "creating")
+          .maybeSingle();
+        if (row.error) throw new Error("Intent unavailable");
+        if (!row.data) return json({ inspection: "no_pending_creation" }, 200, cors);
+        const intent = intentSchema.parse(row.data);
+        const found = await mp.findByReference(intent.id);
+        if (!found)
+          return json(
+            {
+              inspection: "not_found",
+              message:
+                "Nenhuma assinatura com esta referência foi encontrada na consulta completa ao vendedor. A tentativa continua preservada para conferência.",
+            },
+            200,
+            cors,
+          );
+        const sub = subSchema.parse(
+          await mp.request("/preapproval/" + resource.parse(found["id"])),
+        );
+        mp.validateSubscription(sub, intent);
+        const target = checkoutUrl(z.string().parse(sub["init_point"]), sub.id);
+        const saved = await admin
+          .from("billing_intents")
+          .update({
+            provider_subscription_id: sub.id,
+            checkout_url: target,
+            state: sub.status,
+            provider_version: sub.version,
+          })
+          .eq("id", intent.id)
+          .eq("state", "creating");
+        if (saved.error) throw new Error("Persistence unavailable");
+        return json(
+          {
+            inspection: "recovered",
+            message:
+              "Assinatura localizada e link recuperado. Nenhuma nova assinatura ou cobrança foi criada.",
+          },
+          200,
+          cors,
+        );
+      }
       return json(
         { verified: true, test_mode: !production, checkout_enabled: checkoutEnabled },
         200,

@@ -84,6 +84,34 @@ export class MercadoPago {
     if (this.mode !== "test") throw new Error("Test seller required");
     await this.verifySeller();
   }
+  async findByReference(reference: string): Promise<Record<string, unknown> | null> {
+    const found: Array<Record<string, unknown>> = [];
+    // Scan the authenticated seller's complete bounded catalogue. Do not assume
+    // an unsupported search filter proves absence or expose other buyers' data.
+    for (let offset = 0; offset < 1000; offset += 100) {
+      const page = await this.request("/preapproval/search?limit=100&offset=" + offset);
+      const paging = page["paging"] as Record<string, unknown> | undefined;
+      const total = paging?.["total"];
+      const results = page["results"];
+      if (
+        !Number.isSafeInteger(total) ||
+        Number(total) < 0 ||
+        Number(total) > 1000 ||
+        !Array.isArray(results)
+      )
+        throw new Error("Provider search incomplete");
+      for (const row of results) {
+        if (!row || typeof row !== "object") throw new Error("Invalid search result");
+        if (row.external_reference === reference) found.push(row);
+      }
+      if (offset + results.length >= Number(total)) {
+        if (found.length > 1) throw new Error("Ambiguous provider subscription");
+        return found[0] ?? null;
+      }
+      if (results.length !== 100) throw new Error("Provider search incomplete");
+    }
+    throw new Error("Provider search incomplete");
+  }
   async create(terms: Terms, reason: string, email: string, site: string) {
     return this.request("/preapproval", "POST", {
       reason,
@@ -95,7 +123,7 @@ export class MercadoPago {
         transaction_amount: terms.price_cents / 100,
         currency_id: "BRL",
       },
-      back_url: site + "/clube",
+      back_url: site + "/clube?retorno=pagamento",
       status: "pending",
     });
   }

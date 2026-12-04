@@ -1,3 +1,4 @@
+import { MemberAccess } from "./MemberAccess";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -14,7 +15,7 @@ const favoriteSchema = z.object({
 });
 const collectionSchema = z.object({ id: z.uuid(), name: z.string() });
 
-export function Account() {
+export function Account({ next }: { next?: "clube" | undefined } = {}) {
   const auth = useAuth();
   const [mode, setMode] = useState<"login" | "register" | "recover" | "password">("login");
   const [email, setEmail] = useState("");
@@ -29,6 +30,10 @@ export function Account() {
       setConfirmation("");
     }
   }, [auth.recoveryRequired]);
+  useEffect(() => {
+    if (auth.user && !auth.loading && !auth.recoveryRequired && next === "clube")
+      window.location.assign("/clube");
+  }, [auth.user, auth.loading, auth.recoveryRequired, next]);
   async function submit(event: FormEvent) {
     event.preventDefault();
     setMessage("");
@@ -167,11 +172,18 @@ export function Account() {
               </Link>
             )}
           </div>
+          <MemberAccess key={"access" + auth.user.id} userId={auth.user.id} />
           <MemberSpace key={auth.user.id} userId={auth.user.id} />
           <MemberAcademy key={"academy" + auth.user.id} userId={auth.user.id} />
         </>
       ) : (
         <div className="mt-8 max-w-lg">
+          {next === "clube" && (
+            <p className="mb-5">
+              Entre ou crie sua conta para continuar a assinatura. O acesso ficará vinculado a esta
+              conta após a confirmação do pagamento.
+            </p>
+          )}
           {mode !== "password" && (
             <div className="mb-6 flex flex-wrap gap-5" role="group" aria-label="Acesso à conta">
               {(
@@ -261,8 +273,9 @@ export function Account() {
             </button>
           </form>
           <p className="mt-6 text-sm text-muted-foreground">
-            A conta gratuita permite salvar leituras e organizar coleções. Assinaturas e pagamentos
-            ainda não estão disponíveis. Nunca solicitamos sua senha fora deste formulário.
+            A conta gratuita permite salvar leituras e organizar coleções. Os planos e a
+            disponibilidade de contratação estão no Clube BASE. Nunca solicitamos sua senha fora
+            deste formulário.
           </p>
         </div>
       )}

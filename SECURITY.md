@@ -246,3 +246,30 @@ Remover restrição somente ao preparar lançamento comercial.
 SQL billing-coupons passou com rollback: cálculo, snapshot, conta/ambiente, validade,
 limite de uso, preço alterado, mínimo, throttle separado e cliente sem poderes.
 Deno check aprovado. Advisor ainda aponta proteção de senhas vazadas desativada.
+
+
+## Compra e entrega — 04/12/2026
+
+Diagnóstico real: tentativa de R$ 1,94 ficou creating, sem provider_subscription_id
+ou checkout_url. Logs confirmaram /checkout 502 seguido por 429 após repetição.
+Não atribuir o erro ao login nem afirmar ausência de assinatura no provedor sem
+consulta canônica. Reserva e uso do cupom permanecem preservados.
+
+Implementados: entrar/criar conta com retorno permitido apenas a /clube; painel
+Minha assinatura no espaço do membro; back_url /clube?retorno=pagamento. Retorno
+consulta subscriptions do dono por até 60s e só redireciona a /conta com status
+active e período pago futuro. URL de retorno não concede premium. Cursos premium
+publicados aparecem no espaço do assinante sem exigir progresso anterior. RLS
+continua protegendo aulas/arquivos; apresentação demonstrativa atual é pública.
+
+Gestão inclui Verificar tentativa de assinatura: apenas admin/superadmin, origem
+exata, throttle 30s, busca completa limitada a 1000 assinaturas do vendedor. Exige
+referência exata e valida termos canônicos antes de recuperar link existente; não
+cria assinatura ou cobrança, não libera reserva se não encontrar, não decrementa
+uso do cupom. Resultado vazio/parcial/ambíguo não autoriza nova compra automática.
+
+Botão informa preparação e erros recebem foco para não parecerem sem efeito.
+Para E2E da entrega, usar conta comum e conteúdo premium de demonstração: conta
+administrativa e curso público não provam restrição de assinante. Nenhum pagamento
+confirmado nesta etapa. Próximo: inspecionar tentativa no provedor pela gestão,
+resolver causa comprovada e só então devolver o checkout ao titular.

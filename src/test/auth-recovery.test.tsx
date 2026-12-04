@@ -7,6 +7,7 @@ import { AuthProvider } from "@/lib/auth";
 import { useAuth } from "@/lib/auth-context";
 const mocks = vi.hoisted(() => ({
   getUser: vi.fn(),
+  navigate: vi.fn(),
   roles: vi.fn(),
   subscribe: vi.fn(),
   updateUser: vi.fn(),
@@ -22,6 +23,7 @@ vi.mock("@/lib/supabase/client", () => ({
   }),
 }));
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => mocks.navigate,
   Link: ({ children }: { children: ReactNode }) => <a href="/conta">{children}</a>,
 }));
 let notify: (event: AuthChangeEvent, session: Session | null) => void;

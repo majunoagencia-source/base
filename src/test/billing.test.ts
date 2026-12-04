@@ -148,7 +148,7 @@ describe("Adaptador Mercado Pago", () => {
         transaction_amount: 24.5,
         currency_id: "BRL",
       },
-      back_url: "https://base.example/clube",
+      back_url: "https://base.example/clube?retorno=pagamento",
       status: "pending",
     });
     expect(options?.redirect).toBe("error");
@@ -263,5 +263,47 @@ describe("Production merchant and payment validation", () => {
         "sub-1",
       ).period_end,
     ).toBe("2027-01-31T12:00:00.000Z");
+  });
+});
+
+describe("Recovery search", () => {
+  const json = (data: unknown) =>
+    new Response(JSON.stringify(data), { headers: { "content-type": "application/json" } });
+  it("finds only an exact external reference without creating a subscription", async () => {
+    const transport = vi.fn(async () =>
+      json({
+        paging: { total: 2 },
+        results: [
+          { id: "other", external_reference: "other" },
+          { id: "target", external_reference: "wanted" },
+        ],
+      }),
+    );
+    expect(
+      await new MercadoPago("secret", "42", transport).findByReference("wanted"),
+    ).toMatchObject({ id: "target" });
+    expect(transport.mock.calls).toHaveLength(1);
+  });
+  it("does not treat partial or ambiguous results as absence", async () => {
+    await expect(
+      new MercadoPago("secret", "42", async () =>
+        json({ paging: { total: 101 }, results: [] }),
+      ).findByReference("wanted"),
+    ).rejects.toThrow("incomplete");
+    await expect(
+      new MercadoPago("secret", "42", async () =>
+        json({
+          paging: { total: 2 },
+          results: [{ external_reference: "wanted" }, { external_reference: "wanted" }],
+        }),
+      ).findByReference("wanted"),
+    ).rejects.toThrow("Ambiguous");
+  });
+  it("returns absence only after a complete scan", async () => {
+    expect(
+      await new MercadoPago("secret", "42", async () =>
+        json({ paging: { total: 0 }, results: [] }),
+      ).findByReference("wanted"),
+    ).toBeNull();
   });
 });
