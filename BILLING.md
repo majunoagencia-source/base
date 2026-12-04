@@ -162,3 +162,21 @@ Deno check aprovado. Advisor ainda aponta proteção de senhas vazadas desativad
 
 Validação 0.18: 141 testes/25 arquivos, TypeScript, ESLint, build e Deno check
 aprovados. Backend de cupons implantado como base-billing v10.
+
+
+## Validação real preparada — 04/12/2026
+
+Deploy de a9c8692 confirmado no domínio: formulário Cupons de desconto presente.
+Pelo painel autenticado, cadastrado cupom de 98%, um uso, restrito à conta do titular,
+válido até 06/12/2026 23:59 no horário local usado no formulário. Plano anual ativo.
+Runtime confirmou test_mode=false, configured=true, checkout_enabled=true e
+validation_only=true. BASE_BILLING_VALIDATION_USER_ID restringe o checkout ao titular
+e obriga uso de cupom; não é abertura comercial para outros membros.
+
+Navegador publicado /clube confirmou aplicação autenticada: de R$ 97 para R$ 1,94
+por ano, aviso de mesmo desconto nas renovações e botão Assinar por R$ 1,94.
+Cupom aplicado não consome uso nem cria assinatura: usado 0/1, banco sem intenções
+e pagamentos. Próximo passo é o titular abrir o checkout e pagar, conferindo o
+valor no provedor. Depois verificar notificação assinada, pagamento e acesso real,
+cancelar recorrência de validação com o titular e fechar a janela restrita.
+Não houve confirmação de que o provedor aceitará esse valor até abrir seu checkout.
