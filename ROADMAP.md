@@ -315,9 +315,15 @@ Plano anual real cadastrado inativo; sem tentativas, assinaturas ou pagamentos.
 Três suítes SQL (billing-production, learning-billing, mercado-pago) passaram com
 rollback. Advisor aponta proteção contra senhas vazadas desativada.
 
-Pendência concreta: dashboard atual não tem permissão para Secrets. /status segue
-em teste, configured=false e checkout_enabled=false. Salvar credenciais/parâmetros
-com conta autorizada, verificar recebedor na gestão e validar fluxo real com titular.
+Acesso a Secrets recuperado após recarregar o dashboard. Parâmetros de produção
+salvos e verificados: /status test_mode=false, configured=false e
+checkout_enabled=false. Faltam MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET; campos privados
+preparados para colagem manual pelo titular. Depois verificar recebedor na gestão
+e validar fluxo real com o titular.
 Não ativar comercialmente antes de revisar conteúdo/benefícios e cancelamento:
 acesso atualmente acaba imediatamente ao cancelar. Reconciliação periódica,
 reembolso automático, cupons e troca de plano pendentes. Detalhes em BILLING.md.
+
+Deploy confirmado no domínio após 52b8416/a745ddc: /clube e /gestao HTTP 200;
+assets publicados incluem checkout_enabled, aviso de renovação automática e
+Verificar conexão. Confirma entrega do código, não autenticação ou pagamento real.

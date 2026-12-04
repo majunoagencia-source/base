@@ -10,11 +10,11 @@ Backend base-billing v7 implantado, migration 20261204120910 aplicada. Plano rea
 Clube BASE Anual: year, 9700 centavos, BRL, active=false. Nenhuma assinatura,
 tentativa ou pagamento persistido. Não houve cobrança real.
 
-Último POST /status: HTTP 200, test_mode=true, configured=false,
-checkout_enabled=false. Portanto os parâmetros de produção ainda não estão ativos.
-O dashboard atual mostra falta de permissão para ver Secrets; entrar na conta com
-acesso ao projeto. Não declarar integração funcionando enquanto faltarem credenciais
-e validação real. A tentativa anterior de salvar parâmetros não foi confirmada.
+Último POST /status: HTTP 200, test_mode=false, configured=false,
+checkout_enabled=false. Parâmetros de produção salvos e conferidos no dashboard e
+no runtime. O aviso temporário de falta de permissão sumiu após recarregar a página.
+Faltam MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET; campos privados preparados para o
+titular colar diretamente. Não declarar integração funcionando sem chaves e E2E.
 
 ## Configuração privada de produção
 
@@ -108,3 +108,7 @@ ser publicado e revisado antes da divulgação comercial.
 - [Criar assinatura](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/create-preapproval/post)
 - [Consultar assinatura](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/get-preapproval/get)
 - [Webhooks](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/resources/notifications/webhooks)
+
+Deploy confirmado no domínio após 52b8416/a745ddc: /clube e /gestao HTTP 200;
+assets publicados incluem checkout_enabled, aviso de renovação automática e
+Verificar conexão. Confirma entrega do código, não autenticação ou pagamento real.
