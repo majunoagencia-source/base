@@ -140,4 +140,3 @@ https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitem
 Ler AUDIT.md antes de estimar completude. Preservar menu da home com destinos reais,
 busca global e distinção entre resumo demonstrativo e publicação. Não cadastrar
 demos como conteúdo real silenciosamente. Atalhos na conta seguem papéis; RLS é a autoridade.
-
