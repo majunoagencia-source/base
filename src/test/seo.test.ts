@@ -40,6 +40,18 @@ describe("SEO boundaries", () => {
     );
     expect(response?.status).toBe(308);
     expect(response?.headers.get("location")).toBe("https://basegastronomia.com.br/conta?teste=1");
+    expect(
+      canonicalRedirect(
+        new Request("http://localhost/conta", { headers: { host: "www.basegastronomia.com.br" } }),
+      )?.status,
+    ).toBe(308);
+    expect(
+      canonicalRedirect(
+        new Request("http://localhost/conta", {
+          headers: { "x-forwarded-host": "www.basegastronomia.com.br" },
+        }),
+      )?.status,
+    ).toBe(308);
     expect(canonicalRedirect(new Request("https://basegastronomia.com.br/"))).toBeNull();
     expect(canonicalRedirect(new Request("https://evil.example/"))).toBeNull();
     expect(

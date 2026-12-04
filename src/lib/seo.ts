@@ -74,7 +74,13 @@ export function sitemapXml(paths: Array<{ path: string; modified?: string }>): s
 /** Redirect only the known alias, never an arbitrary Host supplied by the request. */
 export function canonicalRedirect(request: Request): Response | null {
   const url = new URL(request.url);
-  if (url.hostname !== "www.basegastronomia.com.br" || !["GET", "HEAD"].includes(request.method))
+  const alias = "www.basegastronomia.com.br";
+  const host = request.headers.get("host")?.toLowerCase();
+  const forwardedHost = request.headers.get("x-forwarded-host")?.toLowerCase();
+  if (
+    (url.hostname !== alias && host !== alias && forwardedHost !== alias) ||
+    !["GET", "HEAD"].includes(request.method)
+  )
     return null;
   return new Response(null, {
     status: 308,

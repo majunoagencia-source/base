@@ -250,3 +250,8 @@ preservando caminho/query. Outros hosts e métodos não são redirecionados; con
 na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.
 
 Validação final com redirecionamento: 118 testes/22 arquivos, TypeScript, ESLint e build aprovados.
+
+Ajuste adicional de alias: reconhece Host e x-forwarded-host com correspondência
+exata ao www conhecido quando o proxy reescreve a URL interna. Destino continua
+fixo, sem aceitar domínio externo; testes de proxy passaram. Verificação pública
+do 308 segue obrigatória antes de declarar o redirecionamento concluído.

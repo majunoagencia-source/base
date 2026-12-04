@@ -217,3 +217,8 @@ Complemento 0.15: www respondeu HTTP 200 sem redirecionamento na auditoria.
 Servidor agora prevê 308 de GET/HEAD do alias conhecido para domínio principal,
 preservando caminho/query. Outros hosts e métodos não são redirecionados; conferir
 na hospedagem após push, pois proxies podem alterar o host visto pelo servidor.
+
+Ajuste adicional de alias: reconhece Host e x-forwarded-host com correspondência
+exata ao www conhecido quando o proxy reescreve a URL interna. Destino continua
+fixo, sem aceitar domínio externo; testes de proxy passaram. Verificação pública
+do 308 segue obrigatória antes de declarar o redirecionamento concluído.
