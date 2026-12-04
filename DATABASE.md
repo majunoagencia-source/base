@@ -269,3 +269,18 @@ Remover restrição somente ao preparar lançamento comercial.
 SQL billing-coupons passou com rollback: cálculo, snapshot, conta/ambiente, validade,
 limite de uso, preço alterado, mínimo, throttle separado e cliente sem poderes.
 Deno check aprovado. Advisor ainda aponta proteção de senhas vazadas desativada.
+
+
+## Curso demonstrativo na home — 04/12/2026
+
+A pedido explícito do titular, cadastrado no CMS o curso público demonstrativo
+Gastronomia funcional com chef Max Cerqueira, slug
+gastronomia-funcional-chef-max-cerqueira. Descrição identifica apresentação, aulas
+e materiais em preparação e ausência de certificado. Sem módulos, videoaulas,
+progresso ou certificados fictícios. Registro editável em /gestao.
+
+Home consulta courseCatalog por SSR e destaca até três cursos publicados, com
+link real, descrição e imagem ilustrativa existente. Catálogo indisponível tem
+aviso; sem cursos mantém temas planejados. Despublicar remove o destaque na próxima
+consulta. Página /cursos/gastronomia-funcional-chef-max-cerqueira HTTP 200, título
+e identificação demonstrativa confirmados. Schema, RLS e pagamentos não alterados.

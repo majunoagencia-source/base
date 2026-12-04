@@ -8,11 +8,16 @@ import { publishedArticles } from "@/lib/editorial";
 import { RecipeOpening } from "@/components/home/RecipeOpening";
 import { culinaryCatalog } from "@/lib/culinary";
 import { RecipeLibrary } from "../components/base-recipe-library";
+import { courseCatalog } from "@/lib/learning";
 
 export const Route = createFileRoute("/")({
   loader: async () => {
-    const [publications, culinary] = await Promise.all([publishedArticles(), culinaryCatalog()]);
-    return { ...publications, culinary };
+    const [publications, culinary, courses] = await Promise.all([
+      publishedArticles(),
+      culinaryCatalog(),
+      courseCatalog().catch(() => null),
+    ]);
+    return { ...publications, culinary, courses };
   },
   head: () => ({
     meta: [
@@ -308,21 +313,42 @@ function Index(): ReactNode {
         <section className="base-academy" id="academia">
           <Heading label="Aprendizado sem atalhos" title="Academia BASE." />
           <p>
-            Explore os cursos e materiais da BASE. Os temas abaixo estão em preparação, sem
-            matrícula aberta.
+            Explore os cursos e materiais da BASE. Apresentações demonstrativas são identificadas no
+            catálogo; consulte cada curso para conhecer seu conteúdo disponível.
           </p>
+          {publications.courses === null && (
+            <p className="base-note">
+              O catálogo está temporariamente indisponível. Tente novamente em instantes.
+            </p>
+          )}
           <div className="base-three">
-            {[
-              ["course", "Fundamentos da cozinha"],
-              ["cake", "Quitandas & Quitutes"],
-              ["science", "Ciência do sabor"],
-            ].map(([image = "", title = ""]) => (
-              <article className="base-article" key={image}>
-                <Photo name={image} alt={title} />
-                <h3>{title}</h3>
-                <p className="base-note">Curso planejado · Ainda indisponível</p>
-              </article>
-            ))}
+            {publications.courses && publications.courses.length > 0
+              ? publications.courses.slice(0, 3).map((course) => (
+                  <article className="base-article" key={course.id}>
+                    <a
+                      href={"/cursos/" + encodeURIComponent(course.slug)}
+                      className="base-course-link"
+                    >
+                      <Photo name="science" alt="Composição gastronômica ilustrativa" />
+                      <h3>{course.title}</h3>
+                      <p className="base-note">{course.description}</p>
+                      <span className="base-text-link">
+                        Conhecer o curso <ArrowUpRight size={15} />
+                      </span>
+                    </a>
+                  </article>
+                ))
+              : [
+                  ["course", "Fundamentos da cozinha"],
+                  ["cake", "Quitandas & Quitutes"],
+                  ["science", "Ciência do sabor"],
+                ].map(([image = "", title = ""]) => (
+                  <article className="base-article" key={image}>
+                    <Photo name={image} alt={title} />
+                    <h3>{title}</h3>
+                    <p className="base-note">Curso planejado · Ainda indisponível</p>
+                  </article>
+                ))}
           </div>
           <a className="base-button base-button-gold" href="/academia">
             Abrir catálogo da Academia <ArrowUpRight size={16} />

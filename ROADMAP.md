@@ -395,3 +395,18 @@ e pagamentos. Próximo passo é o titular abrir o checkout e pagar, conferindo o
 valor no provedor. Depois verificar notificação assinada, pagamento e acesso real,
 cancelar recorrência de validação com o titular e fechar a janela restrita.
 Não houve confirmação de que o provedor aceitará esse valor até abrir seu checkout.
+
+
+## Curso demonstrativo na home — 04/12/2026
+
+A pedido explícito do titular, cadastrado no CMS o curso público demonstrativo
+Gastronomia funcional com chef Max Cerqueira, slug
+gastronomia-funcional-chef-max-cerqueira. Descrição identifica apresentação, aulas
+e materiais em preparação e ausência de certificado. Sem módulos, videoaulas,
+progresso ou certificados fictícios. Registro editável em /gestao.
+
+Home consulta courseCatalog por SSR e destaca até três cursos publicados, com
+link real, descrição e imagem ilustrativa existente. Catálogo indisponível tem
+aviso; sem cursos mantém temas planejados. Despublicar remove o destaque na próxima
+consulta. Página /cursos/gastronomia-funcional-chef-max-cerqueira HTTP 200, título
+e identificação demonstrativa confirmados. Schema, RLS e pagamentos não alterados.
