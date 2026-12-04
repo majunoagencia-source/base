@@ -501,3 +501,12 @@ mensagem explícita. Estado sem pagamento foi renomeado para não contradizer a
 existência de checkout pendente. Nenhuma mudança de preço, permissão ou cobrança.
 
 Validação: 152 testes/27 arquivos, TypeScript, ESLint e build aprovados.
+
+Deploy 543e3f2 confirmado por HTTP e navegador. Janela antiga da BASE precisou
+recarregar para receber os novos controles. Caminho observado: destaque no topo
+da home → curso → Assinar o Clube e acessar este curso → continuação da intenção
+existente → checkout oficial Mercado Pago, tela Como você prefere pagar?, produto
+Clube BASE Anual. Nenhum meio de pagamento selecionado e nenhuma compra confirmada.
+Banco imediatamente antes: uma intenção pending por 194 centavos, zero pagamentos.
+Preço do snapshot preservado; titular deve conferir o resumo final antes de pagar.
+Ainda pendentes pagamento, webhook real e entrega a conta comum de aluno.
