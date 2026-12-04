@@ -160,3 +160,10 @@ já emitido ainda não existe; revogação disponível. API de pagamento permane
 testes, pendente de credenciais e validação real. Auditoria Supabase ainda aponta
 proteção contra senhas vazadas desativada e políticas permissivas duplicadas antigas;
 não considerar auditoria integral limpa.
+
+
+Deploy 0.13 confirmado no domínio em 03/12/2026 após o push 1c397ab: novas rotas
+/verificar/invalid, /certificados/UUID e sala /aulas/UUID responderam HTTP 200 com
+títulos novos; verificação de código inválido mostra certificado não encontrado.
+/gestao respondeu HTTP 200. Isso confirma implantação, não upload/autenticação E2E
+com conteúdos reais. Testes e limitações operacionais estão em ACADEMY.md.

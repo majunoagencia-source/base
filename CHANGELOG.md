@@ -185,3 +185,10 @@ proteção contra senhas vazadas desativada e políticas permissivas duplicadas 
 não considerar auditoria integral limpa.
 
 Validação final 0.13: 109 testes em 20 arquivos, TypeScript, ESLint e build de produção passaram.
+
+
+Deploy 0.13 confirmado no domínio em 03/12/2026 após o push 1c397ab: novas rotas
+/verificar/invalid, /certificados/UUID e sala /aulas/UUID responderam HTTP 200 com
+títulos novos; verificação de código inválido mostra certificado não encontrado.
+/gestao respondeu HTTP 200. Isso confirma implantação, não upload/autenticação E2E
+com conteúdos reais. Testes e limitações operacionais estão em ACADEMY.md.
