@@ -311,3 +311,16 @@ Para E2E da entrega, usar conta comum e conteúdo premium de demonstração: con
 administrativa e curso público não provam restrição de assinante. Nenhum pagamento
 confirmado nesta etapa. Próximo: inspecionar tentativa no provedor pela gestão,
 resolver causa comprovada e só então devolver o checkout ao titular.
+
+
+## Conteúdo restrito para validar entrega — 04/12/2026
+
+A apresentação Gastronomia funcional com chef Max Cerqueira agora possui um módulo
+e uma aula textual explicitamente chamada Validação de acesso — aula demonstrativa.
+Curso premium, aula publicada sem free_preview; descrição atualizada. Não há vídeo,
+material ou certificado. É conteúdo temporário de validação, não curso completo.
+
+Teste transacional no banco real usando essa aula: membro gratuito não leu; fixture
+com período pago ativo leu. Usuário e assinatura de fixture integralmente revertidos.
+Nenhuma chamada financeira no teste. Pagamento/webhook reais continuam pendentes.
+Solicitado ao titular outro e-mail para testar como aluno sem poderes administrativos.

@@ -493,3 +493,21 @@ Validação: 152 testes/27 arquivos, tipos, ESLint, build e Deno check aprovados
 Fluxo de compra real e webhook continuam pendentes de ação financeira do titular.
 O curso demonstrativo é público e não contém aulas; não representa prova de entrega
 de conteúdo premium. Usar aluno comum e aula restrita identificada para esse E2E.
+
+
+## Conteúdo restrito para validar entrega — 04/12/2026
+
+A apresentação Gastronomia funcional com chef Max Cerqueira agora possui um módulo
+e uma aula textual explicitamente chamada Validação de acesso — aula demonstrativa.
+Curso premium, aula publicada sem free_preview; descrição atualizada. Não há vídeo,
+material ou certificado. É conteúdo temporário de validação, não curso completo.
+
+Teste transacional no banco real usando essa aula: membro gratuito não leu; fixture
+com período pago ativo leu. Usuário e assinatura de fixture integralmente revertidos.
+Nenhuma chamada financeira no teste. Pagamento/webhook reais continuam pendentes.
+Solicitado ao titular outro e-mail para testar como aluno sem poderes administrativos.
+
+Deploy 2cdb2c9 confirmado no domínio: Clube autenticado mostra intenção existente
+Aguardando autorização, R$ 1,94 e botão Continuar pagamento desta assinatura.
+Visitante recebe /conta?next=clube; Meu espaço exibe status pago do banco.
+Backend v16 alinhado ao código. Nenhuma nova compra executada na verificação.
