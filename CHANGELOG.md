@@ -363,3 +363,14 @@ configured=true, checkout_enabled=false. Isso comprova presença dos parâmetros
 não validade das chaves ou do recebedor. Verificação /verify ainda pendente: navegador
 abriu /gestao e /conta sem sessão BASE. Titular deve entrar na conta administrativa
 para consultar a conexão. Plano anual permanece inativo; nenhuma cobrança iniciada.
+
+
+## Recebedor verificado — 04/12/2026
+
+Sessão administrativa real da BASE confirmada no navegador. Em /gestao, botão
+Verificar conexão retornou: Conta recebedora verificada em produção. Novas
+assinaturas desativadas. A consulta autenticada validou /users/me, ID recebedor
+esperado, site MLB e ambiente real. Nenhum valor de credencial foi lido ou copiado
+para o repositório. Isso não valida a assinatura HMAC em evento real nem uma cobrança.
+Plano anual ainda inativo; checkout fechado. Pendentes validação financeira pelo
+titular, webhook real e revisão dos limites descritos neste documento/BILLING.md.
