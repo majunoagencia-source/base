@@ -1,3 +1,4 @@
+import { CourseAccess } from "@/components/academy/CourseAccess";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { z } from "zod";
@@ -81,6 +82,8 @@ function CoursePage() {
       </Link>
       <h1 className="mt-6 text-5xl">{course.title}</h1>
       <p className="mt-5 max-w-3xl leading-relaxed">{course.description}</p>
+      <CourseAccess premium={course.access_level === "premium"} />
+      <div id="aulas-do-curso" className="scroll-mt-6" />
       <p role="status" className="mt-6">
         {message}
       </p>

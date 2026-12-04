@@ -188,6 +188,20 @@ function Index(): ReactNode {
         ))}
       </nav>
       <main className="base-main" id="conteudo">
+        {publications.courses?.[0] && (
+          <aside className="base-course-feature" aria-label="Curso em destaque">
+            <div>
+              <p className="base-kicker">Academia BASE · Curso em destaque</p>
+              <h2>{publications.courses[0].title}</h2>
+            </div>
+            <a
+              className="base-button base-button-green"
+              href={"/cursos/" + encodeURIComponent(publications.courses[0].slug)}
+            >
+              Conhecer o curso e acessar <ArrowUpRight size={16} />
+            </a>
+          </aside>
+        )}
         <RecipeOpening
           recipes={publications.culinary.recipes}
           publications={

@@ -250,3 +250,20 @@ Deploy 2cdb2c9 confirmado no domínio: Clube autenticado mostra intenção exist
 Aguardando autorização, R$ 1,94 e botão Continuar pagamento desta assinatura.
 Visitante recebe /conta?next=clube; Meu espaço exibe status pago do banco.
 Backend v16 alinhado ao código. Nenhuma nova compra executada na verificação.
+
+
+## Caminho visível do curso à compra — 04/12/2026
+
+Auditoria confirmou /academia, alias /secao/academia e página do curso HTTP 200.
+Faltava CTA de compra na página do curso e a retomada ficava abaixo do formulário
+de cupom. Home agora destaca o primeiro curso publicado antes da capa de receitas;
+página do curso inclui Assinar o Clube e acessar este curso, aulas e Meu espaço.
+Menu compartilhado ganhou Clube / Assinatura no desktop e mobile.
+
+Clube prioriza intenção pending com preço do snapshot e botão Continuar pagamento
+no Mercado Pago. Não exige reaplicar cupom com reserva consumida. Formulário de
+nova compra fica oculto para plano com tentativa aberta, e falha de consulta deixa
+mensagem explícita. Estado sem pagamento foi renomeado para não contradizer a
+existência de checkout pendente. Nenhuma mudança de preço, permissão ou cobrança.
+
+Validação: 152 testes/27 arquivos, TypeScript, ESLint e build aprovados.

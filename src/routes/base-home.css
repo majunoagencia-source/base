@@ -985,3 +985,30 @@
 .magazine-opening[data-single="true"] .magazine-side-stories {
   display: none;
 }
+
+.base-course-feature {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--base-line);
+  margin-bottom: 24px;
+}
+.base-course-feature h2 {
+  margin: 8px 0 0;
+  font-size: clamp(24px, 3vw, 36px);
+}
+.base-course-feature .base-button {
+  flex-shrink: 0;
+}
+@media (max-width: 700px) {
+  .base-course-feature {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .base-course-feature .base-button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

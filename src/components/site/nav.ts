@@ -6,4 +6,5 @@ export const mainNav = [
   { label: "Conversas à Mesa", slug: "conversas-a-mesa" },
   { label: "Academia", slug: "academia" },
   { label: "Biblioteca", slug: "biblioteca" },
+  { label: "Clube / Assinatura", slug: "clube" },
 ] as const;

@@ -98,7 +98,8 @@ function ClubPage() {
     if (user) {
       void (async () => {
         const status = await getSupabase().functions.invoke("base-billing/status", { body: {} });
-        if (status.error) return;
+        if (status.error)
+          throw new Error("Não foi possível consultar a disponibilidade de assinaturas.");
         const settings = z
           .object({
             configured: z.boolean(),
@@ -107,11 +108,15 @@ function ClubPage() {
             validation_only: z.boolean().default(false),
           })
           .parse(status.data);
-        if (!settings.configured) return;
-        const history = await getSupabase().functions.invoke("base-billing/history", { body: {} });
-        if (history.error) {
+        if (!settings.configured) {
+          if (active) setMessage("As assinaturas estão temporariamente indisponíveis.");
           return;
         }
+        const history = await getSupabase().functions.invoke("base-billing/history", { body: {} });
+        if (history.error)
+          throw new Error(
+            "Não foi possível consultar sua assinatura. Atualize a página ou entre novamente.",
+          );
         const result = z
           .object({
             intents: z.array(
@@ -245,6 +250,43 @@ function ClubPage() {
           disponível em Meu espaço.
         </p>
       )}
+      {user &&
+        intents
+          .filter((intent) => intent.state === "pending")
+          .map((intent) => (
+            <section
+              key={intent.id}
+              className="mt-6 border-2 border-forest bg-cream p-6"
+              aria-label="Continuar pagamento pendente"
+            >
+              <p className="eyebrow text-terracotta-strong">Sua assinatura já foi preparada</p>
+              <h2 className="mt-3 text-3xl">
+                Continue por{" "}
+                {(intent.price_cents / 100).toLocaleString("pt-BR", {
+                  style: "currency",
+                  currency: "BRL",
+                })}
+              </h2>
+              <p className="mt-4">
+                O desconto já está reservado nesta assinatura. Você não precisa reaplicar o cupom
+                nem iniciar outra compra.
+              </p>
+              <button
+                type="button"
+                className="editorial-button mt-5"
+                disabled={busy || !ready || !checkoutEnabled}
+                onClick={() =>
+                  void billing("checkout", {
+                    plan_id: intent.plan_id,
+                    coupon_code: intent.coupon_code ?? "",
+                    expected_price_cents: intent.price_cents,
+                  })
+                }
+              >
+                {busy ? "Preparando pagamento…" : "Continuar pagamento no Mercado Pago"}
+              </button>
+            </section>
+          ))}
       {plans.length > 0 ? (
         <div className="mt-9 grid gap-7 md:grid-cols-2">
           {plans.map((plan) => (
@@ -271,7 +313,15 @@ function ClubPage() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-              {user ? (
+              {user &&
+              intents.some(
+                (intent) => intent.plan_id === plan.id && intent.state !== "cancelled",
+              ) ? (
+                <p className="mt-5">
+                  Você já possui uma tentativa para este plano. Use a continuação acima ou consulte
+                  Minha assinatura abaixo.
+                </p>
+              ) : user ? (
                 <CouponCheckout
                   planId={plan.id}
                   interval={plan.interval}
@@ -295,7 +345,7 @@ function ClubPage() {
         </p>
       )}
       {user && (
-        <section className="mt-12 border-t border-border pt-7">
+        <section id="minha-assinatura" className="mt-12 border-t border-border pt-7">
           <h2 className="text-3xl">Minha assinatura</h2>
           {ready && testMode && (
             <p className="mt-4 text-sm">
@@ -397,7 +447,7 @@ function ClubPage() {
               ))}
             </ul>
           ) : (
-            <p className="mt-5">Você não possui assinatura registrada.</p>
+            <p className="mt-5">Nenhum pagamento de assinatura foi confirmado ainda.</p>
           )}
         </section>
       )}
