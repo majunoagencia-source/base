@@ -150,3 +150,22 @@ proteção contra senhas vazadas desativada e políticas permissivas duplicadas 
 não considerar auditoria integral limpa.
 
 Referência para o aviso preexistente de senhas vazadas: https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection . Não alterado nesta entrega.
+
+
+## Presença on-line — 0.14 (03/12/2026)
+
+OnlineVisitors permanece montado na raiz e exibe um indicador público em todas as
+páginas, inclusive gestão. Supabase Realtime Presence, canal público base-online-v1,
+sem tabela nova ou histórico de visitas. Contagem de chaves de navegador, não abas.
+Chave aleatória no localStorage com validade de 24 horas, sem ID de conta, e-mail,
+localização ou caminho acessado no payload. Storage bloqueado: identidade da página,
+podendo duplicar abas. Navegadores abertos por mais de 24h podem ter chave antiga
+até recarregar. Fechamento/desconexão leva alguns segundos para refletir.
+
+É uma estimativa de conexões: não prova de pessoas únicas, visitas totais, analytics
+ou métrica antifraude. Presence público pode sofrer manipulação e inclui bots capazes
+de executar JS. Tráfego consome limites Realtime do plano; em falha, mostra travessão.
+Não publicar dados pessoais no canal. Nenhuma configuração de plano/custo alterada.
+Teste real isolado confirmou três conexões agrupadas em dois navegadores e remoção
+após saída; conexões de teste encerradas. Regressão cobre agrupamento, erros e cleanup.
+Referência técnica: https://supabase.com/docs/guides/realtime/presence .

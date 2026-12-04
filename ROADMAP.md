@@ -167,3 +167,22 @@ Deploy 0.13 confirmado no domínio em 03/12/2026 após o push 1c397ab: novas rot
 títulos novos; verificação de código inválido mostra certificado não encontrado.
 /gestao respondeu HTTP 200. Isso confirma implantação, não upload/autenticação E2E
 com conteúdos reais. Testes e limitações operacionais estão em ACADEMY.md.
+
+
+## Presença on-line — 0.14 (03/12/2026)
+
+OnlineVisitors permanece montado na raiz e exibe um indicador público em todas as
+páginas, inclusive gestão. Supabase Realtime Presence, canal público base-online-v1,
+sem tabela nova ou histórico de visitas. Contagem de chaves de navegador, não abas.
+Chave aleatória no localStorage com validade de 24 horas, sem ID de conta, e-mail,
+localização ou caminho acessado no payload. Storage bloqueado: identidade da página,
+podendo duplicar abas. Navegadores abertos por mais de 24h podem ter chave antiga
+até recarregar. Fechamento/desconexão leva alguns segundos para refletir.
+
+É uma estimativa de conexões: não prova de pessoas únicas, visitas totais, analytics
+ou métrica antifraude. Presence público pode sofrer manipulação e inclui bots capazes
+de executar JS. Tráfego consome limites Realtime do plano; em falha, mostra travessão.
+Não publicar dados pessoais no canal. Nenhuma configuração de plano/custo alterada.
+Teste real isolado confirmou três conexões agrupadas em dois navegadores e remoção
+após saída; conexões de teste encerradas. Regressão cobre agrupamento, erros e cleanup.
+Referência técnica: https://supabase.com/docs/guides/realtime/presence .

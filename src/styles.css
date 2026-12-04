@@ -2434,3 +2434,60 @@ input[type="checkbox"] {
   font-size: 12px;
   color: #6d7a61;
 }
+
+/* Live presence: one persistent badge across public pages and management. */
+.base-online {
+  position: fixed;
+  z-index: 45;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  color: #20392e;
+  font:
+    12px/1.5 "DM Sans",
+    sans-serif;
+}
+.base-online summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  background: #fffcf5;
+  border: 1px solid #20392e33;
+  border-radius: 24px;
+  padding: 9px 14px;
+  box-shadow: 0 2px 10px #2222220d;
+}
+.base-online summary::-webkit-details-marker {
+  display: none;
+}
+.base-online summary:focus-visible {
+  outline: 2px solid #ae593d;
+  outline-offset: 3px;
+}
+.base-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8b8b80;
+}
+.base-online[data-connected="true"] .base-online-dot {
+  background: #337c4c;
+}
+.base-online p {
+  position: absolute;
+  bottom: 44px;
+  left: 0;
+  width: min(300px, calc(100vw - 32px));
+  margin: 0;
+  padding: 18px;
+  background: #fffcf5;
+  border: 1px solid #20392e33;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+@media print {
+  .base-online {
+    display: none;
+  }
+}
