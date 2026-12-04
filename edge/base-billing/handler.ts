@@ -14,6 +14,7 @@ const intentSchema = z.object({
   state: z.string(),
   provider_subscription_id: z.string().nullable(),
   checkout_url: z.string().nullable(),
+  billing_mode: z.enum(["test", "production"]).default("test"),
 });
 const subSchema = z
   .object({
@@ -54,32 +55,43 @@ export async function handleBilling(
   }
   const token = env.get("MP_ACCESS_TOKEN") ?? "";
   const signing = env.get("MP_WEBHOOK_SECRET") ?? "";
-  const seller = env.get("MP_TEST_SELLER_ID") ?? "";
+  const mode = env.get("BASE_BILLING_MODE");
+  const production = mode === "production";
+  const seller = env.get(production ? "MP_SELLER_ID" : "MP_TEST_SELLER_ID") ?? "";
   const buyer = env.get("MP_TEST_BUYER_EMAIL") ?? "";
-  // This build has NO production mode. Restrict test checkout to one designated BASE tester.
+  // Production checkout has a separate kill switch; history/cancellation remain available.
   const tester = env.get("BASE_BILLING_TEST_USER_ID") ?? "";
   let configured = false;
   try {
     configured =
-      env.get("BASE_BILLING_MODE") === "test" &&
+      (mode === "test" || production) &&
       !!token &&
       !!signing &&
       /^\d+$/.test(seller) &&
-      /^[^@]+@testuser\.com$/.test(buyer) &&
-      z.uuid().safeParse(tester).success &&
+      (production || (/^[^@]+@testuser\.com$/.test(buyer) && z.uuid().safeParse(tester).success)) &&
       new URL(site).origin === site &&
       site.startsWith("https://");
   } catch {
     /* invalid site */
   }
+  const checkoutEnabled = configured && (!production || env.get("BASE_BILLING_ENABLED") === "true");
   if (route === "status") {
-    return json({ provider: "mercado_pago", test_mode: true, configured }, 200, cors);
+    return json(
+      {
+        provider: "mercado_pago",
+        test_mode: !production,
+        configured,
+        checkout_enabled: checkoutEnabled,
+      },
+      200,
+      cors,
+    );
   }
   if (!configured) {
     return json(
       {
         error: "MERCADO_PAGO_NOT_CONFIGURED",
-        message: "Pagamentos de teste ainda não configurados.",
+        message: "Pagamentos ainda não configurados.",
       },
       503,
       cors,
@@ -88,7 +100,7 @@ export async function handleBilling(
   const admin = createClient(env.get("SUPABASE_URL")!, env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
-  const mp = new MercadoPago(token, seller);
+  const mp = new MercadoPago(token, seller, fetch, production ? "production" : "test");
   async function reconcile(subscriptionId: string, invoice?: Record<string, unknown>) {
     const sub = subSchema.parse(await mp.request("/preapproval/" + resource.parse(subscriptionId)));
     const row = await admin
@@ -101,7 +113,8 @@ export async function handleBilling(
     }
     const intent = intentSchema.parse(row.data);
     if (
-      intent.user_id !== tester ||
+      (!production && intent.user_id !== tester) ||
+      intent.billing_mode !== mode ||
       (intent.provider_subscription_id && intent.provider_subscription_id !== sub.id)
     ) {
       throw new Error("Intent mismatch");
@@ -118,6 +131,7 @@ export async function handleBilling(
       payment = mp.validatePayment(canonical, invoice, intent, sub.id);
     }
     const result = await admin.rpc("apply_mp_event", {
+      p_mode: mode,
       p_intent: intent.id,
       p_subscription: sub.id,
       p_customer: String(sub.payer_id ?? "pending"),
@@ -148,14 +162,14 @@ export async function handleBilling(
         .object({
           type: z.string(),
           data: z.object({ id: z.union([z.string(), z.number()]) }),
-          live_mode: z.literal(false),
+          live_mode: z.literal(production),
         })
         .parse(JSON.parse(await limitedBody(request, 32_768)));
       const id = resource.parse(ids[0]);
       if (String(event.data.id).toLowerCase() !== id.toLowerCase()) {
         return json({ error: "Resource mismatch" }, 400);
       }
-      await mp.verifyTestSeller();
+      await mp.verifySeller();
       if (event.type === "subscription_preapproval") {
         await reconcile(id);
       } else if (event.type === "subscription_authorized_payment") {
@@ -170,14 +184,16 @@ export async function handleBilling(
           return json({ error: "Invoice not uniquely resolved" }, 409);
         }
         const invoice = invoices[0];
-        if (invoice === undefined) { return json({ error: "Invoice not resolved" }, 409); }
+        if (invoice === undefined) {
+          return json({ error: "Invoice not resolved" }, 409);
+        }
         await reconcile(resource.parse(invoice["preapproval_id"]), invoice);
       } else {
         return json({ received: true, ignored: true });
       }
       return json({ received: true });
     }
-    if (!["checkout", "cancel", "history"].includes(route ?? "")) {
+    if (!["checkout", "cancel", "history", "verify"].includes(route ?? "")) {
       return json({ error: "Not found" }, 404, cors);
     }
     if (origin !== site) {
@@ -192,26 +208,50 @@ export async function handleBilling(
       return json({ error: "Authentication required" }, 401, cors);
     }
     const user = auth.data.user;
-    if (user.id !== tester) {
+    if (!production && user.id !== tester) {
       return json({ error: "Disponível somente para a conta de teste autorizada." }, 403, cors);
+    }
+    if (production && (!user.email || !user.email_confirmed_at))
+      return json({ error: "Confirme seu e-mail antes de gerenciar uma assinatura." }, 403, cors);
+    if (route === "verify") {
+      const roles = await admin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .in("role", ["admin", "superadmin"])
+        .limit(1);
+      if (roles.error || !roles.data?.length)
+        return json({ error: "Acesso administrativo necessário." }, 403, cors);
+      const checkLimit = await admin.rpc("reserve_checkout", { p_user: user.id });
+      if (checkLimit.error || !checkLimit.data)
+        return json({ error: "Aguarde 30 segundos antes de verificar novamente." }, 429, cors);
+      await mp.verifySeller();
+      return json(
+        { verified: true, test_mode: !production, checkout_enabled: checkoutEnabled },
+        200,
+        cors,
+      );
     }
     if (route === "history") {
       const rows = await admin
         .from("billing_intents")
         .select("id,name,price_cents,interval,state,created_at")
         .eq("user_id", user.id)
+        .eq("billing_mode", mode)
         .order("created_at", { ascending: false })
         .limit(25);
       if (rows.error) {
         throw new Error("History unavailable");
       }
-      return json({ intents: rows.data, test_mode: true }, 200, cors);
+      return json({ intents: rows.data, test_mode: !production }, 200, cors);
     }
+    if (route === "checkout" && !checkoutEnabled)
+      return json({ error: "Novas assinaturas temporariamente indisponíveis." }, 503, cors);
     const reserved = await admin.rpc("reserve_checkout", { p_user: user.id });
     if (reserved.error || !reserved.data) {
       return json({ error: "Aguarde 30 segundos antes de tentar novamente." }, 429, cors);
     }
-    await mp.verifyTestSeller();
+    await mp.verifySeller();
     const body = JSON.parse(await limitedBody(request, 8192));
     if (route === "cancel") {
       const payload = z.object({ intent_id: z.uuid(), confirm: z.literal(true) }).parse(body);
@@ -220,6 +260,7 @@ export async function handleBilling(
         .select("*")
         .eq("id", payload.intent_id)
         .eq("user_id", user.id)
+        .eq("billing_mode", mode)
         .single();
       if (row.error) {
         return json({ error: "Assinatura não encontrada." }, 404, cors);
@@ -243,13 +284,14 @@ export async function handleBilling(
       if (result.sub.status !== "cancelled") {
         throw new Error("Cancellation not confirmed");
       }
-      return json({ cancelled: true, test_mode: true }, 200, cors);
+      return json({ cancelled: true, test_mode: !production }, 200, cors);
     }
     const payload = z.object({ plan_id: z.uuid() }).parse(body);
     const existing = await admin
       .from("billing_intents")
       .select("*")
       .eq("user_id", user.id)
+      .eq("billing_mode", mode)
       .neq("state", "cancelled")
       .maybeSingle();
     if (existing.error) {
@@ -266,7 +308,7 @@ export async function handleBilling(
         const { sub } = await reconcile(intent.provider_subscription_id);
         if (sub.status === "pending") {
           return json(
-            { url: checkoutUrl(intent.checkout_url, sub.id), test_mode: true },
+            { url: checkoutUrl(intent.checkout_url, sub.id), test_mode: !production },
             200,
             cors,
           );
@@ -299,7 +341,7 @@ export async function handleBilling(
       .parse(plan.data);
     const created = await admin
       .from("billing_intents")
-      .insert({ user_id: user.id, plan_id: plan.data.id, ...terms })
+      .insert({ user_id: user.id, plan_id: plan.data.id, ...terms, billing_mode: mode })
       .select("*")
       .single();
     if (created.error) {
@@ -307,7 +349,9 @@ export async function handleBilling(
     }
     const intent = intentSchema.parse(created.data);
     // A timed-out POST remains 'creating'. Never blindly repeat a possibly successful charge setup.
-    const sub = subSchema.parse(await mp.create(intent, terms.name, buyer, site));
+    const sub = subSchema.parse(
+      await mp.create(intent, terms.name, production ? user.email! : buyer, site),
+    );
     mp.validateSubscription(sub, intent);
     const target = checkoutUrl(z.string().parse(sub["init_point"]), sub.id);
     const saved = await admin
@@ -323,7 +367,7 @@ export async function handleBilling(
     if (saved.error) {
       throw new Error("Persistence unavailable");
     }
-    return json({ url: target, test_mode: true }, 200, cors);
+    return json({ url: target, test_mode: !production }, 200, cors);
   } catch {
     return json(
       { error: "Não foi possível confirmar a operação. Consulte sua assinatura antes de repetir." },

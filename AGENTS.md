@@ -52,7 +52,9 @@ aplicado, não executar novamente. Nunca usar supabase/migrations gerenciado.
 Leia ROADMAP/ARCHITECTURE/DATABASE/SECURITY/LAUNCH/BILLING antes de alterar.
 Não usar send_message/IA Lovable nem gastar seus créditos. Não reescrever histórico.
 Não autoatribuir administrador nem confirmar e-mail por SQL; verificar a conta real.
-Credenciais de pagamento só no servidor, gateway exclusivamente em testes até E2E.
+Credenciais de pagamento só no servidor. Titular escolheu produção em 04/12/2026,
+plano anual R$ 97. Ler BILLING.md: checkout fechado até credenciais/verificação;
+não cobrar automaticamente nem declarar E2E sem transação real conferida.
 Cada entrega deve passar lint/tipos/testes/build, commit/push e verificação pública
 quando a hospedagem estiver acessível. Não confundir SHA GitHub com deploy concluído.
 
@@ -138,3 +140,4 @@ https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitem
 Ler AUDIT.md antes de estimar completude. Preservar menu da home com destinos reais,
 busca global e distinção entre resumo demonstrativo e publicação. Não cadastrar
 demos como conteúdo real silenciosamente. Atalhos na conta seguem papéis; RLS é a autoridade.
+

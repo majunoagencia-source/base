@@ -1,144 +1,111 @@
-# Mercado Pago — assinaturas em teste
+# Mercado Pago — Clube BASE
 
-## Estado atual
+## Estado verificado em 04/12/2026
 
-Código implementado para checkout hospedado pendente, notificações assinadas,
-histórico de tentativas e cancelamento com confirmação. Não está validado de ponta
-a ponta com o Mercado Pago: falta cadastrar as credenciais privadas no Supabase e
-validar checkout/webhooks com os usuários de teste. O site HTTPS já está publicado.
-Produção permanece bloqueada. Nenhuma cobrança real foi iniciada.
+O titular escolheu produção e plano anual de R$ 97. Aplicação BASE Gastronomia
+ativada pelo titular; webhook salvo no modo de produção para o endpoint abaixo,
+com Planos e assinaturas e Pagamentos (legacy). Isso não comprova entrega de eventos.
 
-O código permite SOMENTE BASE_BILLING_MODE=test. Antes de criar/cancelar/reconciliar,
-GET /users/me deve confirmar o vendedor configurado, site MLB e tag test_user.
-Prefixo APP_USR não identifica produção/teste. O checkout usa um comprador de teste
-@testuser.com e só a conta BASE explicitamente autorizada pode utilizá-lo.
+Backend base-billing v7 implantado, migration 20261204120910 aplicada. Plano real
+Clube BASE Anual: year, 9700 centavos, BRL, active=false. Nenhuma assinatura,
+tentativa ou pagamento persistido. Não houve cobrança real.
 
-## Configuração segura
+Último POST /status: HTTP 200, test_mode=true, configured=false,
+checkout_enabled=false. Portanto os parâmetros de produção ainda não estão ativos.
+O dashboard atual mostra falta de permissão para ver Secrets; entrar na conta com
+acesso ao projeto. Não declarar integração funcionando enquanto faltarem credenciais
+e validação real. A tentativa anterior de salvar parâmetros não foi confirmada.
 
-No Supabase → Edge Functions → Secrets (nunca chat/GitHub/variáveis VITE_):
+## Configuração privada de produção
 
-- MP_ACCESS_TOKEN: Access Token do vendedor de TESTE brasileiro.
-- MP_WEBHOOK_SECRET: segredo da aplicação para validação HMAC das notificações.
-- MP_TEST_SELLER_ID: User ID numérico desse vendedor de teste.
-- MP_TEST_BUYER_EMAIL: e-mail de uma conta COMPRADORA de teste diferente do vendedor.
-- BASE_BILLING_TEST_USER_ID: UUID de uma conta BASE real autorizada para testar.
-- BASE_BILLING_MODE: test.
-- BASE_SITE_URL: origem HTTPS exata do app, sem caminho ou barra final.
+Supabase → Edge Functions → Secrets, nunca GitHub/chat/variáveis VITE_:
 
-SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY são fornecidos pelo runtime e nunca
-expostos ao navegador. Não configurar cobranças reais nesta versão.
+- MP_ACCESS_TOKEN: Access Token de produção da aplicação do vendedor real.
+- MP_WEBHOOK_SECRET: assinatura secreta do webhook de produção dessa aplicação.
+- MP_SELLER_ID: ID numérico da conta recebedora real, conferir no painel.
+- BASE_BILLING_MODE: production.
+- BASE_BILLING_ENABLED: false durante configuração e verificação.
+- BASE_SITE_URL: https://basegastronomia.com.br.
 
-Webhook: https://ftrooxptrpdrqkrbzels.supabase.co/functions/v1/base-billing/webhook
-Configurar tópicos subscription_preapproval, subscription_authorized_payment e payment
-no ambiente de TESTE da aplicação. A disponibilidade real dos campos/notificações
-precisa ser confirmada com as credenciais. Esquemas inesperados falham sem conceder acesso.
+SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY vêm do runtime; jamais do navegador.
+Não substituir chaves por textos de exemplo. A cópia automática pelo painel MP
+não atualizou a área de transferência: não repetir tentativas ou ler campos ocultos.
+Titular deve colar as duas credenciais diretamente nos campos privados e salvar.
+As antigas configurações MP_TEST_SELLER_ID/BASE_BILLING_TEST_USER_ID não habilitam
+produção e não precisam ser apagadas. Produção não exige comprador de teste.
 
-## Fluxos
+Webhook:
+https://ftrooxptrpdrqkrbzels.supabase.co/functions/v1/base-billing/webhook
 
-- POST /status: apenas informa se a configuração de teste está preenchida; não
-  significa teste fim a fim aprovado ou vendedor já validado.
-- POST /checkout: JWT por getUser, origem exata, tester autorizado, throttle 30s,
-  plano ativo em BRL com preço positivo. Snapshot privado antes de POST /preapproval;
-  monthly=1 month, yearly=12 months. Retorna apenas URL HTTPS do checkout brasileiro.
-- Tentativa pendente reutiliza o link após consultar o estado canônico. Índice único
-  impede duas tentativas abertas por usuário. POST inconclusivo permanece creating:
-  não repetir cegamente. Operador deve localizar a assinatura no painel/provedor,
-  conferir external_reference, vendedor/valor/periodicidade e reconciliar o ID correto;
-  se inexistente, só liberar a reserva após confirmação. Não há reconciliação automática
-  dessas falhas de criação nesta entrega.
-- POST /history: JWT e dono, últimas 25 tentativas; não é histórico de faturas completo.
-- POST /cancel: JWT/dono, confirm=true, GET canônico, PUT status=cancelled, GET novamente.
-  Somente após confirmação atualiza o banco. Cancelamento encerra imediatamente o acesso
-  vinculado nesta implementação de teste. Não há portal de mudança de plano ou cupons.
-- POST /webhook: payload limitado; HMAC SHA-256 sobre manifesto id/request-id/ts,
-  tolerância de 5 minutos (segundos/milissegundos). ID da URL deve coincidir com corpo.
-  Corpo não é fonte de status, preço, dono ou concessão de premium. Consulta assinatura,
-  fatura e pagamento no provedor; confirma vendedor de teste, live_mode=false no
-  pagamento, moeda/valor e vínculo com a intenção privada. Não usa data.id como user_id.
+## Verificação e abertura
 
-Autorização da assinatura sozinha NÃO concede premium. Transação apply_mp_event
-serializa por intenção, atualiza pagamentos canônicos por data e estado de assinatura
-por versão. Acesso ativo exige assinatura authorized e ao menos pagamento approved
-com período ainda válido. Recusados/estornados não contam. Um evento antigo não
-sobrepõe estorno mais recente nem versão de cancelamento mais recente.
-Período calculado a partir de debit_date da fatura, mês/ano UTC com ajuste de fim de mês.
-Não inferir período por data de chegada do webhook nem pela resposta do checkout.
+1. Com acesso ao projeto, salvar os parâmetros de produção e as duas chaves privadas.
+2. Conferir /status: test_mode=false e configured=true. Configured indica somente
+   presença/formato dos parâmetros; não significa vendedor ou pagamento validado.
+3. Entrar na BASE como administrador e usar Gestão → Academia → Recebimentos →
+   Verificar conexão. POST /verify consulta /users/me, exige ID esperado, MLB e
+   ausência da tag test_user em produção. Não cria cobrança nem assinatura.
+4. Revisar benefícios/conteúdo real e política de cancelamento. Ativar o plano e
+   BASE_BILLING_ENABLED=true somente para a validação controlada autorizada.
+5. O titular realiza a operação financeira real. Conferir primeira cobrança aprovada,
+   webhook autenticado, liberação no banco e cancelamento. Não chamar concluído sem
+   essa evidência. Nenhuma compra é executada automaticamente pela manutenção.
 
-Tabelas billing_intents/billing_payments possuem RLS, sem grants para clientes;
-RPC apenas service_role. Histórico publicado por rota autenticada com filtro do dono.
-IDs de assinatura em subscriptions usam prefixo mp:. Campo legado stripe_price_id
-permanece apenas para preservar histórico, sem uso pelo app.
+## Fluxos e segurança
 
-## Validação e limites
+- POST /status é público e não retorna chaves/IDs privados.
+- POST /verify exige JWT, papel admin/superadmin, origem exata e throttle de 30s.
+- POST /checkout verifica usuário por getUser, e-mail confirmado em produção,
+  origem exata, vendedor real e plano ativo BRL. Preço/intervalo vêm do banco,
+  e-mail do Auth; campos enviados pelo cliente não escolhem preço ou premium.
+  Produção fechada retorna indisponibilidade antes de criar tentativa/cobrança.
+- Intenção privada contém snapshot e billing_mode. Índice único por usuário/ambiente
+  evita tentativas abertas duplicadas. Pendentes reutilizam link canônico. POST
+  inconclusivo permanece creating: não repetir cegamente; operador deve localizar
+  no provedor e reconciliar o ID após conferir external_reference e condições.
+- Periodicidade mensal=1 mês, anual=12 meses. Site informa renovação automática.
+- POST /history retorna últimas 25 tentativas do dono e ambiente atual; não é uma
+  lista completa de faturas. POST /cancel exige confirmação, consulta canônica,
+  atualização no provedor e nova leitura. Continua disponível com checkout fechado.
+- Cancelamento encerra imediatamente o acesso nesta implementação; ainda falta
+  preservar acesso até o fim do período pago. Estorno/reembolso requer operação
+  manual no provedor; não existe automatização de reembolso no portal.
+- POST /webhook exige HMAC SHA-256, timestamp com tolerância de 5 minutos,
+  correspondência de ID URL/corpo e live_mode do ambiente. Consulta assinatura,
+  fatura e pagamento canônicos; valida vendedor, moeda, valor, vínculo e período.
+  Autorização da assinatura sozinha não concede premium.
+- apply_mp_event serializa por intenção; acesso exige authorized e pagamento approved
+  com período válido. Repetição/ordem antiga não reverte cancelamento ou estorno novo.
+  Período deriva de debit_date da fatura, com ajuste UTC de fim do mês.
+- Tabelas billing_intents/billing_payments têm RLS e não têm grants para clientes.
+  RPC de pagamentos só service_role; nova assinatura exige ambiente igual ao registro.
+  Credenciais e modo do cliente nunca conferem poderes administrativos.
 
-Testes unitários e HTTP com APIs controladas, testes SQL reais com fixtures e rollback,
-checagem Deno, tipos, lint e build. Esses testes NÃO comprovam conexão com Mercado Pago.
-Antes de produção: testar checkout real de sandbox, comprador/vendedor, primeira cobrança,
-renovação, rejeição, pausa, estorno, chargeback, entrega duplicada/fora de ordem, timeout,
-cancelamento e retorno ao app. Testar recuperação de webhook perdido e reconciliação
-periódica (ainda não implementada); acesso expira no banco independentemente de nova notificação.
-Mudança de plano, cupons, faturas completas e ativação real ainda são pendências.
+## Ambiente de teste preservado
 
-## Documentação oficial consultada
+BASE_BILLING_MODE=test exige MP_TEST_SELLER_ID, MP_TEST_BUYER_EMAIL de comprador
+@testuser.com, BASE_BILLING_TEST_USER_ID autorizado e vendedor com tag test_user.
+Pagamento canônico exige live_mode=false. Produção exige live_mode=true. Prefixo
+do token não identifica o ambiente. Não reutilizar dados de sandbox em produção.
+
+## Validação e pendências
+
+133 testes/24 arquivos, TypeScript, ESLint e build aprovados. Deno check do backend
+aprovado. SQL billing-production, learning-billing e mercado-pago executados no
+banco real em transações revertidas: isolamento, ausência de autoatribuição premium,
+pagamento obrigatório, repetição/estorno/cancelamento e acesso a aulas/arquivos.
+Esses testes controlados não substituem uma cobrança/webhook real do Mercado Pago.
+
+Advisor de segurança completo ainda aponta proteção contra senhas vazadas desativada.
+Não chamar auditoria integral limpa. Pendentes: credenciais, verificação de recebedor,
+checkout real, renovação/recusa/estorno/chargeback e entrega fora de ordem/duplicada,
+reconciliação periódica de eventos perdidos, cupons, mudança de plano, faturas
+completas e retenção de acesso após cancelamento. Conteúdo premium real ainda precisa
+ser publicado e revisado antes da divulgação comercial.
+
+## Referências oficiais
 
 - [Criar assinatura](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/create-preapproval/post)
 - [Consultar assinatura](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/get-preapproval/get)
-- [Atualizar assinatura](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/update-preapproval/put)
 - [Webhooks](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-orders/resources/notifications/webhooks)
-- [Buscar faturas](https://www.mercadopago.com.br/developers/pt/reference/online-payments/subscriptions/authorized-payment-search/get)
-- [Contas de teste](https://www.mercadopago.com.br/developers/pt/docs/checkout-pro-preferences/test-accounts)
 
-## Verificação desta entrega
-
-Função implantada v5. Consultas reais: POST /status HTTP 200 configured=false;
-POST /checkout e /webhook HTTP 503 MERCADO_PAGO_NOT_CONFIGURED.
-SQL de pagamentos executado com rollback; advisor de segurança sem avisos.
-Nenhuma conta ou cobrança de teste foi mantida no banco.
-
-
-## Configuração no painel Mercado Pago — 04/12/2026
-
-Aplicação BASE Gastronomia criada com produto Assinaturas após aceite explícito
-do titular aos termos. Painel apresentou contas brasileiras de vendedor/comprador
-de teste e credenciais sandbox associadas ao vendedor de teste; nenhuma conta
-real adicional foi aberta e nenhuma cobrança foi iniciada.
-
-Webhook salvo no Modo de teste para o endpoint base-billing/webhook do projeto
-Supabase existente. Eventos selecionados: Planos e assinaturas e Pagamentos (legacy).
-Painel confirmou assinatura secreta gerada e configuração salva. Modo de produção
-não foi configurado. Isso NÃO confirma entrega/validação de eventos no backend.
-
-Pendente: login do titular no dashboard Supabase, Secrets privados (sem valores em
-chat/GitHub), identificação verificada de comprador/tester, plano de teste e E2E.
-Verificar o e-mail real do comprador de teste; não inferir a partir do nome de usuário.
-Endpoint /status permanece a referência para configuração; última checagem antes
-da configuração externa: HTTP 200, configured=false, sem CORS da origem principal.
-Nenhuma chave, senha, código de verificação ou token de reautenticação foi gravado
-no repositório. Não marcar integração ou pagamentos como funcionando ainda.
-
-
-## Parâmetros privados iniciais — 04/12/2026
-
-Login no dashboard do projeto correto confirmado. Cadastrados e conferidos os
-nomes BASE_BILLING_MODE, BASE_SITE_URL, MP_TEST_SELLER_ID e
-BASE_BILLING_TEST_USER_ID no armazenamento privado de Secrets. Valores de conta
-e identificadores não foram copiados para o GitHub. Preparados campos vazios de
-MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET; ainda não transferidos. Comprador de teste
-ainda requer identificação de e-mail verificada. Sem plano/checkout/cobrança.
-HTTP /status confirmado 200, configured=false; CORS agora permite o domínio principal.
-
-
-## Transferência de credenciais autorizada, pendente de colagem manual
-
-Em 04/12/2026 o titular autorizou explicitamente transferir o Access Token de
-teste e a assinatura secreta MP para os Secrets privados do projeto BASE. Não
-pedir essa autorização novamente. A área de transferência acessível à automação
-retornou texto antigo de configuração após os botões Copiar (inclusive tentativa
-nativa); nenhuma credencial foi recuperada ou salva. Um teste de colagem confirmou
-o conteúdo antigo e o campo foi imediatamente limpo, sem salvar. Ambos os campos
-MP_ACCESS_TOKEN e MP_WEBHOOK_SECRET ficaram vazios/preparados.
-
-Próximo: titular cola os dois valores diretamente no dashboard privado e salva;
-conferir nomes persistidos e /status. E-mail do comprador de teste ainda precisa
-de confirmação; não interpretar apenas presença de Secrets como E2E aprovado.
-Nenhuma chave foi publicada no chat/repositório nem enviada a endpoint de teste.

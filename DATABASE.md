@@ -214,3 +214,29 @@ https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitem
 Consulta agregada documentada em AUDIT.md: nenhum artigo/entrada culinária/curso/aula
 ou arquivo de curso; nenhuma publicação na biblioteca ou plano ativo. Conteúdo local
 não é registro do CMS. Esta auditoria não alterou schema, RLS, papéis ou dados.
+
+
+## Mercado Pago — 0.17 (04/12/2026)
+
+Por escolha explícita do titular, código preparado para produção e anual R$ 97.
+Ambientes isolados em billing_intents, validação de vendedor/live_mode, e-mail
+confirmado e preço do banco. Checkout tem chave de liberação independente; gestão
+inclui Verificar conexão sem cobrança. Migration 20261204120910 aplicada, backend v7.
+Plano anual real cadastrado inativo; sem tentativas, assinaturas ou pagamentos.
+
+133 testes/24 arquivos, tipos, ESLint e build aprovados; Deno check aprovado.
+Três suítes SQL (billing-production, learning-billing, mercado-pago) passaram com
+rollback. Advisor aponta proteção contra senhas vazadas desativada.
+
+Pendência concreta: dashboard atual não tem permissão para Secrets. /status segue
+em teste, configured=false e checkout_enabled=false. Salvar credenciais/parâmetros
+com conta autorizada, verificar recebedor na gestão e validar fluxo real com titular.
+Não ativar comercialmente antes de revisar conteúdo/benefícios e cancelamento:
+acesso atualmente acaba imediatamente ao cancelar. Reconciliação periódica,
+reembolso automático, cupons e troca de plano pendentes. Detalhes em BILLING.md.
+
+
+Migration 20261204120910: coluna billing_mode test/production, índice parcial único
+(user_id,billing_mode), overload apply_mp_event com p_mode validado, SECURITY INVOKER,
+search_path vazio e execução apenas service_role. Overload anterior preservado para
+compatibilidade. São 13 migrations versionadas; 28 tabelas públicas com RLS.

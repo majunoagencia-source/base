@@ -232,3 +232,36 @@ describe("Adaptador Mercado Pago", () => {
     await expect(mp.request("https://evil.invalid")).rejects.toThrow("Invalid provider path");
   });
 });
+
+describe("Production merchant and payment validation", () => {
+  it("requires the real configured Brazilian merchant, not a test seller", async () => {
+    for (const valid of [true, false]) {
+      const mp = new MercadoPago(
+        "secret",
+        "42",
+        vi
+          .fn()
+          .mockResolvedValue(
+            new Response(
+              JSON.stringify({ id: 42, site_id: "MLB", tags: valid ? [] : ["test_user"] }),
+            ),
+          ),
+        "production",
+      );
+      if (valid) await expect(mp.verifySeller()).resolves.toBeUndefined();
+      else await expect(mp.verifySeller()).rejects.toThrow("Production seller required");
+    }
+  });
+  it("requires live canonical payments and preserves yearly entitlement dates", () => {
+    const mp = new MercadoPago("secret", "42", fetch, "production");
+    expect(() => mp.validatePayment(payment, invoice, terms, "sub-1")).toThrow("Payment mismatch");
+    expect(
+      mp.validatePayment(
+        { ...payment, live_mode: true },
+        invoice,
+        { ...terms, interval: "year" },
+        "sub-1",
+      ).period_end,
+    ).toBe("2027-01-31T12:00:00.000Z");
+  });
+});

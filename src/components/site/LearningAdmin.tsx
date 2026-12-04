@@ -1,3 +1,4 @@
+import { BillingConnection } from "./BillingConnection";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
@@ -504,6 +505,7 @@ function Workspace({
           courseSlug={courses.find((course) => course.id === courseId)?.slug ?? slug}
         />
       )}
+      {plansAdmin && <BillingConnection />}
       {plansAdmin && <TeacherManager onChanged={loadTeachers} />}
     </main>
   );

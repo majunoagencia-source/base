@@ -50,6 +50,8 @@ function ClubPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [testMode, setTestMode] = useState(true);
+  const [checkoutEnabled, setCheckoutEnabled] = useState(false);
   const [revision, setRevision] = useState(0);
   const [intents, setIntents] = useState<
     Array<{ id: string; name: string; state: string; price_cents: number }>
@@ -59,15 +61,23 @@ function ClubPage() {
     let active = true;
     setSubscriptions([]);
     setReady(false);
+    setCheckoutEnabled(false);
+    setTestMode(true);
     setIntents([]);
     setCancelId("");
     setMessage("");
     if (user) {
       void (async () => {
         const status = await getSupabase().functions.invoke("base-billing/status", { body: {} });
-        if (status.error || !z.object({ configured: z.boolean() }).parse(status.data).configured) {
-          return;
-        }
+        if (status.error) return;
+        const settings = z
+          .object({
+            configured: z.boolean(),
+            test_mode: z.boolean(),
+            checkout_enabled: z.boolean().default(false),
+          })
+          .parse(status.data);
+        if (!settings.configured) return;
         const history = await getSupabase().functions.invoke("base-billing/history", { body: {} });
         if (history.error) {
           return;
@@ -82,16 +92,20 @@ function ClubPage() {
                 price_cents: z.number(),
               }),
             ),
-            test_mode: z.literal(true),
+            test_mode: z.boolean(),
           })
           .parse(history.data);
         if (active) {
+          if (result.test_mode !== settings.test_mode)
+            throw new Error("Ambiente de cobrança alterado. Atualize a página.");
+          setTestMode(settings.test_mode);
+          setCheckoutEnabled(settings.checkout_enabled);
           setIntents(result.intents);
           setReady(true);
         }
       })().catch(() => {
         if (active) {
-          setMessage("Não foi possível consultar o ambiente de testes.");
+          setMessage("Não foi possível consultar a cobrança.");
         }
       });
       void getSupabase()
@@ -130,10 +144,12 @@ function ClubPage() {
             throw new Error(detail.data.error);
           }
         }
-        throw new Error("O ambiente de teste não está disponível.");
+        throw new Error("O serviço de pagamento não está disponível.");
       }
       if (path === "checkout") {
-        const data = z.object({ url: z.url(), test_mode: z.literal(true) }).parse(result.data);
+        const data = z.object({ url: z.url(), test_mode: z.boolean() }).parse(result.data);
+        if (data.test_mode !== testMode)
+          throw new Error("Ambiente alterado. Atualize a página antes de continuar.");
         const target = new URL(data.url);
         if (
           target.protocol !== "https:" ||
@@ -147,7 +163,11 @@ function ClubPage() {
         }
         window.location.assign(target.href);
       } else {
-        z.object({ cancelled: z.literal(true), test_mode: z.literal(true) }).parse(result.data);
+        const cancellation = z
+          .object({ cancelled: z.literal(true), test_mode: z.boolean() })
+          .parse(result.data);
+        if (cancellation.test_mode !== testMode)
+          throw new Error("Ambiente alterado. Atualize a página.");
         setCancelId("");
         setRevision((value) => value + 1);
       }
@@ -162,11 +182,12 @@ function ClubPage() {
       <p className="eyebrow text-terracotta-strong">Clube BASE</p>
       <h1 className="mt-3 text-5xl text-forest">Curiosidade é o que nos reúne.</h1>
       <p className="mt-5 max-w-2xl leading-relaxed">
-        Uma assinatura para ampliar o acesso ao conhecimento. Pagamentos pelo Mercado Pago estão em
-        preparação; as assinaturas ainda não estão disponíveis.
+        Uma assinatura para ampliar o acesso ao conhecimento. Confira os planos disponíveis e
+        acompanhe sua assinatura por aqui.
       </p>
       <p className="mt-5 border-l-2 border-terracotta pl-4 text-sm">
-        O lançamento das assinaturas será informado aqui após a validação dos pagamentos.
+        Os valores e a periodicidade aparecem antes da contratação. O acesso premium é liberado
+        somente após a confirmação do pagamento.
       </p>
       <p role="status" className="mt-5">
         {message}
@@ -188,6 +209,10 @@ function ClubPage() {
                   / {plan.interval === "month" ? "mês" : "ano"}
                 </span>
               </p>
+              <p className="mt-3 text-sm">
+                Renovação automática a cada {plan.interval === "year" ? "12 meses" : "mês"}, até o
+                cancelamento.
+              </p>
               <ul className="my-6 space-y-3">
                 {plan.benefits.map((b) => (
                   <li key={b}>{b}</li>
@@ -196,11 +221,15 @@ function ClubPage() {
               {user ? (
                 <button
                   type="button"
-                  disabled={!ready || busy || !plan.price_cents}
+                  disabled={!ready || !checkoutEnabled || busy || !plan.price_cents}
                   className="editorial-button"
                   onClick={() => void billing("checkout", { plan_id: plan.id })}
                 >
-                  {ready ? "Abrir checkout de teste" : "Assinaturas em breve"}
+                  {ready && checkoutEnabled
+                    ? testMode
+                      ? "Abrir checkout de teste"
+                      : "Assinar com Mercado Pago"
+                    : "Assinaturas indisponíveis"}
                 </button>
               ) : (
                 <Link to="/conta" className="editorial-button">
@@ -218,7 +247,7 @@ function ClubPage() {
       {user && (
         <section className="mt-12 border-t border-border pt-7">
           <h2 className="text-3xl">Minha assinatura</h2>
-          {ready && (
+          {ready && testMode && (
             <p className="mt-4 text-sm">
               Ambiente de testes restrito à conta autorizada. Nenhum pagamento real está habilitado.
             </p>
@@ -242,7 +271,7 @@ function ClubPage() {
                   style: "currency",
                   currency: "BRL",
                 })}{" "}
-                · teste
+                {testMode ? "· teste" : "· cobrança recorrente"}
               </p>
               {intent.state === "creating" && (
                 <p className="mt-3 text-sm">
@@ -253,8 +282,7 @@ function ClubPage() {
                 (cancelId === intent.id ? (
                   <div className="mt-4" role="group" aria-label="Confirmar cancelamento">
                     <p>
-                      Confirmar o cancelamento desta assinatura de teste? O acesso vinculado será
-                      encerrado.
+                      Confirmar o cancelamento desta assinatura? O acesso vinculado será encerrado.
                     </p>
                     <button
                       type="button"
@@ -286,7 +314,7 @@ function ClubPage() {
                       setCancelId(intent.id);
                     }}
                   >
-                    Cancelar assinatura de teste
+                    Cancelar assinatura
                   </button>
                 ))}
             </div>

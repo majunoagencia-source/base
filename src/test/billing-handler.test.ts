@@ -57,7 +57,7 @@ function req(route: string, body: unknown = {}, headers: Record<string, string> 
 const response = (data: unknown, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json" } });
 afterEach(() => vi.unstubAllGlobals());
-async function webhook(type = "subscription_preapproval", id = "sub-1") {
+async function webhook(type = "subscription_preapproval", id = "sub-1", live = false) {
   vi.stubGlobal("crypto", webcrypto);
   const ts = Math.floor(Date.now() / 1000);
   const key = await webcrypto.subtle.importKey(
@@ -75,7 +75,7 @@ async function webhook(type = "subscription_preapproval", id = "sub-1") {
   const hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
   return req(
     "webhook?data.id=" + id,
-    { type, live_mode: false, data: { id } },
+    { type, live_mode: live, data: { id } },
     { "x-request-id": "req-1", "x-signature": "ts=" + ts + ",v1=" + hash },
   );
 }
@@ -422,6 +422,263 @@ describe("Rotas de cobrança Mercado Pago", () => {
       p_intent: intent.id,
       p_subscription: "sub-1",
       p_payment: { id: "7", status: "approved" },
+    });
+  });
+});
+
+const liveConfig = {
+  BASE_BILLING_MODE: "production",
+  MP_SELLER_ID: "42",
+  MP_TEST_BUYER_EMAIL: "",
+  BASE_BILLING_TEST_USER_ID: "",
+};
+const liveUser = "00000000-0000-4000-a000-000000000002";
+const liveIntent = {
+  ...intent,
+  user_id: liveUser,
+  billing_mode: "production",
+  price_cents: 9700,
+  interval: "year",
+};
+const liveSub = {
+  ...sub,
+  auto_recurring: { ...sub.auto_recurring, frequency: 12, transaction_amount: 97 },
+};
+const liveAuth = {
+  id: liveUser,
+  email: "member@example.com",
+  email_confirmed_at: "2026-12-01T12:00:00Z",
+};
+describe("Production billing boundaries", () => {
+  it("recognizes production credentials separately from opening checkout", async () => {
+    const closed = await handleBilling(req("status"), env(liveConfig));
+    expect(await closed.json()).toMatchObject({
+      configured: true,
+      test_mode: false,
+      checkout_enabled: false,
+    });
+    const open = await handleBilling(
+      req("status"),
+      env({ ...liveConfig, BASE_BILLING_ENABLED: "true" }),
+    );
+    expect(await open.json()).toMatchObject({ checkout_enabled: true });
+  });
+  it("does not create an intent or contact Mercado Pago while new checkout is disabled", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        urls.push(url);
+        return response(liveAuth);
+      }),
+    );
+    expect(
+      (await handleBilling(req("checkout", { plan_id: intent.plan_id }), env(liveConfig))).status,
+    ).toBe(503);
+    expect(urls.every((url) => url.includes("/auth/v1/user"))).toBe(true);
+  });
+  it("uses a confirmed member, database annual price, and production-stamped intent", async () => {
+    const calls: Array<{ url: string; body: Record<string, unknown> | null }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+        const url = String(input),
+          method = options?.method ?? "GET",
+          body = options?.body ? JSON.parse(String(options.body)) : null;
+        calls.push({ url, body });
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        if (url.includes("/rest/v1/plans"))
+          return response({
+            id: intent.plan_id,
+            name: "Clube BASE Anual",
+            price_cents: 9700,
+            interval: "year",
+            currency: "brl",
+          });
+        if (url.includes("/rest/v1/billing_intents") && method === "GET") return response(null);
+        if (url.includes("/rest/v1/billing_intents") && method === "POST")
+          return response(liveIntent);
+        if (url.includes("/rest/v1/billing_intents") && method === "PATCH")
+          return new Response(null, { status: 204 });
+        if (url.endsWith("/preapproval"))
+          return response({
+            ...liveSub,
+            status: "pending",
+            init_point:
+              "https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=sub-1",
+          });
+        throw Error("Unexpected request");
+      }),
+    );
+    const result = await handleBilling(
+      req("checkout", {
+        plan_id: intent.plan_id,
+        price_cents: 1,
+        payer_email: "attacker@example.com",
+      }),
+      env({ ...liveConfig, BASE_BILLING_ENABLED: "true" }),
+    );
+    expect(result.status).toBe(200);
+    expect(await result.json()).toMatchObject({ test_mode: false });
+    expect(calls.find((c) => c.url.endsWith("/preapproval"))?.body).toMatchObject({
+      payer_email: liveAuth.email,
+      auto_recurring: { frequency: 12, transaction_amount: 97 },
+    });
+    expect(calls.find((c) => c.url.includes("billing_intents") && c.body)?.body).toMatchObject({
+      billing_mode: "production",
+      user_id: liveUser,
+      price_cents: 9700,
+    });
+  });
+  it("refuses an unconfirmed member before any provider call", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => response({ ...liveAuth, email_confirmed_at: null })),
+    );
+    expect(
+      (
+        await handleBilling(
+          req("checkout", { plan_id: intent.plan_id }),
+          env({ ...liveConfig, BASE_BILLING_ENABLED: "true" }),
+        )
+      ).status,
+    ).toBe(403);
+  });
+  it("refuses signed sandbox events in production without reading payment APIs", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    expect((await handleBilling(await webhook(), env(liveConfig))).status).toBe(502);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("accepts live subscription events but does not invent an approved payment", async () => {
+    const calls: Array<{ url: string; body: unknown }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+        const url = String(input);
+        calls.push({ url, body: options?.body ? JSON.parse(String(options.body)) : null });
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        if (url.includes("/preapproval/")) return response(liveSub);
+        if (url.includes("/billing_intents")) return response(liveIntent);
+        if (url.endsWith("/rpc/apply_mp_event")) return response(null);
+        throw Error("Unexpected request");
+      }),
+    );
+    expect(
+      (
+        await handleBilling(
+          await webhook("subscription_preapproval", "sub-1", true),
+          env(liveConfig),
+        )
+      ).status,
+    ).toBe(200);
+    expect(calls.find((c) => c.url.endsWith("/rpc/apply_mp_event"))?.body).toMatchObject({
+      p_mode: "production",
+      p_payment: null,
+    });
+  });
+  it("rejects an event tied to a sandbox intent even with valid live signature", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        urls.push(url);
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        if (url.includes("/preapproval/")) return response(liveSub);
+        if (url.includes("/billing_intents"))
+          return response({ ...liveIntent, billing_mode: "test" });
+        throw Error("Unexpected request");
+      }),
+    );
+    expect(
+      (
+        await handleBilling(
+          await webhook("subscription_preapproval", "sub-1", true),
+          env(liveConfig),
+        )
+      ).status,
+    ).toBe(502);
+    expect(urls.some((url) => url.includes("apply_mp_event"))).toBe(false);
+  });
+  it("does not expose connection verification to a non-admin member", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        urls.push(url);
+        return response(url.includes("/auth/") ? liveAuth : []);
+      }),
+    );
+    expect((await handleBilling(req("verify"), env(liveConfig))).status).toBe(403);
+    expect(urls.some((u) => u.includes("mercadopago.com"))).toBe(false);
+  });
+});
+
+describe("Production operations with checkout closed", () => {
+  it("lets an administrator verify the receiver without creating a subscription", async () => {
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        urls.push(url);
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.includes("/rest/v1/user_roles")) return response([{ role: "admin" }]);
+        if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        throw Error("Unexpected request");
+      }),
+    );
+    const result = await handleBilling(req("verify"), env(liveConfig));
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({
+      verified: true,
+      test_mode: false,
+      checkout_enabled: false,
+    });
+    expect(urls.some((u) => u.includes("preapproval"))).toBe(false);
+  });
+  it("keeps cancellation available when new production checkout is disabled", async () => {
+    let cancelled = false;
+    const calls: Array<{ url: string; method: string; body: unknown }> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, options?: RequestInit) => {
+        const url = String(input),
+          method = options?.method ?? "GET";
+        calls.push({ url, method, body: options?.body ? JSON.parse(String(options.body)) : null });
+        if (url.includes("/auth/v1/user")) return response(liveAuth);
+        if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+        if (url.endsWith("/users/me")) return response({ id: 42, site_id: "MLB", tags: [] });
+        if (url.includes("/rest/v1/billing_intents"))
+          return response({ ...liveIntent, provider_subscription_id: "sub-1" });
+        if (url.endsWith("/preapproval/sub-1")) {
+          if (method === "PUT") cancelled = true;
+          return response({
+            ...liveSub,
+            status: cancelled ? "cancelled" : "authorized",
+            version: cancelled ? 2 : 1,
+          });
+        }
+        if (url.endsWith("/rpc/apply_mp_event")) return response(null);
+        throw Error("Unexpected request");
+      }),
+    );
+    const result = await handleBilling(
+      req("cancel", { intent_id: liveIntent.id, confirm: true }),
+      env(liveConfig),
+    );
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual({ cancelled: true, test_mode: false });
+    expect(calls.filter((c) => c.method === "PUT")).toHaveLength(1);
+    expect(calls.find((c) => c.url.endsWith("apply_mp_event"))?.body).toMatchObject({
+      p_mode: "production",
+      p_status: "cancelled",
     });
   });
 });

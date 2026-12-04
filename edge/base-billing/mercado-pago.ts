@@ -1,4 +1,5 @@
 /** Server-only adapter. Never import this module from a public route/component. */
+export type BillingMode = "test" | "production";
 export type Terms = { id: string; price_cents: number; interval: "month" | "year" };
 export function cents(amount: unknown): number {
   if (
@@ -46,6 +47,7 @@ export class MercadoPago {
     private token: string,
     readonly seller: string,
     private transport: typeof fetch = fetch,
+    readonly mode: BillingMode = "test",
   ) {}
   async request(path: string, method = "GET", body?: unknown): Promise<Record<string, unknown>> {
     if (
@@ -67,16 +69,20 @@ export class MercadoPago {
     }
     return response.json();
   }
-  async verifyTestSeller(): Promise<void> {
+  async verifySeller(): Promise<void> {
     const user = await this.request("/users/me");
     if (
       String(user["id"]) !== this.seller ||
       user["site_id"] !== "MLB" ||
       !Array.isArray(user["tags"]) ||
-      !user["tags"].includes("test_user")
+      user["tags"].includes("test_user") !== (this.mode === "test")
     ) {
-      throw new Error("Test seller required");
+      throw new Error(this.mode === "test" ? "Test seller required" : "Production seller required");
     }
+  }
+  async verifyTestSeller(): Promise<void> {
+    if (this.mode !== "test") throw new Error("Test seller required");
+    await this.verifySeller();
   }
   async create(terms: Terms, reason: string, email: string, site: string) {
     return this.request("/preapproval", "POST", {
@@ -119,7 +125,7 @@ export class MercadoPago {
     if (
       invoice["preapproval_id"] !== subscription ||
       String(invoicePayment?.["id"]) !== String(payment["id"]) ||
-      payment["live_mode"] !== false ||
+      payment["live_mode"] !== (this.mode === "production") ||
       String(payment["collector_id"]) !== this.seller ||
       payment["currency_id"] !== "BRL" ||
       cents(payment["transaction_amount"]) !== terms.price_cents ||

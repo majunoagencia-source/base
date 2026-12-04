@@ -301,3 +301,23 @@ Próximo: titular cola os dois valores diretamente no dashboard privado e salva;
 conferir nomes persistidos e /status. E-mail do comprador de teste ainda precisa
 de confirmação; não interpretar apenas presença de Secrets como E2E aprovado.
 Nenhuma chave foi publicada no chat/repositório nem enviada a endpoint de teste.
+
+
+## Mercado Pago — 0.17 (04/12/2026)
+
+Por escolha explícita do titular, código preparado para produção e anual R$ 97.
+Ambientes isolados em billing_intents, validação de vendedor/live_mode, e-mail
+confirmado e preço do banco. Checkout tem chave de liberação independente; gestão
+inclui Verificar conexão sem cobrança. Migration 20261204120910 aplicada, backend v7.
+Plano anual real cadastrado inativo; sem tentativas, assinaturas ou pagamentos.
+
+133 testes/24 arquivos, tipos, ESLint e build aprovados; Deno check aprovado.
+Três suítes SQL (billing-production, learning-billing, mercado-pago) passaram com
+rollback. Advisor aponta proteção contra senhas vazadas desativada.
+
+Pendência concreta: dashboard atual não tem permissão para Secrets. /status segue
+em teste, configured=false e checkout_enabled=false. Salvar credenciais/parâmetros
+com conta autorizada, verificar recebedor na gestão e validar fluxo real com titular.
+Não ativar comercialmente antes de revisar conteúdo/benefícios e cancelamento:
+acesso atualmente acaba imediatamente ao cancelar. Reconciliação periódica,
+reembolso automático, cupons e troca de plano pendentes. Detalhes em BILLING.md.
