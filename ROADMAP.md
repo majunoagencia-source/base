@@ -186,3 +186,8 @@ Não publicar dados pessoais no canal. Nenhuma configuração de plano/custo alt
 Teste real isolado confirmou três conexões agrupadas em dois navegadores e remoção
 após saída; conexões de teste encerradas. Regressão cobre agrupamento, erros e cleanup.
 Referência técnica: https://supabase.com/docs/guides/realtime/presence .
+
+Deploy 0.14 confirmado por HTTP no domínio: home HTTP 200 com base-online e rótulo
+do contador no HTML após db7d0d1. Teste de conexão real foi feito em canal isolado;
+revisão visual no navegador publicado pendente, pois nenhum navegador de automação
+estava disponível nesta sessão. Não declarar revisão visual concluída.

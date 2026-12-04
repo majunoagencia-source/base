@@ -213,3 +213,8 @@ após saída; conexões de teste encerradas. Regressão cobre agrupamento, erros
 Referência técnica: https://supabase.com/docs/guides/realtime/presence .
 
 Validação 0.14: 112 testes/21 arquivos, TypeScript, ESLint, build e teste real de Presence passaram.
+
+Deploy 0.14 confirmado por HTTP no domínio: home HTTP 200 com base-online e rótulo
+do contador no HTML após db7d0d1. Teste de conexão real foi feito em canal isolado;
+revisão visual no navegador publicado pendente, pois nenhum navegador de automação
+estava disponível nesta sessão. Não declarar revisão visual concluída.
