@@ -588,3 +588,10 @@ limite de tentativas. Aberta a alternativa oferecida pelo próprio serviço: SMS
 WhatsApp ou ligação ao telefone já cadastrado. Nenhum código solicitado, recebido
 ou preenchido pelo agente. Próximo passo do titular é concluir essa verificação
 na aba aberta para disponibilizar a Public Key. SMTP ainda sem resposta/configuração.
+
+Verificação do titular concluída: credencial pública da aplicação BASE lida no
+painel oficial e salva como MP_PUBLIC_KEY nos Secrets do Supabase, com toast de
+sucesso e registro confirmado. Nenhum valor de credencial incluído no GitHub.
+Compra direta e cartão permanecem fechados até SMTP/envio real e validação.
+Pendência atual do titular: informar serviço de e-mail disponível para configurar
+o remetente e publicar templates em português. Nenhuma cobrança realizada.
