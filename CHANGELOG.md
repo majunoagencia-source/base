@@ -781,3 +781,8 @@ de faixas com 1/2/3 cards, além de grade de duas matérias. Desktop conferido;
 tentativa de viewport mobile falhou por timeout, e dimensão padrão foi restaurada.
 Não declarar Safari/iPhone ou mobile validados. Após ajustes, 218 testes, tipos,
 lint e build novamente aprovados.
+
+Publicação final confirmada por HTTP no domínio: resposta 200, seis cards de
+curso e marcação do ajuste de largura presentes no HTML entregue por SSR.
+Commit de interface 9b72802 enviado à main. Configurações e card demonstrativo
+foram salvos pelo painel com retorno de sucesso, preservando seus dados.
