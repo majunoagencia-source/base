@@ -735,3 +735,12 @@ Validação desta entrega: 214 testes em 36 arquivos, TypeScript, ESLint, build 
 Deno aprovados. SQL transacional executado e revertido; zero eventos e zero
 fixtures de autenticação ao final da conferência. Job diário ativo. Advisor sem
 novos alertas sobre as tabelas criadas; avisos antigos continuam documentados.
+
+
+Conferência pública concluída: /gestao#estatisticas exibiu os três totais reais
+zerados, data inicial e exclusão de navegador ativa na sessão administrativa.
+Filtro alterado de 30 para 7 dias e relatório atualizado com sucesso; apresentação
+desktop conferida no navegador. Uma ingestão HTTP controlada retornou recorded=true;
+o evento identificado de verificação foi removido imediatamente e seus hashes
+conferidos. Nenhuma visita fictícia foi mantida. Não alegar teste real em Safari
+ou validação mobile nesta entrega.
