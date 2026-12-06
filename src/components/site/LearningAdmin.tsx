@@ -443,7 +443,7 @@ function Workspace({
               />
             </label>
             <label className="block">
-              URL HTTPS do vídeo autorizado
+              Link do vídeo (YouTube, Vimeo ou MP4/WebM)
               <input
                 className="form-input"
                 type="url"
@@ -454,8 +454,9 @@ function Workspace({
               />
             </label>
             <p className="text-xs text-muted-foreground">
-              Player integrado: MP4/WebM, Vimeo ou YouTube. Links externos seguem a privacidade do
-              provedor; uploads privados ficam no estúdio abaixo.
+              Cole o link do YouTube, inclusive de vídeos não listados. Ative a incorporação no
+              YouTube Studio. Quem obtiver esse link poderá assistir fora da BASE. Para usar o vídeo
+              enviado no estúdio, deixe este campo vazio.
             </p>
             <label className="block">
               Ordem

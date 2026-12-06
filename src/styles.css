@@ -2491,3 +2491,102 @@ input[type="checkbox"] {
     display: none;
   }
 }
+/* YouTube classroom controls remain outside the provider frame. */
+.base-youtube-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 18px 22px;
+  border-bottom: 1px solid #b69a6140;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  flex-wrap: wrap;
+}
+.base-youtube-heading > span:first-child {
+  font-family: Georgia, serif;
+  font-size: 24px;
+  letter-spacing: 0.08em;
+}
+.base-youtube-heading small {
+  font-family: Arial, sans-serif;
+  font-size: 9px;
+  margin-left: 8px;
+  color: #d7bc86;
+}
+.base-youtube-cover {
+  min-height: 300px;
+  padding: 48px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  gap: 24px;
+}
+.base-youtube-cover h2 {
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 4vw, 42px);
+  max-width: 520px;
+  line-height: 1.15;
+}
+.base-youtube-cover p {
+  font-size: 12px;
+  color: #ded9ca;
+}
+.base-youtube-cover .editorial-button {
+  background: #f6f2e8;
+  color: #20392e;
+}
+.base-youtube-frame {
+  min-height: 200px;
+}
+.base-youtube iframe {
+  min-height: 200px;
+}
+.base-youtube-timeline {
+  display: flex;
+  gap: 12px;
+  padding: 18px 20px 0;
+  align-items: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.base-youtube-timeline input {
+  width: 100%;
+  accent-color: #d7bc86;
+  min-height: 24px;
+}
+.base-youtube .academy-video-controls {
+  font-size: 12px;
+  gap: 12px;
+}
+.base-youtube .academy-video-controls button {
+  min-height: 44px;
+  padding: 8px;
+}
+.base-youtube button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.base-youtube :is(button, select, input):focus-visible {
+  outline: 2px solid #d7bc86;
+  outline-offset: 3px;
+}
+.base-youtube:fullscreen {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.base-youtube:fullscreen iframe {
+  max-height: 70vh;
+}
+@media (max-width: 600px) {
+  .base-youtube .academy-video-controls label {
+    margin-left: 0;
+  }
+  .base-youtube-cover {
+    padding: 32px 20px;
+  }
+}

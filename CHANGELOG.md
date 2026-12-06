@@ -683,3 +683,34 @@ restrições e contadores; abrir vendas não concede desconto de 98% ao público
 Removido aviso desatualizado de compra sem cadastro “em preparação”. Aprovação
 real por Pix e acesso anual já conferidos na conta do titular; não confundir com
 validação de cartão real ou de acesso usando aluno sem privilégios administrativos.
+
+
+## Player YouTube na Academia — 06/12/2026
+
+Aulas YouTube usam a IFrame API oficial com controles da BASE fora do iframe:
+reproduzir/pausar, saltos de 10 segundos, posição, velocidade disponível, som e
+tela cheia quando suportada. Carregamento somente após clique, iframe nocookie,
+origin explícita, idioma pt-BR, playsinline e rel=0 (sugestões do mesmo canal;
+não significa ausência de sugestões). Sem sobrepor/cortar marca, anúncios ou
+elementos do provedor. Sem parâmetros obsoletos modestbranding/showinfo.
+
+Progresso é enviado pelo mecanismo existente durante reprodução e ao pausar ou
+terminar; posição inicial vem do progresso salvo. Falha/timeout oferece controles
+originais, modo sem acompanhamento automático do ponto. Curso sem acesso não
+recebe iframe. YouTube não listado continua acessível por quem possuir o link.
+O player não representa hospedagem privada nem proteção contra cópia. Nenhuma
+chave YouTube necessária. Links watch, youtu.be, mobile, shorts, live e embed
+são normalizados, sem preservar parâmetros arbitrários. Vimeo/MP4 mantidos.
+
+No editor, colar em “Link do vídeo (YouTube, Vimeo ou MP4/WebM)”, habilitar
+incorporação no YouTube e salvar a aula. Link tem prioridade sobre upload; para
+voltar ao arquivo privado do estúdio, limpar o campo de link. Nenhum vídeo foi
+publicado automaticamente nem trocado no curso demonstrativo.
+Referências: https://developers.google.com/youtube/iframe_api_reference e
+https://developers.google.com/youtube/player_parameters .
+Validação de uma videoaula real do titular no navegador permanece pendente.
+
+Verificações do player: suíte completa com 183 testes aprovada; mais dois testes
+do carregador oficial (erro, timeout e recuperação) aprovados separadamente.
+TypeScript, ESLint e build aprovados. Testes usam API simulada, sem simular
+publicação de aulas nem atribuir validação real de reprodução no Safari.

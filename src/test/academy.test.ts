@@ -37,6 +37,14 @@ describe("Academia media boundaries", () => {
     );
   });
   it.each([
+    "https://m.youtube.com/watch?v=dQw4w9WgXcQ",
+    "https://www.youtube.com/shorts/dQw4w9WgXcQ",
+    "https://youtube.com/live/dQw4w9WgXcQ",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1",
+  ])("normalizes YouTube variant %s without arbitrary parameters", (url) => {
+    expect(videoSource(url)?.url).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0");
+  });
+  it.each([
     "javascript:alert(1)",
     "http://cdn.example.com/a.mp4",
     "https://user:pass@cdn.example.com/a.mp4",

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { YouTubeLessonPlayer } from "./YouTubeLessonPlayer";
 import { RotateCcw, RotateCw } from "lucide-react";
 import type { VideoSource } from "@/lib/academy";
 export function LessonPlayer({
@@ -19,6 +20,15 @@ export function LessonPlayer({
     setError(false);
     last.current = 0;
   }, [source.url]);
+  if (source.kind === "embed" && new URL(source.url).hostname === "www.youtube-nocookie.com")
+    return (
+      <YouTubeLessonPlayer
+        key={source.url}
+        url={source.url}
+        position={position}
+        onProgress={onProgress}
+      />
+    );
   if (source.kind === "embed")
     return (
       <div className="academy-video">

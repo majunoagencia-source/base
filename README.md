@@ -310,3 +310,12 @@ compra direta aberta, evitando tentar transferir uma reserva mais antiga que 24h
 
 Validação: 174 testes/30 arquivos, TypeScript, ESLint, build e Deno aprovados.
 Pagamento real, webhook de aprovação e acesso de aluno comum continuam pendentes.
+
+
+### Videoaulas no YouTube
+
+Em /gestao, salve a aula com o link no campo “Link do vídeo”. Ative incorporação
+no YouTube Studio; use não listado se não quiser publicação no canal. A BASE
+carrega o vídeo após clique e oferece controles próprios, progresso e retomada.
+Marca/sugestões do provedor podem aparecer. Link não listado pode ser compartilhado
+fora da BASE. Para usar upload privado, limpe o campo de link da aula.

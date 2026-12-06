@@ -65,9 +65,24 @@ export function videoSource(value: string | null): VideoSource | null {
     if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
     if (/\.(mp4|webm)$/iu.test(url.pathname)) return { kind: "native", url: url.href };
     let id: string | null = null;
-    if (["www.youtube.com", "youtube.com"].includes(url.hostname) && url.pathname === "/watch")
+    if (
+      ["www.youtube.com", "youtube.com", "m.youtube.com"].includes(url.hostname) &&
+      url.pathname === "/watch"
+    )
       id = url.searchParams.get("v");
     if (url.hostname === "youtu.be") id = url.pathname.slice(1);
+    if (
+      [
+        "www.youtube.com",
+        "youtube.com",
+        "m.youtube.com",
+        "www.youtube-nocookie.com",
+        "youtube-nocookie.com",
+      ].includes(url.hostname)
+    ) {
+      const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([a-zA-Z0-9_-]{11})\/?$/u);
+      if (match?.[1]) id = match[1];
+    }
     if (id && /^[a-zA-Z0-9_-]{11}$/u.test(id))
       return { kind: "embed", url: `https://www.youtube-nocookie.com/embed/${id}?rel=0` };
     if (["vimeo.com", "player.vimeo.com"].includes(url.hostname)) {
