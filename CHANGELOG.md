@@ -596,3 +596,26 @@ base-billing v20 publicada; novas flags ainda fechadas. Layout ae49a94 conferido
 no domínio com a conta original, snapshot de R$ 1,94 e identidade visível.
 Override mobile não foi aplicado pelo navegador (largura permaneceu 1265px);
 portanto não registrar validação real a 390px nem Safari nesta entrega.
+
+
+## E-mail próprio validado — 06/12/2026
+
+SMTP Hostinger salvo pelo titular (smtp.hostinger.com, porta 465), remetente
+contato@basegastronomia.com.br, nome BASE — Portal Gastronômico. Senha inserida
+exclusivamente pelo titular no Supabase, nunca lida nem versionada pelo agente.
+Confirmação, magic link, recuperação e convite publicados em português, com
+prévias conferidas sem o conteúdo antigo em inglês. Um teste de magic link foi
+aceito pela API; titular confirmou recebimento na caixa de entrada do Gmail.
+SPF público inclui Hostinger e DMARC está em p=none; DKIM não foi verificado.
+
+Preparada abertura somente para validação restrita da compra direta e cartão.
+O cupom anterior já estava reservado: novo cupom de 98% com um uso, por 48h e
+restrito à mesma conta; cotação confirmada em 194 centavos sem reservar compra.
+Contador anterior preservado. A tentativa recorrente pendente deve ser encerrada
+pelo titular antes de comprar pelo novo checkout; nenhum cancelamento automático.
+Troca pendente usa pending_only: se o provedor já autorizou a assinatura, recusa
+o cancelamento desse fluxo. Opção legada de transferência Pix fica oculta com
+compra direta aberta, evitando tentar transferir uma reserva mais antiga que 24h.
+
+Validação: 174 testes/30 arquivos, TypeScript, ESLint, build e Deno aprovados.
+Pagamento real, webhook de aprovação e acesso de aluno comum continuam pendentes.

@@ -571,6 +571,7 @@ export async function handleBilling(
           intent_id: z.uuid(),
           confirm: z.literal(true),
           switch_to_pix: z.boolean().default(false),
+          pending_only: z.boolean().default(false),
         })
         .parse(body);
       const row = await admin
@@ -596,9 +597,9 @@ export async function handleBilling(
       );
       mp.validateSubscription(canonical, intent);
       if (
-        payload.switch_to_pix &&
+        (payload.switch_to_pix || payload.pending_only) &&
         canonical.status !== "pending" &&
-        !(canonical.status === "cancelled" && intent.pix_transfer_allowed)
+        !(canonical.status === "cancelled" && (payload.pending_only || intent.pix_transfer_allowed))
       )
         return json(
           {

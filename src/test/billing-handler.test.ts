@@ -1077,3 +1077,27 @@ it("never exposes an Access Token placed in the Public Key setting", async () =>
   expect(body.card_enabled).toBe(false);
   expect(fetcher).not.toHaveBeenCalled();
 });
+it("does not cancel an authorized subscription when only closing an unpaid checkout", async () => {
+  const calls: Array<{ url: string; method: string }> = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      calls.push({ url, method: init?.method ?? "GET" });
+      if (url.endsWith("/auth/v1/user")) return response({ id: user });
+      if (url.endsWith("/rpc/reserve_checkout")) return response(true);
+      if (url.endsWith("/users/me"))
+        return response({ id: 42, site_id: "MLB", tags: ["test_user"] });
+      if (url.includes("/rest/v1/billing_intents"))
+        return response({ ...intent, provider_subscription_id: "sub-1", state: "pending" });
+      if (url.endsWith("/preapproval/sub-1")) return response(sub);
+      throw new Error("Unexpected request");
+    }),
+  );
+  const result = await handleBilling(
+    req("cancel", { intent_id: intent.id, confirm: true, pending_only: true }),
+    env(),
+  );
+  expect(result.status).toBe(409);
+  expect(calls.some((call) => call.method === "PUT")).toBe(false);
+});

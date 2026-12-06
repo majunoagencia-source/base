@@ -327,6 +327,27 @@ function ClubPage() {
                 O desconto já está reservado nesta assinatura. Você não precisa reaplicar o cupom
                 nem iniciar outra compra.
               </p>
+              {purchaseEnabled && (
+                <div className="checkout-notice">
+                  <p>
+                    Para usar Pix ou cartão dentro da BASE, encerre esta tentativa recorrente
+                    pendente e aplique o novo cupom de validação no checkout.
+                  </p>
+                  <button
+                    type="button"
+                    className="text-link mt-3"
+                    disabled={busy || !ready}
+                    onClick={() => {
+                      setCancelId(intent.id);
+                      document
+                        .getElementById("minha-assinatura")
+                        ?.scrollIntoView({ block: "start" });
+                    }}
+                  >
+                    Escolher o checkout da BASE
+                  </button>
+                </div>
+              )}
               <button
                 type="button"
                 className="editorial-button mt-5"
@@ -342,6 +363,7 @@ function ClubPage() {
                 {busy ? "Preparando pagamento…" : "Continuar pagamento no Mercado Pago"}
               </button>
               {pixEnabled &&
+                !purchaseEnabled &&
                 (switchToPixId === intent.id ? (
                   <div
                     className="mt-5 border-t border-border pt-4"
@@ -579,14 +601,20 @@ function ClubPage() {
                 (cancelId === intent.id ? (
                   <div className="mt-4" role="group" aria-label="Confirmar cancelamento">
                     <p>
-                      Confirmar o cancelamento desta assinatura? O acesso vinculado será encerrado.
+                      {intent.state === "pending"
+                        ? "Encerrar esta tentativa de assinatura recorrente? Depois você poderá escolher Pix ou cartão no novo checkout. Isso não realiza uma nova compra."
+                        : "Confirmar o cancelamento desta assinatura? O acesso vinculado será encerrado."}
                     </p>
                     <button
                       type="button"
                       disabled={busy}
                       className="editorial-button mt-3"
                       onClick={() =>
-                        void billing("cancel", { intent_id: intent.id, confirm: true })
+                        void billing("cancel", {
+                          intent_id: intent.id,
+                          confirm: true,
+                          pending_only: intent.state === "pending",
+                        })
                       }
                     >
                       Confirmar cancelamento
