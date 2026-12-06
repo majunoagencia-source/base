@@ -713,7 +713,8 @@ function PlansAdmin() {
       <h2 className="text-3xl">Configurar planos do Clube</h2>
       <p className="mt-4 text-sm">
         Preços e benefícios são decisões da administração. O provedor escolhido é Mercado Pago. A
-        integração de pagamentos está em preparação. Não insira chaves secretas neste formulário.
+        disponibilidade do checkout depende da configuração segura do servidor. Confira o status na
+        seção de conexão com o Mercado Pago. Não insira chaves secretas neste formulário.
       </p>
       <label className="mt-5 block max-w-xl">
         Plano

@@ -59,3 +59,9 @@ it("offers keyboard accessible horizontal rails", () => {
   expect(screen.getByRole("region", { name: "Academia" })).toHaveAttribute("tabindex", "0");
   expect(screen.getByRole("button", { name: "Avançar em Academia" })).toBeInTheDocument();
 });
+
+it("explains product previews without claiming course hours or an available offer", () => {
+  render(<ShowcaseCard item={{ ...item, kind: "product" }} />);
+  expect(screen.getByText(/Produto demonstrativo da curadoria/)).toBeInTheDocument();
+  expect(screen.queryByText(/carga horária e valor são ilustrativos/)).not.toBeInTheDocument();
+});

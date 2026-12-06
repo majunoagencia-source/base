@@ -155,35 +155,40 @@ export function Tools() {
                       className="text-link"
                       onClick={async () => {
                         setBusy(true);
-                        const { data, error } = await getSupabase()
-                          .from("tool_results")
-                          .insert({
-                            owner_id: user.id,
-                            tool_slug: result.key,
-                            inputs: { first: result.first, second: result.second },
-                            result: result.value,
-                          })
-                          .select("id,tool_slug,result,created_at")
-                          .single();
-                        if (error) {
-                          setMessage("Não foi possível salvar o cálculo.");
-                        } else {
-                          setSaved((values) =>
-                            [
-                              z
-                                .object({
-                                  id: z.uuid(),
-                                  tool_slug: z.string(),
-                                  result: z.number(),
-                                  created_at: z.string(),
-                                })
-                                .parse(data),
-                              ...values,
-                            ].slice(0, 20),
-                          );
-                          setMessage("Cálculo salvo.");
+                        try {
+                          const { data, error } = await getSupabase()
+                            .from("tool_results")
+                            .insert({
+                              owner_id: user.id,
+                              tool_slug: result.key,
+                              inputs: { first: result.first, second: result.second },
+                              result: result.value,
+                            })
+                            .select("id,tool_slug,result,created_at")
+                            .single();
+                          if (error) {
+                            setMessage("Não foi possível salvar o cálculo.");
+                          } else {
+                            setSaved((values) =>
+                              [
+                                z
+                                  .object({
+                                    id: z.uuid(),
+                                    tool_slug: z.string(),
+                                    result: z.number(),
+                                    created_at: z.string(),
+                                  })
+                                  .parse(data),
+                                ...values,
+                              ].slice(0, 20),
+                            );
+                            setMessage("Cálculo salvo.");
+                          }
+                        } catch {
+                          setMessage("Não foi possível salvar o cálculo. Tente novamente.");
+                        } finally {
+                          setBusy(false);
                         }
-                        setBusy(false);
                       }}
                     >
                       Salvar cálculo na conta

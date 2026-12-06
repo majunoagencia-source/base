@@ -370,3 +370,12 @@ RLS/admin; demos separados do LMS. Rotas /selecao e /profissionais/:slug operant
 Métricas e pagamentos existentes preservados. Ver VISUAL-AUDIT.md para evidências,
 limites comerciais e pendências. Não apresentar avaliações, profissionais, ofertas
 ou cursos demonstrativos como reais.
+
+
+## Auditoria de 06/12/2026
+
+Advisor ainda aponta proteção contra senhas vazadas desativada e 10 avisos de
+políticas permissivas sobrepostas em tabelas existentes. Revisão pendente; não
+considerar a segurança integralmente certificada. Não foram removidas políticas
+em produção nesta rodada. Consulta de assinatura agora tem timeout/abort, sem
+conceder premium por retorno de URL. Ver docs/AUDIT-2026-12-06.md.

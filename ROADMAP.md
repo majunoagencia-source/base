@@ -785,3 +785,22 @@ Publicação final confirmada por HTTP no domínio: resposta 200, seis cards de
 curso e marcação do ajuste de largura presentes no HTML entregue por SSR.
 Commit de interface 9b72802 enviado à main. Configurações e card demonstrativo
 foram salvos pelo painel com retorno de sucesso, preservando seus dados.
+
+
+## Auditoria completa — 06/12/2026
+
+Relatório atual: [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md).
+Rastreamento SSR: 56 páginas e 19 imagens, sem falhas públicas de destino encontradas.
+Não equivale à validação de todos os botões. Banco: nenhum artigo/registro culinário
+publicado no CMS, 1 curso/1 aula sem vídeo, nenhum arquivo de aula ou PDF publicado.
+Vitrine contém 6 cursos, 3 produtos e 2 profissionais demonstrativos. Priorizar
+conteúdo real e jornada de aluno comum; não anunciar demonstrações como benefícios.
+Corrigidos timeout da consulta de assinatura, texto antigo de pagamentos, prévia
+de produtos, pesquisa vazia da biblioteca e recuperação de erro ao salvar cálculos/marcadores.
+Inspeção visual nesta sessão indisponível por timeout; mobile/Safari seguem pendentes.
+Próximos passos e critérios comerciais constam no relatório.
+
+Validação da auditoria: build/tipos/lint da primeira rodada aprovados, 13 testes
+focados aprovados. Suíte integral ainda não aprovada nesta sessão: timeouts de
+workers no pool padrão e conflitos de isolamento no pool VM alternativo. Repetir
+a suíte completa em ambiente estabilizado, sem afirmar que 220 testes passaram.

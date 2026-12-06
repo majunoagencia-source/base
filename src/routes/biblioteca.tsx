@@ -30,6 +30,11 @@ function LibraryPage() {
   const catalog = Route.useLoaderData();
   const { user } = useAuth();
   const [q, setQ] = useState("");
+  const filtered = catalog.filter((item) =>
+    (item.title + " " + item.author)
+      .toLocaleLowerCase("pt-BR")
+      .includes(q.trim().toLocaleLowerCase("pt-BR")),
+  );
   const [opened, setOpened] = useState<z.infer<typeof librarySchema> | null>(null);
   const [url, setUrl] = useState("");
   const [page, setPage] = useState(1);
@@ -89,8 +94,8 @@ function LibraryPage() {
       <p className="eyebrow text-terracotta-strong">Um acervo de repertórios</p>
       <h1 className="mt-3 text-5xl text-forest">Biblioteca BASE</h1>
       <p className="mt-5 max-w-2xl leading-relaxed text-muted-foreground">
-        Apenas materiais próprios ou com autorização de distribuição. O acesso aos arquivos é
-        verificado pelo banco e as URLs são temporárias.
+        Livros, apostilas e repertórios para continuar estudando. Aqui você encontrará materiais
+        próprios ou autorizados, conforme forem publicados pela equipe.
       </p>
       <label className="mt-7 block max-w-xl">
         Pesquisar no acervo
@@ -105,41 +110,43 @@ function LibraryPage() {
       <p role="status" className="mt-5">
         {message}
       </p>
-      {catalog.length > 0 ? (
+      {catalog.length > 0 && filtered.length === 0 ? (
+        <section className="mt-9 rounded-2xl border border-border bg-cream p-8" aria-live="polite">
+          <h2 className="text-3xl">Nenhum material encontrado</h2>
+          <p className="mt-3">Tente outro título ou nome de autor.</p>
+          <button type="button" className="editorial-button mt-5" onClick={() => setQ("")}>
+            Limpar pesquisa
+          </button>
+        </section>
+      ) : catalog.length > 0 ? (
         <div className="mt-8 grid gap-8 md:grid-cols-3">
-          {catalog
-            .filter((i) =>
-              (i.title + " " + i.author)
-                .toLocaleLowerCase("pt-BR")
-                .includes(q.toLocaleLowerCase("pt-BR")),
-            )
-            .map((item) => (
-              <article key={item.id} className="border-t border-border pt-5">
-                <p className="eyebrow text-terracotta-strong">
-                  {item.access_level === "public" ? "Material gratuito" : "Clube BASE"}
-                </p>
-                <h2 className="mt-4 text-3xl">{item.title}</h2>
-                <p className="mt-2 text-sm">
-                  {item.author}
-                  {item.publication_year ? " · " + item.publication_year : ""}
-                </p>
-                <p className="mt-4 leading-relaxed">{item.description}</p>
-                <p className="mt-4 text-xs text-muted-foreground">
-                  Licença: {item.license} · {item.distribution_rights}
-                </p>
-                <button
-                  type="button"
-                  className="editorial-button mt-5"
-                  disabled={busy}
-                  onClick={() => void open(item)}
-                >
-                  Abrir material
-                </button>
-              </article>
-            ))}
+          {filtered.map((item) => (
+            <article key={item.id} className="border-t border-border pt-5">
+              <p className="eyebrow text-terracotta-strong">
+                {item.access_level === "public" ? "Material gratuito" : "Clube BASE"}
+              </p>
+              <h2 className="mt-4 text-3xl">{item.title}</h2>
+              <p className="mt-2 text-sm">
+                {item.author}
+                {item.publication_year ? " · " + item.publication_year : ""}
+              </p>
+              <p className="mt-4 leading-relaxed">{item.description}</p>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Licença: {item.license} · {item.distribution_rights}
+              </p>
+              <button
+                type="button"
+                className="editorial-button mt-5"
+                disabled={busy}
+                onClick={() => void open(item)}
+              >
+                Abrir material
+              </button>
+            </article>
+          ))}
         </div>
       ) : (
-        <div className="mt-9 bg-cream p-8">
+        <div className="mt-9 rounded-2xl border border-border bg-cream p-8">
           <h2 className="text-3xl">O acervo está em preparação.</h2>
           <p className="mt-4">
             Nenhum material foi publicado ainda. Não disponibilizamos livros protegidos sem
@@ -174,13 +181,18 @@ function LibraryPage() {
               onSubmit={async (e) => {
                 e.preventDefault();
                 setBusy(true);
-                const { error } = await getSupabase()
-                  .from("reading_progress")
-                  .upsert({ user_id: user.id, item_id: opened.id, page, bookmark });
-                setMessage(
-                  error ? "Não foi possível salvar o marcador." : "Página e marcador salvos.",
-                );
-                setBusy(false);
+                try {
+                  const { error } = await getSupabase()
+                    .from("reading_progress")
+                    .upsert({ user_id: user.id, item_id: opened.id, page, bookmark });
+                  setMessage(
+                    error ? "Não foi possível salvar o marcador." : "Página e marcador salvos.",
+                  );
+                } catch {
+                  setMessage("Não foi possível salvar o marcador. Tente novamente.");
+                } finally {
+                  setBusy(false);
+                }
               }}
             >
               <label className="block">

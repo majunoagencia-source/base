@@ -1,9 +1,10 @@
 import { hasPaidAccess } from "@/lib/membership";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemberAccess } from "@/components/site/MemberAccess";
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
+  stalled: false,
   result: { data: [] as Array<{ status: string; current_period_end: string }>, error: null },
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -11,14 +12,42 @@ vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a>,
 }));
 vi.mock("@/lib/supabase/client", () => ({
-  getSupabase: () => ({ from: () => ({ select: () => ({ eq: async () => mocks.result }) }) }),
+  getSupabase: () => ({
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          abortSignal: () =>
+            mocks.stalled ? new Promise(() => {}) : Promise.resolve(mocks.result),
+        }),
+      }),
+    }),
+  }),
 }));
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
+  mocks.stalled = false;
   mocks.navigate.mockReset();
   mocks.result.data = [];
 });
 describe("Entrega do acesso", () => {
+  it("recovers from an unresponsive lookup and lets the member retry", async () => {
+    vi.useFakeTimers();
+    mocks.stalled = true;
+    render(<MemberAccess userId="member" />);
+    expect(screen.getByRole("button", { name: "Atualizar acesso" })).toBeDisabled();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15000);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Não foi possível consultar");
+    expect(screen.getByRole("button", { name: "Atualizar acesso" })).toBeEnabled();
+    mocks.stalled = false;
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Atualizar acesso" }));
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Nenhuma assinatura paga ativa");
+    expect(mocks.navigate).not.toHaveBeenCalled();
+  });
   it("requires a paid active period, not an authorized or expired subscription", () => {
     const future = new Date(Date.now() + 100000).toISOString();
     expect(hasPaidAccess([{ status: "authorized", current_period_end: future }])).toBe(false);

@@ -342,3 +342,17 @@ RLS/admin; demos separados do LMS. Rotas /selecao e /profissionais/:slug operant
 Métricas e pagamentos existentes preservados. Ver VISUAL-AUDIT.md para evidências,
 limites comerciais e pendências. Não apresentar avaliações, profissionais, ofertas
 ou cursos demonstrativos como reais.
+
+
+## Auditoria completa — 06/12/2026
+
+Relatório atual: [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md).
+Rastreamento SSR: 56 páginas e 19 imagens, sem falhas públicas de destino encontradas.
+Não equivale à validação de todos os botões. Banco: nenhum artigo/registro culinário
+publicado no CMS, 1 curso/1 aula sem vídeo, nenhum arquivo de aula ou PDF publicado.
+Vitrine contém 6 cursos, 3 produtos e 2 profissionais demonstrativos. Priorizar
+conteúdo real e jornada de aluno comum; não anunciar demonstrações como benefícios.
+Corrigidos timeout da consulta de assinatura, texto antigo de pagamentos, prévia
+de produtos, pesquisa vazia da biblioteca e recuperação de erro ao salvar cálculos/marcadores.
+Inspeção visual nesta sessão indisponível por timeout; mobile/Safari seguem pendentes.
+Próximos passos e critérios comerciais constam no relatório.

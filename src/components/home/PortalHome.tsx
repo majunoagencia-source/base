@@ -200,7 +200,9 @@ export function ShowcaseCard({ item }: { item: Showcase }) {
         <p>{item.description}</p>
         <p>
           {item.demonstration
-            ? "Este card apresenta o futuro catálogo. Não é uma oferta disponível para compra; carga horária e valor são ilustrativos. Nenhuma avaliação foi inventada."
+            ? item.kind === "product"
+              ? "Produto demonstrativo da curadoria. Ainda não há uma oferta ou link de loja disponível para este item."
+              : "Este card apresenta o futuro catálogo. Não é uma oferta disponível para compra; carga horária e valor são ilustrativos. Nenhuma avaliação foi inventada."
             : "O responsável ainda não cadastrou um destino para este item."}
         </p>
         <a className="portal-button" href={affiliate ? "/selecao" : "/academia"}>

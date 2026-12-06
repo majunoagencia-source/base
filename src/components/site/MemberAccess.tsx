@@ -18,13 +18,27 @@ export function MemberAccess({
     let live = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let attempts = 0;
+    let requestTimer: ReturnType<typeof setTimeout> | undefined;
+    let controller: AbortController | undefined;
     setState("loading");
     async function check() {
       try {
-        const result = await getSupabase()
+        controller = new AbortController();
+        const request = getSupabase()
           .from("subscriptions")
           .select("status,current_period_end")
-          .eq("user_id", userId);
+          .eq("user_id", userId)
+          .abortSignal(controller.signal);
+        const result = await Promise.race([
+          request,
+          new Promise<never>((_, reject) => {
+            requestTimer = setTimeout(() => {
+              controller?.abort();
+              reject(new Error("Tempo de consulta excedido"));
+            }, 15000);
+          }),
+        ]);
+        if (requestTimer) clearTimeout(requestTimer);
         if (result.error) throw result.error;
         const rows = z
           .array(z.object({ status: z.string(), current_period_end: z.string() }))
@@ -39,12 +53,16 @@ export function MemberAccess({
         if (paymentReturn && ++attempts < 20) timer = setTimeout(() => void check(), 3000);
       } catch {
         if (live) setState("error");
+      } finally {
+        if (requestTimer) clearTimeout(requestTimer);
       }
     }
     void check();
     return () => {
       live = false;
       if (timer) clearTimeout(timer);
+      if (requestTimer) clearTimeout(requestTimer);
+      controller?.abort();
     };
   }, [userId, paymentReturn, revision, navigate]);
   return (

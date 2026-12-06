@@ -786,3 +786,12 @@ Publicação final confirmada por HTTP no domínio: resposta 200, seis cards de
 curso e marcação do ajuste de largura presentes no HTML entregue por SSR.
 Commit de interface 9b72802 enviado à main. Configurações e card demonstrativo
 foram salvos pelo painel com retorno de sucesso, preservando seus dados.
+
+
+## 06/12/2026 — Auditoria de prontidão
+
+- Inventário real de conteúdo e demonstrações, rastreamento público e prioridades em docs/AUDIT-2026-12-06.md.
+- Consulta de assinatura limitada a 15s com cancelamento e nova tentativa.
+- Corrigidos texto antigo do Mercado Pago e explicação de produto demonstrativo.
+- Biblioteca informa pesquisa sem resultados; falhas de gravação liberam cálculo/marcador para tentar de novo.
+- Sem novas cobranças, alteração de papéis ou preenchimento fictício do CMS.
