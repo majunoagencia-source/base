@@ -639,3 +639,16 @@ validade de 48 horas desde sua criação. Contador do cupom antigo preservado.
 Ainda não validado: pagamento aprovado real, webhook correspondente, envio de
 acesso após compra e entrega premium para aluno comum. Não declarar lançamento
 comercial geral nem conclusão financeira até conferir essas evidências.
+
+
+## Recuperação da conferência de cobrança — 06/12/2026
+
+Corrigida espera sem saída em /clube: falhas e indisponibilidade mostram tentativa
+manual; consultas têm prazo de 20 segundos, ignoram respostas atrasadas e mantêm
+compra bloqueada sem histórico confirmado. Atualização do objeto da mesma conta
+não reinicia a conferência; mudança de usuário continua limpando o estado.
+Regressão cobre rejeição e consulta que nunca responde. Verificações: 176 testes
+em 31 arquivos, TypeScript, ESLint e build aprovados.
+No navegador público, após recarregar, a tentativa antiga apareceu cancelada e
+o formulário da compra direta ficou disponível. Nenhum pagamento realizado pelo
+agente; aprovação financeira e entrega pós-pagamento continuam pendentes.

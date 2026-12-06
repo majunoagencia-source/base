@@ -63,6 +63,8 @@ function ClubPage() {
   }, [message]);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const userId = user?.id;
   const [testMode, setTestMode] = useState(true);
   const [checkoutEnabled, setCheckoutEnabled] = useState(false);
   const [validationOnly, setValidationOnly] = useState(false);
@@ -101,14 +103,22 @@ function ClubPage() {
     let active = true;
     setSubscriptions([]);
     setReady(false);
+    setCheckFailed(false);
     setCheckoutEnabled(false);
     setTestMode(true);
     setIntents([]);
     setCancelId("");
     setMessage("");
+    const deadline = setTimeout(() => {
+      if (!active) return;
+      active = false;
+      setCheckFailed(true);
+      setMessage("A conferência demorou mais que o esperado. Tente novamente com segurança.");
+    }, 20000);
     {
       void (async () => {
         const status = await getSupabase().functions.invoke("base-billing/status", { body: {} });
+        if (!active) return;
         if (status.error)
           throw new Error("Não foi possível consultar a disponibilidade de assinaturas.");
         const settings = z
@@ -124,7 +134,10 @@ function ClubPage() {
           })
           .parse(status.data);
         if (!settings.configured) {
-          if (active) setMessage("As assinaturas estão temporariamente indisponíveis.");
+          if (active) {
+            setCheckFailed(true);
+            setMessage("As assinaturas estão temporariamente indisponíveis.");
+          }
           return;
         }
         if (active) {
@@ -132,7 +145,7 @@ function ClubPage() {
           setCardKey(settings.card_enabled ? settings.public_key : null);
           setTestMode(settings.test_mode);
         }
-        if (!user) {
+        if (!userId) {
           if (active) setReady(true);
           return;
         }
@@ -170,16 +183,19 @@ function ClubPage() {
           setIntents(result.intents);
           setReady(true);
         }
-      })().catch(() => {
-        if (active) {
-          setMessage("Não foi possível consultar a cobrança.");
-        }
-      });
-      if (user)
+      })()
+        .catch(() => {
+          if (active) {
+            setCheckFailed(true);
+            setMessage("Não foi possível consultar a cobrança. Tente novamente.");
+          }
+        })
+        .finally(() => clearTimeout(deadline));
+      if (userId)
         void getSupabase()
           .from("subscriptions")
           .select("status,current_period_end")
-          .eq("user_id", user.id)
+          .eq("user_id", userId)
           .order("updated_at", { ascending: false })
           .then(({ data, error }) => {
             if (active) {
@@ -197,8 +213,9 @@ function ClubPage() {
     }
     return () => {
       active = false;
+      clearTimeout(deadline);
     };
-  }, [user, revision]);
+  }, [userId, revision]);
   async function billing(
     path: "checkout" | "cancel",
     body: Record<string, string | number | boolean>,
@@ -443,7 +460,20 @@ function ClubPage() {
                   <li key={b}>{b}</li>
                 ))}
               </ul>
-              {authLoading || (user && !ready) ? (
+              {checkFailed ? (
+                <div className="checkout-notice" role="alert">
+                  <p>
+                    Não foi possível concluir a conferência. Nenhuma nova cobrança foi iniciada.
+                  </p>
+                  <button
+                    type="button"
+                    className="editorial-button mt-4"
+                    onClick={() => setRevision((value) => value + 1)}
+                  >
+                    Tentar conferir novamente
+                  </button>
+                </div>
+              ) : authLoading || (user && !ready) ? (
                 <p className="checkout-notice" role="status">
                   Conferindo sua conta e o valor da compra…
                 </p>
