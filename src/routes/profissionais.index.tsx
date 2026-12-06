@@ -33,7 +33,10 @@ export const Route = createFileRoute("/profissionais/")({
           />
         </header>
         {data.unavailable && <p role="status">Perfis temporariamente indisponíveis.</p>}
-        <div className="magazine-section-grid">
+        <div
+          className="magazine-section-grid"
+          data-count={data.items.filter((item) => item.kind === "professional").length}
+        >
           {data.items
             .filter((i) => i.kind === "professional")
             .map((item) => (

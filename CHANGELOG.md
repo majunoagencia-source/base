@@ -765,3 +765,19 @@ ou cursos demonstrativos como reais.
 Validação técnica: 218 testes/37 arquivos, TypeScript, ESLint e build aprovados.
 Deno analytics aprovado; SQL de permissões executado com rollback. Ainda falta
 conferência visual do deploy no domínio antes de declarar publicação concluída.
+
+
+## Validação pública da nova identidade — 06/12/2026
+
+Confirmados no domínio: capa coral, fotografias, seis cards demonstrativos,
+pausa e avanço manual de slides, navegação lateral de cursos, prévia em dialog,
+loja identificada e página de perfil demonstrativo. /gestao carregou a curadoria
+com dados reais; salvar identidade e salvar card existente retornaram sucesso,
+preservando seus valores. Não foram criadas ofertas ou credenciais fictícias.
+
+Revisão visual identificou legenda com contraste insuficiente na foto da capa e
+espaço excessivo em coleções curtas: corrigidos cor da legenda e preenchimento
+de faixas com 1/2/3 cards, além de grade de duas matérias. Desktop conferido;
+tentativa de viewport mobile falhou por timeout, e dimensão padrão foi restaurada.
+Não declarar Safari/iPhone ou mobile validados. Após ajustes, 218 testes, tipos,
+lint e build novamente aprovados.

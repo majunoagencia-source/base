@@ -84,7 +84,14 @@ export function PortalRail({
           </button>
         </div>
       </header>
-      <div className="portal-rail" ref={rail} tabIndex={0} role="region" aria-label={label}>
+      <div
+        className="portal-rail"
+        data-count={children.length}
+        ref={rail}
+        tabIndex={0}
+        role="region"
+        aria-label={label}
+      >
         {children}
       </div>
     </section>

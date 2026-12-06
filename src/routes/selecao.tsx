@@ -41,7 +41,7 @@ export const Route = createFileRoute("/selecao")({
         {data.unavailable && (
           <p role="status">Não foi possível carregar a curadoria. Tente novamente mais tarde.</p>
         )}
-        <div className="magazine-section-grid">
+        <div className="magazine-section-grid" data-count={items.length}>
           {items.map((item) => (
             <ShowcaseCard item={item} key={item.id} />
           ))}

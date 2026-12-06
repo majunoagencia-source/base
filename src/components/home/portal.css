@@ -685,3 +685,21 @@
     grid-template-columns: 1fr;
   }
 }
+/* Fill compact collections without blank columns, retaining swipe on mobile. */
+.portal-hero-photo > small {
+  color: #fffaf1;
+}
+.portal-rail[data-count="1"] {
+  grid-auto-columns: minmax(270px, min(100%, 600px));
+}
+.portal-rail[data-count="2"] {
+  grid-auto-columns: minmax(270px, calc((100% - 20px) / 2));
+}
+.portal-rail[data-count="3"] {
+  grid-auto-columns: minmax(270px, calc((100% - 40px) / 3));
+}
+@media (max-width: 600px) {
+  .portal-rail[data-count] {
+    grid-auto-columns: 82%;
+  }
+}

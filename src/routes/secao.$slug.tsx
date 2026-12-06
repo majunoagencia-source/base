@@ -99,7 +99,7 @@ export const Route = createFileRoute("/secao/$slug")({
             <a href="/secao/receitas">Descubra uma receita →</a>
           </section>
         ) : items.length ? (
-          <div className="magazine-section-grid">
+          <div className="magazine-section-grid" data-count={items.length}>
             {items.map((item) => (
               <article key={item.href} className="magazine-section-card">
                 <a href={item.href}>

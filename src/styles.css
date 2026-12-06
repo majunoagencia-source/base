@@ -3046,3 +3046,11 @@ input[type="checkbox"] {
     padding: 18px;
   }
 }
+.magazine-section-grid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 650px) {
+  .magazine-section-grid[data-count] {
+    grid-template-columns: 1fr;
+  }
+}
