@@ -117,3 +117,18 @@ validade de 48 horas desde sua criação. Contador do cupom antigo preservado.
 Ainda não validado: pagamento aprovado real, webhook correspondente, envio de
 acesso após compra e entrega premium para aluno comum. Não declarar lançamento
 comercial geral nem conclusão financeira até conferir essas evidências.
+
+
+## Primeira aprovação real por Pix — 06/12/2026
+
+Consulta de produção confirmou compra direta Pix aprovada, 194 centavos, desconto
+de 98%, identificador do pagamento presente e conta vinculada. A assinatura está
+ativa com término em 06/12/2027. O registro contém tentativa de envio de e-mail
+após aprovação; recebimento dessa mensagem específica ainda não confirmado.
+Nenhuma aprovação manual ou alteração financeira executada pelo agente.
+
+A aprovação persistida comprova reconciliação e liberação no banco, mas não
+isola se o processamento ocorreu via webhook ou consulta de status. Ainda
+pendentes: evidência específica do webhook, entrega da mensagem pós-compra,
+validação de acesso com aluno sem privilégios administrativos e cartão real.
+A restrição comercial por conta permanece; não ampliar lançamento automaticamente.
