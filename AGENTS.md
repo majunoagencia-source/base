@@ -231,3 +231,12 @@ compra direta aberta, evitando tentar transferir uma reserva mais antiga que 24h
 
 Validação: 174 testes/30 arquivos, TypeScript, ESLint, build e Deno aprovados.
 Pagamento real, webhook de aprovação e acesso de aluno comum continuam pendentes.
+
+
+## Vendas públicas autorizadas — 06/12/2026
+
+Titular solicitou abertura para qualquer comprador. BASE_BILLING_VALIDATION_USER_ID
+foi removida e status/cotação pública conferidos em produção: compra direta ativa,
+anual R$ 97 sem cupom. Não restabelecer a restrição por conta sem solicitação.
+Cupons de validação permanecem individuais, com uso limitado. Não declarar cartão
+real ou acesso de aluno comum validados apenas pelo primeiro Pix do administrador.

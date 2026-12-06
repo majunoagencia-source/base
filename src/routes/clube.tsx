@@ -37,7 +37,7 @@ export const Route = createFileRoute("/clube")({
       {
         name: "description",
         content:
-          "Conheça os planos de acesso ao universo BASE. Pagamentos somente após configuração e validação.",
+          "Assine o Clube BASE e tenha 12 meses de acesso aos conteúdos premium publicados. Compre com Pix ou cartão.",
       },
     ],
   }),
@@ -560,8 +560,9 @@ function ClubPage() {
                     Entrar e continuar
                   </Link>
                   <p className="mt-4 text-sm">
-                    Compra sem cadastro prévio ainda em preparação. Você também pode criar uma conta
-                    gratuita, sem assinar.
+                    {purchaseEnabled
+                      ? "Seu acesso é enviado por e-mail após a aprovação do pagamento. Você também pode criar uma conta gratuita, sem assinar."
+                      : "Você pode criar uma conta gratuita, sem assinar."}
                   </p>
                   <Link to="/conta" className="text-link">
                     Conhecer a conta gratuita

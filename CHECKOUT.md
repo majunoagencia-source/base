@@ -132,3 +132,19 @@ isola se o processamento ocorreu via webhook ou consulta de status. Ainda
 pendentes: evidência específica do webhook, entrega da mensagem pós-compra,
 validação de acesso com aluno sem privilégios administrativos e cartão real.
 A restrição comercial por conta permanece; não ampliar lançamento automaticamente.
+
+
+## Vendas abertas ao público — 06/12/2026
+
+Por solicitação expressa do titular, removida a configuração
+BASE_BILLING_VALIDATION_USER_ID. Status de produção confirmou validation_only=false,
+purchase_enabled=true e card_enabled=true. Cotação sem sessão para e-mail sem
+vínculo com a conta do titular retornou HTTP 200, 9700 centavos e nenhum cupom.
+Não foi criado pedido nem executada cobrança na verificação. Plano anual R$ 97
+preservado; compra direta oferece 12 meses sem renovação automática. Checkout
+recorrente continua opcional e identificado. Cupons de validação mantêm suas
+restrições e contadores; abrir vendas não concede desconto de 98% ao público.
+
+Removido aviso desatualizado de compra sem cadastro “em preparação”. Aprovação
+real por Pix e acesso anual já conferidos na conta do titular; não confundir com
+validação de cartão real ou de acesso usando aluno sem privilégios administrativos.
