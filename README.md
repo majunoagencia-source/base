@@ -319,3 +319,10 @@ no YouTube Studio; use não listado se não quiser publicação no canal. A BASE
 carrega o vídeo após clique e oferece controles próprios, progresso e retomada.
 Marca/sugestões do provedor podem aparecer. Link não listado pode ser compartilhado
 fora da BASE. Para usar upload privado, limpe o campo de link da aula.
+
+
+### Visitas e audiência
+
+Administradores: /gestao#estatisticas mostra hoje, 7 e 30 dias, páginas e origens.
+Histórico começa após a instalação e considera apenas visitas com consentimento.
+Contador público mede conexões atuais, separadamente. Consulte ANALYTICS.md.

@@ -50,10 +50,10 @@ describe("Online browser presence", () => {
     await act(async () => {
       mock.status?.("SUBSCRIBED");
     });
-    expect(screen.getByText("2 on-line")).toBeTruthy();
+    expect(screen.getByText("2 conexões")).toBeTruthy();
     mock.state = { browserA: [{}] };
     act(() => mock.sync?.());
-    expect(screen.getByText("1 on-line")).toBeTruthy();
+    expect(screen.getByText("1 conexão")).toBeTruthy();
     act(() => mock.status?.("CHANNEL_ERROR"));
     expect(screen.getByText("On-line: —")).toBeTruthy();
     view.unmount();

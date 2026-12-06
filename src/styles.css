@@ -2590,3 +2590,221 @@ input[type="checkbox"] {
     padding: 32px 20px;
   }
 }
+.base-privacy-panel {
+  position: fixed;
+  z-index: 70;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  max-width: 1000px;
+  margin: auto;
+  background: #fffcf5;
+  color: #20392e;
+  border: 1px solid #b69a61;
+  padding: 22px;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  box-shadow: 0 6px 30px #0002;
+  max-height: 70vh;
+  overflow: auto;
+  font-size: 13px;
+}
+.base-privacy-panel strong {
+  font-family: Georgia, serif;
+  font-size: 20px;
+}
+.base-privacy-panel p {
+  line-height: 1.6;
+  margin-top: 8px;
+}
+.base-privacy-panel summary {
+  cursor: pointer;
+  text-decoration: underline;
+  margin-top: 10px;
+}
+.base-privacy-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 200px;
+}
+.base-privacy-actions button {
+  border: 1px solid #20392e;
+  padding: 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.base-privacy-actions button:nth-child(2) {
+  background: #20392e;
+  color: #f6f2e8;
+}
+.base-privacy-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.base-privacy-open {
+  position: fixed;
+  z-index: 45;
+  bottom: 18px;
+  left: 18px;
+  background: #fffcf5;
+  color: #20392e;
+  border: 1px solid #b69a61;
+  font-size: 11px;
+  padding: 10px;
+  cursor: pointer;
+}
+@media (max-width: 650px) {
+  .base-privacy-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 18px;
+  }
+  .base-privacy-actions {
+    min-width: 0;
+  }
+  .base-privacy-actions button {
+    flex: 1;
+  }
+}
+.base-admin .base-analytics-dashboard {
+  background: #fffcf5;
+  border: 1px solid #d9d6c9;
+  margin: 32px 0;
+  padding: clamp(18px, 3vw, 32px);
+  scroll-margin-top: 90px;
+}
+.base-admin .base-analytics-dashboard > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.base-admin .base-analytics-dashboard h2 {
+  font-size: 32px;
+  line-height: 1.2;
+}
+.base-admin .base-analytics-dashboard > p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 14px 0;
+}
+.base-admin .base-analytics-periods {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  background: #dedccf;
+  border: 1px solid #dedccf;
+  margin: 24px 0;
+}
+.base-admin .base-analytics-periods article {
+  background: #f6f2e8;
+  padding: 22px;
+}
+.base-admin .base-analytics-periods h3 {
+  font-family: inherit;
+  font-size: 13px;
+}
+.base-admin .base-analytics-periods strong {
+  display: block;
+  font-family: Georgia, serif;
+  font-size: 44px;
+  color: #20392e;
+  margin: 12px 0 0;
+}
+.base-admin .base-analytics-periods p,
+.base-admin .base-analytics-periods small {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.base-admin .base-analytics-dashboard select {
+  border: 1px solid #bdbdae;
+  padding: 10px;
+  margin-left: 12px;
+}
+.base-admin .base-analytics-dashboard details {
+  margin: 18px 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.base-admin .base-analytics-dashboard summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.base-admin .base-analytics-empty {
+  background: #f6f2e8;
+  padding: 20px;
+  border-left: 3px solid #b69a61;
+}
+.base-admin .base-analytics-chart {
+  height: 170px;
+  display: flex;
+  gap: 4px;
+  align-items: end;
+  margin: 28px 0 46px;
+}
+.base-admin .base-analytics-chart > div {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  justify-content: end;
+  flex-direction: column;
+  min-width: 0;
+  position: relative;
+}
+.base-admin .base-analytics-chart span {
+  background: #20392e;
+  display: block;
+  min-height: 2px;
+}
+.base-admin .base-analytics-chart small {
+  position: absolute;
+  bottom: -22px;
+  font-size: 9px;
+  align-self: center;
+}
+.base-admin .base-analytics-tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 24px;
+  margin: 24px 0;
+}
+.base-admin .base-analytics-dashboard table {
+  width: 100%;
+  font-size: 12px;
+  text-align: left;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.base-admin .base-analytics-dashboard caption {
+  text-align: left;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin-bottom: 12px;
+}
+.base-admin .base-analytics-dashboard :is(td, th) {
+  padding: 10px 6px;
+  border-bottom: 1px solid #dedccf;
+  overflow-wrap: anywhere;
+}
+.base-admin .base-analytics-dashboard a {
+  text-decoration: underline;
+}
+.base-admin .base-analytics-exclude {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 650px) {
+  .base-admin .base-analytics-periods {
+    grid-template-columns: 1fr;
+  }
+  .base-admin .base-analytics-tables {
+    grid-template-columns: 1fr;
+  }
+}

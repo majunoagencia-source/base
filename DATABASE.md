@@ -365,3 +365,20 @@ hierarquia de preço/layout. Compra antes da conta e Card Payment Brick preparad
 com migration 20261204220051; criação direta e cartão permanecem fechados até SMTP,
 Public Key e testes reais. Templates em português em auth/templates ainda não
 publicados: painel Supabase exige SMTP próprio. Não declarar entrega financeira E2E.
+
+
+## Estatísticas de visitas — 06/12/2026
+
+Implementados histórico em Supabase e painel /gestao#estatisticas para admin e
+superadmin: hoje/7/30 dias, sessões, navegadores estimados, visualizações, gráfico
+diário, páginas/cursos e origens. Coleta pública opt-in; DNT/GPC, rotas privadas,
+papéis profissionais e navegador administrativo excluídos. Sem nome/e-mail/query
+ou IP bruto no evento. HMAC, limites, RLS, report SECURITY INVOKER e retenção de
+90 dias com limpeza pg_cron diária. Migration 20261206114912 aplicada; Edge
+base-analytics publicada. Contador de conexões atual separado do histórico.
+
+Ler ANALYTICS.md para definição das métricas, privacidade, limites e operação.
+Não inventar histórico anterior, não apresentar navegadores como pessoas únicas.
+Janela mensal é últimos 30 dias. Relatórios falhos mostram travessão, não zero.
+Não remover consentimento para aumentar artificialmente as contagens. Testes SQL
+revertidos; conferência HTTP sem produzir visitas fictícias.

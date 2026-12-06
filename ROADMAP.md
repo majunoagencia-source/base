@@ -713,3 +713,25 @@ Verificações do player: suíte completa com 183 testes aprovada; mais dois tes
 do carregador oficial (erro, timeout e recuperação) aprovados separadamente.
 TypeScript, ESLint e build aprovados. Testes usam API simulada, sem simular
 publicação de aulas nem atribuir validação real de reprodução no Safari.
+
+
+## Estatísticas de visitas — 06/12/2026
+
+Implementados histórico em Supabase e painel /gestao#estatisticas para admin e
+superadmin: hoje/7/30 dias, sessões, navegadores estimados, visualizações, gráfico
+diário, páginas/cursos e origens. Coleta pública opt-in; DNT/GPC, rotas privadas,
+papéis profissionais e navegador administrativo excluídos. Sem nome/e-mail/query
+ou IP bruto no evento. HMAC, limites, RLS, report SECURITY INVOKER e retenção de
+90 dias com limpeza pg_cron diária. Migration 20261206114912 aplicada; Edge
+base-analytics publicada. Contador de conexões atual separado do histórico.
+
+Ler ANALYTICS.md para definição das métricas, privacidade, limites e operação.
+Não inventar histórico anterior, não apresentar navegadores como pessoas únicas.
+Janela mensal é últimos 30 dias. Relatórios falhos mostram travessão, não zero.
+Não remover consentimento para aumentar artificialmente as contagens. Testes SQL
+revertidos; conferência HTTP sem produzir visitas fictícias.
+
+Validação desta entrega: 214 testes em 36 arquivos, TypeScript, ESLint, build e
+Deno aprovados. SQL transacional executado e revertido; zero eventos e zero
+fixtures de autenticação ao final da conferência. Job diário ativo. Advisor sem
+novos alertas sobre as tabelas criadas; avisos antigos continuam documentados.

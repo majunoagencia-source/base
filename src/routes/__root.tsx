@@ -15,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
+import { VisitAnalytics } from "@/components/site/VisitAnalytics";
 import { OnlineVisitors } from "@/components/site/OnlineVisitors";
 import { Footer } from "@/components/site/Footer";
 import { AdminShell } from "@/components/admin/AdminShell";
@@ -177,6 +178,7 @@ function RootComponent() {
             {!isHome && !isClassroom && <Footer />}
           </>
         )}
+        <VisitAnalytics pathname={pathname} />
         <OnlineVisitors />
       </AuthProvider>
     </QueryClientProvider>

@@ -81,11 +81,15 @@ export function OnlineVisitors() {
     <details className="base-online" data-connected={count !== null}>
       <summary
         aria-label={
-          count === null ? "Contador on-line indisponível" : count + " navegadores on-line"
+          count === null
+            ? "Contador on-line indisponível"
+            : count + (count === 1 ? " conexão on-line" : " conexões on-line")
         }
       >
         <span className="base-online-dot" aria-hidden="true" />
-        <span>{count === null ? "On-line: —" : count + " on-line"}</span>
+        <span>
+          {count === null ? "On-line: —" : count + (count === 1 ? " conexão" : " conexões")}
+        </span>
       </summary>
       <p>
         Estimativa de navegadores conectados agora, incluindo este. Abas do mesmo navegador contam
