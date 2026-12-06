@@ -97,3 +97,23 @@ compra direta aberta, evitando tentar transferir uma reserva mais antiga que 24h
 
 Validação: 174 testes/30 arquivos, TypeScript, ESLint, build e Deno aprovados.
 Pagamento real, webhook de aprovação e acesso de aluno comum continuam pendentes.
+
+
+## Checkout restrito ativo — 06/12/2026
+
+BASE_ACCESS_EMAIL_READY, BASE_CARD_ENABLED e BASE_PURCHASE_ENABLED estão ativos;
+a restrição de validação por conta permanece. Status público conferido e cotação
+real retornou 194 centavos; outra conta foi recusada com HTTP 403. Consultas não
+criaram pedidos ou cobranças. Recebimento do magic link na caixa de entrada foi
+confirmado pelo titular.
+
+Deploy conferido no domínio: botão “Escolher o checkout da BASE” abre a confirmação
+para encerrar somente a tentativa recorrente pendente. Confirmação foi preparada,
+mas cancelamento e pagamento não foram executados pelo agente. Próximo passo do
+titular: confirmar encerramento, usar BASEVALIDA98B no novo checkout, conferir
+R$ 1,94 e pagar por Pix ou cartão. Cupom restrito à conta de validação, um uso,
+validade de 48 horas desde sua criação. Contador do cupom antigo preservado.
+
+Ainda não validado: pagamento aprovado real, webhook correspondente, envio de
+acesso após compra e entrega premium para aluno comum. Não declarar lançamento
+comercial geral nem conclusão financeira até conferir essas evidências.
