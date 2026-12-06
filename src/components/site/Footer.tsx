@@ -3,7 +3,7 @@ import { sections } from "@/content/sections";
 
 export function Footer() {
   return (
-    <footer className="bg-forest text-forest-foreground">
+    <footer className="site-footer bg-forest text-forest-foreground">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 md:grid-cols-[1.2fr_2fr]">
         <div>
           <p className="font-serif text-7xl font-semibold tracking-[0.09em]">BASE</p>
@@ -51,7 +51,12 @@ export function Footer() {
                 </Link>
               </li>
               <li className="pt-3 opacity-70">Laboratório · em preparação</li>
-              <li className="opacity-70">Seleção · em preparação</li>
+              <li>
+                <a href="/selecao">Seleção BASE · afiliados</a>
+              </li>
+              <li>
+                <a href="/profissionais">Chefs & cozinheiros</a>
+              </li>
             </ul>
           </div>
           <div>

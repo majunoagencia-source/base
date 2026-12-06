@@ -19,7 +19,7 @@ export function Header() {
   }, []);
 
   return (
-    <header>
+    <header className="site-header">
       <div className="bg-forest text-forest-foreground">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-2 text-xs">
           <p className="min-w-0 truncate">Gastronomia · Ciência · Cultura</p>
@@ -93,6 +93,10 @@ export function Header() {
               </Link>
             </li>
           </ul>
+          <div className="flex justify-center gap-6 pb-3 text-xs">
+            <a href="/profissionais">Chefs & cozinheiros</a>
+            <a href="/selecao">Seleção BASE · loja</a>
+          </div>
         </nav>
       </div>
 
@@ -123,6 +127,16 @@ export function Header() {
               >
                 Dicionário
               </Link>
+            </li>
+            <li>
+              <a href="/profissionais" className="block py-3">
+                Chefs & cozinheiros
+              </a>
+            </li>
+            <li>
+              <a href="/selecao" className="block py-3">
+                Seleção BASE · loja
+              </a>
             </li>
           </ul>
         </nav>

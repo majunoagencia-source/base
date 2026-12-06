@@ -83,6 +83,11 @@ export function AdminShell({ pathname, children }: { pathname: string; children:
             Estatísticas de visitas
           </a>
         )}
+        {auth.roles.some((role) => role === "admin" || role === "superadmin") && (
+          <a className="admin-portal-link" href="/gestao#home-e-vitrine">
+            Home, loja e profissionais
+          </a>
+        )}
         <p className="admin-nav-caption">EXPLORAR O PORTAL</p>
         <nav aria-label="Recursos públicos" className="admin-navigation admin-navigation-secondary">
           <Link to="/academia">

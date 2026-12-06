@@ -21,6 +21,7 @@ import { Route as EditorCulinarioRouteImport } from './routes/editor-culinario'
 import { Route as FerramentasRouteImport } from './routes/ferramentas'
 import { Route as GestaoRouteImport } from './routes/gestao'
 import { Route as MembrosRouteImport } from './routes/membros'
+import { Route as SelecaoRouteImport } from './routes/selecao'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ArtigosSlugRouteImport } from './routes/artigos.$slug'
 import { Route as AulasIdRouteImport } from './routes/aulas.$id'
@@ -29,6 +30,8 @@ import { Route as CozinhaSlugRouteImport } from './routes/cozinha.$slug'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 import { Route as DicionarioIndexRouteImport } from './routes/dicionario.index'
 import { Route as DicionarioSlugRouteImport } from './routes/dicionario.$slug'
+import { Route as ProfissionaisIndexRouteImport } from './routes/profissionais.index'
+import { Route as ProfissionaisSlugRouteImport } from './routes/profissionais.$slug'
 import { Route as ReceitasSlugRouteImport } from './routes/receitas.$slug'
 import { Route as SecaoSlugRouteImport } from './routes/secao.$slug'
 import { Route as VerificarIdRouteImport } from './routes/verificar.$id'
@@ -93,6 +96,11 @@ const MembrosRoute = MembrosRouteImport.update({
   path: '/membros',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SelecaoRoute = SelecaoRouteImport.update({
+  id: '/selecao',
+  path: '/selecao',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
@@ -133,6 +141,16 @@ const DicionarioSlugRoute = DicionarioSlugRouteImport.update({
   path: '/dicionario/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfissionaisIndexRoute = ProfissionaisIndexRouteImport.update({
+  id: '/profissionais/',
+  path: '/profissionais/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfissionaisSlugRoute = ProfissionaisSlugRouteImport.update({
+  id: '/profissionais/$slug',
+  path: '/profissionais/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReceitasSlugRoute = ReceitasSlugRouteImport.update({
   id: '/receitas/$slug',
   path: '/receitas/$slug',
@@ -162,6 +180,7 @@ export interface FileRoutesByFullPath {
   '/ferramentas': typeof FerramentasRoute
   '/gestao': typeof GestaoRoute
   '/membros': typeof MembrosRoute
+  '/selecao': typeof SelecaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
@@ -169,10 +188,12 @@ export interface FileRoutesByFullPath {
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
+  '/profissionais/$slug': typeof ProfissionaisSlugRoute
   '/receitas/$slug': typeof ReceitasSlugRoute
   '/secao/$slug': typeof SecaoSlugRoute
   '/verificar/$id': typeof VerificarIdRoute
   '/dicionario/': typeof DicionarioIndexRoute
+  '/profissionais/': typeof ProfissionaisIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -187,6 +208,7 @@ export interface FileRoutesByTo {
   '/ferramentas': typeof FerramentasRoute
   '/gestao': typeof GestaoRoute
   '/membros': typeof MembrosRoute
+  '/selecao': typeof SelecaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
@@ -194,10 +216,12 @@ export interface FileRoutesByTo {
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
+  '/profissionais/$slug': typeof ProfissionaisSlugRoute
   '/receitas/$slug': typeof ReceitasSlugRoute
   '/secao/$slug': typeof SecaoSlugRoute
   '/verificar/$id': typeof VerificarIdRoute
   '/dicionario': typeof DicionarioIndexRoute
+  '/profissionais': typeof ProfissionaisIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -213,6 +237,7 @@ export interface FileRoutesById {
   '/ferramentas': typeof FerramentasRoute
   '/gestao': typeof GestaoRoute
   '/membros': typeof MembrosRoute
+  '/selecao': typeof SelecaoRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/artigos/$slug': typeof ArtigosSlugRoute
   '/aulas/$id': typeof AulasIdRoute
@@ -220,10 +245,12 @@ export interface FileRoutesById {
   '/cozinha/$slug': typeof CozinhaSlugRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/dicionario/$slug': typeof DicionarioSlugRoute
+  '/profissionais/$slug': typeof ProfissionaisSlugRoute
   '/receitas/$slug': typeof ReceitasSlugRoute
   '/secao/$slug': typeof SecaoSlugRoute
   '/verificar/$id': typeof VerificarIdRoute
   '/dicionario/': typeof DicionarioIndexRoute
+  '/profissionais/': typeof ProfissionaisIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -240,6 +267,7 @@ export interface FileRouteTypes {
     | '/ferramentas'
     | '/gestao'
     | '/membros'
+    | '/selecao'
     | '/sitemap.xml'
     | '/artigos/$slug'
     | '/aulas/$id'
@@ -247,10 +275,12 @@ export interface FileRouteTypes {
     | '/cozinha/$slug'
     | '/cursos/$slug'
     | '/dicionario/$slug'
+    | '/profissionais/$slug'
     | '/receitas/$slug'
     | '/secao/$slug'
     | '/verificar/$id'
     | '/dicionario/'
+    | '/profissionais/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -265,6 +295,7 @@ export interface FileRouteTypes {
     | '/ferramentas'
     | '/gestao'
     | '/membros'
+    | '/selecao'
     | '/sitemap.xml'
     | '/artigos/$slug'
     | '/aulas/$id'
@@ -272,10 +303,12 @@ export interface FileRouteTypes {
     | '/cozinha/$slug'
     | '/cursos/$slug'
     | '/dicionario/$slug'
+    | '/profissionais/$slug'
     | '/receitas/$slug'
     | '/secao/$slug'
     | '/verificar/$id'
     | '/dicionario'
+    | '/profissionais'
   id:
     | '__root__'
     | '/'
@@ -290,6 +323,7 @@ export interface FileRouteTypes {
     | '/ferramentas'
     | '/gestao'
     | '/membros'
+    | '/selecao'
     | '/sitemap.xml'
     | '/artigos/$slug'
     | '/aulas/$id'
@@ -297,10 +331,12 @@ export interface FileRouteTypes {
     | '/cozinha/$slug'
     | '/cursos/$slug'
     | '/dicionario/$slug'
+    | '/profissionais/$slug'
     | '/receitas/$slug'
     | '/secao/$slug'
     | '/verificar/$id'
     | '/dicionario/'
+    | '/profissionais/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -316,6 +352,7 @@ export interface RootRouteChildren {
   FerramentasRoute: typeof FerramentasRoute
   GestaoRoute: typeof GestaoRoute
   MembrosRoute: typeof MembrosRoute
+  SelecaoRoute: typeof SelecaoRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ArtigosSlugRoute: typeof ArtigosSlugRoute
   AulasIdRoute: typeof AulasIdRoute
@@ -323,10 +360,12 @@ export interface RootRouteChildren {
   CozinhaSlugRoute: typeof CozinhaSlugRoute
   CursosSlugRoute: typeof CursosSlugRoute
   DicionarioSlugRoute: typeof DicionarioSlugRoute
+  ProfissionaisSlugRoute: typeof ProfissionaisSlugRoute
   ReceitasSlugRoute: typeof ReceitasSlugRoute
   SecaoSlugRoute: typeof SecaoSlugRoute
   VerificarIdRoute: typeof VerificarIdRoute
   DicionarioIndexRoute: typeof DicionarioIndexRoute
+  ProfissionaisIndexRoute: typeof ProfissionaisIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -415,6 +454,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MembrosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/selecao': {
+      id: '/selecao'
+      path: '/selecao'
+      fullPath: '/selecao'
+      preLoaderRoute: typeof SelecaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
@@ -471,6 +517,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DicionarioSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profissionais/': {
+      id: '/profissionais/'
+      path: '/profissionais'
+      fullPath: '/profissionais/'
+      preLoaderRoute: typeof ProfissionaisIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profissionais/$slug': {
+      id: '/profissionais/$slug'
+      path: '/profissionais/$slug'
+      fullPath: '/profissionais/$slug'
+      preLoaderRoute: typeof ProfissionaisSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/receitas/$slug': {
       id: '/receitas/$slug'
       path: '/receitas/$slug'
@@ -508,6 +568,7 @@ const rootRouteChildren: RootRouteChildren = {
   FerramentasRoute: FerramentasRoute,
   GestaoRoute: GestaoRoute,
   MembrosRoute: MembrosRoute,
+  SelecaoRoute: SelecaoRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ArtigosSlugRoute: ArtigosSlugRoute,
   AulasIdRoute: AulasIdRoute,
@@ -515,10 +576,12 @@ const rootRouteChildren: RootRouteChildren = {
   CozinhaSlugRoute: CozinhaSlugRoute,
   CursosSlugRoute: CursosSlugRoute,
   DicionarioSlugRoute: DicionarioSlugRoute,
+  ProfissionaisSlugRoute: ProfissionaisSlugRoute,
   ReceitasSlugRoute: ReceitasSlugRoute,
   SecaoSlugRoute: SecaoSlugRoute,
   VerificarIdRoute: VerificarIdRoute,
   DicionarioIndexRoute: DicionarioIndexRoute,
+  ProfissionaisIndexRoute: ProfissionaisIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

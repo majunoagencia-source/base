@@ -326,3 +326,19 @@ fora da BASE. Para usar upload privado, limpe o campo de link da aula.
 Administradores: /gestao#estatisticas mostra hoje, 7 e 30 dias, páginas e origens.
 Histórico começa após a instalação e considera apenas visitas com consentimento.
 Contador público mede conexões atuais, separadamente. Consulte ANALYTICS.md.
+
+
+## Nova identidade e curadoria — 06/12/2026
+
+Por solicitação do titular, nova direção coral/amarelo/pêssego/berinjela substitui
+a predominância verde/creme na área pública. Home recomposta com Header/Footer
+comuns, capa em slides pausáveis, seis cards de cursos demonstrativos, receitas,
+revista, profissionais e seleção de afiliados. Seções internas têm capa fotográfica
+e cards. /academia diferencia cursos publicados de catálogo ilustrativo.
+
+Gestão em /gestao#home-e-vitrine: paleta da home, títulos, faixas, imagens, ordem,
+publicação, cards, produtos e biografias. Migration 20261206120812 aplicada com
+RLS/admin; demos separados do LMS. Rotas /selecao e /profissionais/:slug operantes.
+Métricas e pagamentos existentes preservados. Ver VISUAL-AUDIT.md para evidências,
+limites comerciais e pendências. Não apresentar avaliações, profissionais, ofertas
+ou cursos demonstrativos como reais.

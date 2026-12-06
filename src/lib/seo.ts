@@ -7,6 +7,8 @@ const publicPages = new Set([
   "/clube",
   "/dicionario",
   "/ferramentas",
+  "/selecao",
+  "/profissionais",
 ]);
 const publicSections = new Set(
   sections
@@ -21,7 +23,7 @@ export function indexablePath(pathname: string): boolean {
   return (
     publicPages.has(pathname) ||
     publicSections.has(pathname) ||
-    /^\/(artigos|receitas|dicionario|cursos)\/[a-z0-9]+(-[a-z0-9]+)*$/u.test(pathname)
+    /^\/(artigos|receitas|dicionario|cursos|profissionais)\/[a-z0-9]+(-[a-z0-9]+)*$/u.test(pathname)
   );
 }
 export function canonicalUrl(pathname: string): string {

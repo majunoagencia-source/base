@@ -1,3 +1,4 @@
+import { PortalStudio } from "@/components/admin/PortalStudio";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import { CouponAdmin } from "./CouponAdmin";
 import { BillingConnection } from "./BillingConnection";
@@ -138,7 +139,12 @@ function Workspace({
         Painel editorial
       </Link>
       <h1 className="mt-6 text-5xl">Ensino e acervo</h1>
-      {plansAdmin && <AnalyticsDashboard />}
+      {plansAdmin && (
+        <>
+          <PortalStudio />
+          <AnalyticsDashboard />
+        </>
+      )}
       <p className="mt-5 text-muted-foreground">
         Conteúdo real, sob suas permissões. Publicar um curso não cria aulas ou certificados
         automaticamente. Configure o modelo e envie os arquivos no estúdio do curso abaixo.

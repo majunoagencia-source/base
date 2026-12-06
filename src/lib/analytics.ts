@@ -33,10 +33,21 @@ export function privacySignal() {
 export function analyticsPath(path: string): string | null {
   if (path === "/") return "/";
   if (
-    ["/clube", "/academia", "/biblioteca", "/dicionario", "/ferramentas", "/busca"].includes(path)
+    [
+      "/clube",
+      "/academia",
+      "/biblioteca",
+      "/dicionario",
+      "/ferramentas",
+      "/busca",
+      "/selecao",
+      "/profissionais",
+    ].includes(path)
   )
     return path;
-  return /^\/(?:artigos|receitas|cursos|dicionario|secao)\/[a-z0-9_-]{1,140}\/?$/i.test(path)
+  return /^\/(?:artigos|receitas|cursos|dicionario|secao|profissionais)\/[a-z0-9_-]{1,140}\/?$/i.test(
+    path,
+  )
     ? path.replace(/\/$/, "")
     : null;
 }

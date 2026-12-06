@@ -257,3 +257,19 @@ Não inventar histórico anterior, não apresentar navegadores como pessoas úni
 Janela mensal é últimos 30 dias. Relatórios falhos mostram travessão, não zero.
 Não remover consentimento para aumentar artificialmente as contagens. Testes SQL
 revertidos; conferência HTTP sem produzir visitas fictícias.
+
+
+## Nova identidade e curadoria — 06/12/2026
+
+Por solicitação do titular, nova direção coral/amarelo/pêssego/berinjela substitui
+a predominância verde/creme na área pública. Home recomposta com Header/Footer
+comuns, capa em slides pausáveis, seis cards de cursos demonstrativos, receitas,
+revista, profissionais e seleção de afiliados. Seções internas têm capa fotográfica
+e cards. /academia diferencia cursos publicados de catálogo ilustrativo.
+
+Gestão em /gestao#home-e-vitrine: paleta da home, títulos, faixas, imagens, ordem,
+publicação, cards, produtos e biografias. Migration 20261206120812 aplicada com
+RLS/admin; demos separados do LMS. Rotas /selecao e /profissionais/:slug operantes.
+Métricas e pagamentos existentes preservados. Ver VISUAL-AUDIT.md para evidências,
+limites comerciais e pendências. Não apresentar avaliações, profissionais, ofertas
+ou cursos demonstrativos como reais.

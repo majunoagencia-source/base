@@ -1,78 +1,93 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { courseCatalog } from "@/lib/learning";
+import { portalCatalog } from "@/lib/portal";
+import { ShowcaseCard } from "@/components/home/PortalHome";
 export const Route = createFileRoute("/academia")({
-  loader: courseCatalog,
+  loader: async () => {
+    const [courses, portal] = await Promise.all([courseCatalog(), portalCatalog()]);
+    return { courses, portal };
+  },
   head: () => ({
     meta: [
-      { title: "Academia BASE — Aprender a cozinha" },
+      { title: "Academia BASE — Aprenda com gosto" },
       {
         name: "description",
-        content:
-          "Cursos e trilhas de aprendizagem em gastronomia. Conhecimento da técnica à prática.",
+        content: "Cursos e novas descobertas para ampliar seu repertório na cozinha.",
       },
     ],
   }),
   errorComponent: () => (
-    <main className="editorial-wrap section-space">
-      <h1 className="text-4xl">Academia BASE</h1>
-      <p className="mt-5">Não foi possível consultar os cursos. Tente novamente mais tarde.</p>
+    <main className="magazine-section">
+      <h1>Academia BASE</h1>
+      <p>Não foi possível consultar os cursos agora. Tente novamente.</p>
     </main>
   ),
-  component: Academy,
-});
-function Academy() {
-  const courses = Route.useLoaderData();
-  return (
-    <main className="editorial-wrap section-space">
-      <p className="eyebrow text-terracotta-strong">Formação de repertório</p>
-      <h1 className="mt-3 text-5xl text-forest">Academia BASE</h1>
-      <p className="mt-5 max-w-2xl leading-relaxed">
-        A cozinha em profundidade: cursos, módulos e aulas para construir conhecimento. Nenhum
-        certificado ou acesso pago é emitido sem seus requisitos.
-      </p>
-      {courses.length > 0 ? (
-        <div className="mt-10 grid gap-8 md:grid-cols-3">
-          {courses.map((course) => (
-            <Link
-              key={course.id}
-              className="border-t border-border pt-6"
-              to="/cursos/$slug"
-              params={{ slug: course.slug }}
-            >
-              <p className="eyebrow text-terracotta-strong">
-                {course.access_level === "public" ? "Acesso gratuito" : "Clube BASE"}
-              </p>
-              <h2 className="my-4 text-3xl">{course.title}</h2>
-              <p className="leading-relaxed text-muted-foreground">{course.description}</p>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <div className="mt-10 bg-cream p-8">
-          <h2 className="text-3xl">O acervo está em preparação.</h2>
-          <p className="mt-4">
-            Nenhum curso foi publicado ainda. As primeiras trilhas estão planejadas abaixo; não são
-            matrículas abertas.
-          </p>
-          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-            {[
-              "Fundamentos da gastronomia",
-              "Ciência dos alimentos",
-              "Métodos de cocção",
-              "Técnicas de corte",
-              "Gastronomia brasileira",
-              "Panificação artesanal",
-              "Quitandas & Quitutes",
-              "Gastronomia funcional",
-              "Gestão de restaurantes",
-            ].map((name) => (
-              <li key={name} className="border-b border-border py-2">
-                {name} <span className="text-xs text-muted-foreground">· em estruturação</span>
-              </li>
+  component: function AcademyPage() {
+    const { courses, portal } = Route.useLoaderData();
+    return (
+      <main className="magazine-section portal-v2">
+        <header className="magazine-section-hero">
+          <div>
+            <p className="portal-eyebrow">ACADEMIA BASE</p>
+            <h1>Seu repertório merece novos ingredientes.</h1>
+            <p>
+              Conhecimento da técnica à prática, no seu ritmo. Explore os cursos publicados e
+              conheça a apresentação do próximo catálogo.
+            </p>
+          </div>
+          <img
+            src="/base/course.jpg"
+            alt="Preparação culinária em imagem ilustrativa"
+            width="1000"
+            height="700"
+          />
+        </header>
+        <h2 className="mb-6 font-sans text-3xl font-bold">Cursos publicados</h2>
+        {courses.length ? (
+          <div className="magazine-section-grid">
+            {courses.map((course) => (
+              <article className="magazine-section-card" key={course.id}>
+                <Link to="/cursos/$slug" params={{ slug: course.slug }}>
+                  <img
+                    src="/base/course.jpg"
+                    alt="Imagem ilustrativa do curso"
+                    width="640"
+                    height="440"
+                  />
+                  <div>
+                    <small>
+                      {course.access_level === "public"
+                        ? "Acesso gratuito"
+                        : "Conteúdo do Clube BASE"}
+                    </small>
+                    <h2>{course.title}</h2>
+                    <p>{course.description}</p>
+                    <span className="portal-card-action">Ver programa e aulas ↗</span>
+                  </div>
+                </Link>
+              </article>
             ))}
-          </ul>
+          </div>
+        ) : (
+          <p className="magazine-section-empty">
+            As primeiras aulas estão sendo preparadas. Ainda não há curso publicado.
+          </p>
+        )}
+        <h2 className="my-8 font-sans text-3xl font-bold">
+          Uma prévia das próximas possibilidades
+        </h2>
+        <p className="mb-6 text-sm">
+          Cards de demonstração. Valores e cargas horárias ilustrativos; não representam matrículas
+          abertas.
+        </p>
+        <div className="magazine-section-grid">
+          {portal.items
+            .filter((i) => i.kind === "course" && i.demonstration)
+            .map((item) => (
+              <ShowcaseCard item={item} key={item.id} />
+            ))}
         </div>
-      )}
-    </main>
-  );
-}
+      </main>
+    );
+  },
+});

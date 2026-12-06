@@ -744,3 +744,23 @@ desktop conferida no navegador. Uma ingestão HTTP controlada retornou recorded=
 o evento identificado de verificação foi removido imediatamente e seus hashes
 conferidos. Nenhuma visita fictícia foi mantida. Não alegar teste real em Safari
 ou validação mobile nesta entrega.
+
+
+## Nova identidade e curadoria — 06/12/2026
+
+Por solicitação do titular, nova direção coral/amarelo/pêssego/berinjela substitui
+a predominância verde/creme na área pública. Home recomposta com Header/Footer
+comuns, capa em slides pausáveis, seis cards de cursos demonstrativos, receitas,
+revista, profissionais e seleção de afiliados. Seções internas têm capa fotográfica
+e cards. /academia diferencia cursos publicados de catálogo ilustrativo.
+
+Gestão em /gestao#home-e-vitrine: paleta da home, títulos, faixas, imagens, ordem,
+publicação, cards, produtos e biografias. Migration 20261206120812 aplicada com
+RLS/admin; demos separados do LMS. Rotas /selecao e /profissionais/:slug operantes.
+Métricas e pagamentos existentes preservados. Ver VISUAL-AUDIT.md para evidências,
+limites comerciais e pendências. Não apresentar avaliações, profissionais, ofertas
+ou cursos demonstrativos como reais.
+
+Validação técnica: 218 testes/37 arquivos, TypeScript, ESLint e build aprovados.
+Deno analytics aprovado; SQL de permissões executado com rollback. Ainda falta
+conferência visual do deploy no domínio antes de declarar publicação concluída.
