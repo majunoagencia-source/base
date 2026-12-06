@@ -804,3 +804,8 @@ Validação da auditoria: build/tipos/lint da primeira rodada aprovados, 13 test
 focados aprovados. Suíte integral ainda não aprovada nesta sessão: timeouts de
 workers no pool padrão e conflitos de isolamento no pool VM alternativo. Repetir
 a suíte completa em ambiente estabilizado, sem afirmar que 220 testes passaram.
+
+Deploy da auditoria confirmado por HTTP: novos textos da biblioteca e dos produtos
+presentes no domínio após 8d363a0. Repetição final de tipos e lint terminou com
+saída zero. Continuam pendentes a suíte integral em ambiente estabilizado, a
+inspeção visual/mobile e os critérios comerciais do relatório de auditoria.
